@@ -517,10 +517,10 @@ function quickAbs(q, o) {
   if (!q) return; const t = S.D.today;
   const s = sheet(`<div class="hd"><h3>${esc(q.vards)}</h3>${XB}</div>
     <p style="margin:0 0 14px;font-size:14px;font-weight:700;color:var(--ink2)">Šodien nav atzīmējies · ${esc(o.adrese)}${q.phone ? ` · <a href="tel:${esc(q.phone)}" style="color:var(--ink)">${esc(q.phone)}</a>` : ''}</p>
-    <div style="display:grid;gap:10px">
+    <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:10px">
       <button class="pill dk big" id="qaB" style="width:100%">Slimo (DNL) no šodienas</button>
       <button class="pill big" id="qaA" style="width:100%">Atvaļinājumā (ATV)</button>
-      <div id="qaAf" hidden><div class="row2">${fld('qaN', 'No', t, 'type="date"')}${fld('qaL', 'Līdz *', '', 'type="date"')}</div><button class="pill dk big" id="qaAok" style="width:100%">Saglabāt atvaļinājumu</button></div>
+      <div id="qaAf" hidden><div class="row2" style="min-width:0">${fld('qaN', 'No', t, 'type="date"')}${fld('qaL', 'Līdz *', '', 'type="date"')}</div><button class="pill dk big" id="qaAok" style="width:100%">Saglabāt atvaļinājumu</button></div>
       <button class="pill" id="qaC" style="width:100%">Cits iemesls…</button></div>
     <p style="margin:12px 0 0;font-size:13px;font-weight:700;color:var(--ink3)">Tabelē būs B vai A, nevis «trūkst»; Aizvietošanā izveidosies melnraksts. Slimības lapa aizvērsies pati, kad darbinieks sūtīs START.</p>`);
   const save = async (b, f, msg) => { busy(b, '…'); try { await api('promb', Object.assign({ vards: q.vards, phone: q.phone }, f)); closeSheet(); toast(msg); await load(); if (S.sel) openObj(S.sel, true); } catch (err) { toast(err.message, 'err'); unbusy(b); } };
