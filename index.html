@@ -285,7 +285,10 @@ function stTxt(r) { return !r || r.statuss === 'nevajag' ? 'nevajag' : r.statuss
 function dot(r) { const s = r && r.statuss; return `<i class="pd ${s === 'darba' ? 'g' : s === 'beidza' ? 'b' : s === 'nav' ? 'r' : 'n'}" aria-hidden="true"></i>`; }
 const nrm = (x) => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim(), isMine = (o) => !!(S.D && S.D.me && o && o.vaditajs && nrm(o.vaditajs) === nrm(S.D.me.name));
 const secH = (t, n) => `<div class="sech">${esc(t)}<span>${n}</span></div>`;
-const roleLine = (o, k) => { const P = (o[k] && o[k].ppl) || [], sh = P.length > 4 ? P.slice(0, 3) : P; const dd = `<b class="pds"${P.length > 1 ? ` title="${P.length} darbinieki"` : ''}>${P.length > 1 ? sh.map(s => dot({ statuss: s })).join('') + (P.length > 4 ? `<small>+${P.length - 3}</small>` : '') : dot(o[k]).replace('class="pd ', 'class="pd one ')}</b>`;
+/* Lomai nav piesaistīts neviens darbinieks un neviens nav atzīmējies — pelēks, nevis sarkans (tas nav kavējums) */
+const una = (o, k) => !!(o[k] && o[k].statuss === 'nav' && Array.isArray(o[k].ppl) && !o[k].ppl.length);
+const roleLine = (o, k) => { if (una(o, k)) return `<span><b class="pds">${dot({ statuss: '' }).replace('class="pd ', 'class="pd one ')}</b>${AM[k]}<em>nav piesaistīts</em></span>`;
+  const P = (o[k] && o[k].ppl) || [], sh = P.length > 4 ? P.slice(0, 3) : P; const dd = `<b class="pds"${P.length > 1 ? ` title="${P.length} darbinieki"` : ''}>${P.length > 1 ? sh.map(s => dot({ statuss: s })).join('') + (P.length > 4 ? `<small>+${P.length - 3}</small>` : '') : dot(o[k]).replace('class="pd ', 'class="pd one ')}</b>`;
   return `<span>${dd}${AM[k]}<em>${esc(stTxt(o[k]))}</em></span>`; };
 
 /* ---------- ieeja ---------- */
@@ -339,9 +342,9 @@ function drawObj(v) {
   const VAD = [...new Set(D.objekti.map(o => o.vaditajs || ''))].sort((a, b) => !a ? 1 : !b ? -1 : (isMine({ vaditajs: b }) - isMine({ vaditajs: a })) || a.localeCompare(b, 'lv'));
   if (S.vad == null) S.vad = ls.get('dl_vad') || ''; if (S.vad && !VAD.includes(S.vad === '-' ? '' : S.vad)) S.vad = '';
   const B0 = S.vad ? D.objekti.filter(o => (o.vaditajs || '') === (S.vad === '-' ? '' : S.vad)) : D.objekti.slice();
-  const cnt = { all: B0.length, darba: B0.filter(inW).length, miss: B0.filter(o => o.trukst).length, ok: B0.filter(o => !o.trukst).length };
+  const cnt = { all: B0.length, darba: B0.filter(inW).length, miss: B0.filter(o => o.trukst).length, bez: B0.filter(o => o.bez && !o.trukst).length, ok: B0.filter(o => !o.trukst && !o.bez).length };
   let L = B0.slice(); const q = S.q.toLowerCase();
-  if (S.f === 'miss') L = L.filter(o => o.trukst); if (S.f === 'ok') L = L.filter(o => !o.trukst); if (S.f === 'darba') L = L.filter(inW);
+  if (S.f === 'miss') L = L.filter(o => o.trukst); if (S.f === 'ok') L = L.filter(o => !o.trukst && !o.bez); if (S.f === 'bez') L = L.filter(o => o.bez && !o.trukst); if (S.f === 'darba') L = L.filter(inW);
   if (q) L = L.filter(o => (o.adrese + ' ' + o.kods + ' ' + o.vaditajs).toLowerCase().includes(q));
   L.sort((a, b) => (isMine(b) - isMine(a)) || (b.trukst - a.trukst) || a.adrese.localeCompare(b.adrese, 'lv'));
   const nM = L.filter(isMine).length, secs = nM && nM < L.length;
@@ -354,8 +357,8 @@ function drawObj(v) {
       <div class="sky"><b>${K.darba}</b><span>darbinieki šobrīd darbā</span></div></div>
     <div class="search"><input id="oq" placeholder="Meklēt adresi vai kodu" value="${esc(S.q)}" aria-label="Meklēt"></div>
     ${VAD.length > 1 ? `<div class="chips vadf" id="oV" role="group" aria-label="Objektu vadītājs">${[['', 'Visi vadītāji']].concat(VAD.map(x => [x || '-', x ? (isMine({ vaditajs: x }) ? 'Mani · ' + x : x) : 'Bez vadītāja'])).map(([k, l]) => `<button type="button" data-v="${esc(k)}" class="${S.vad === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>` : ''}
-    <div class="seg" style="margin:0 0 10px" id="oF">${[['all', 'Visi ' + cnt.all], ['darba', 'Darbā ' + cnt.darba], ['miss', 'Trūkst ' + cnt.miss], ['ok', 'Kārtībā ' + cnt.ok]].map(([k, l]) => `<button data-f="${k}" class="${S.f === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-    <div class="legend2"><span><i class="pd g"></i>darbā</span><span><i class="pd b"></i>beidza</span><span><i class="pd r"></i>nav darbā</span></div>
+    <div class="seg" style="margin:0 0 10px" id="oF">${[['all', 'Visi ' + cnt.all], ['darba', 'Darbā ' + cnt.darba], ['miss', 'Trūkst ' + cnt.miss], ['ok', 'Kārtībā ' + cnt.ok]].concat(cnt.bez ? [['bez', 'Bez darbinieka ' + cnt.bez]] : []).map(([k, l]) => `<button data-f="${k}" class="${S.f === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="legend2"><span><i class="pd g"></i>darbā</span><span><i class="pd b"></i>beidza</span><span><i class="pd r"></i>nav darbā</span>${cnt.bez ? '<span><i class="pd n"></i>nav piesaistīts darbinieks</span>' : ''}</div>
     <div class="split"><div class="list">${L.map((o, i) => `${secs && i === 0 ? secH('Mani objekti', nM) : ''}${secs && i === nM ? secH('Pārējie objekti', L.length - nM) : ''}<button class="orow ${S.sel === o.anorm ? 'sel' : ''}" data-o="${esc(o.anorm)}"><div class="tx"><b>${esc(o.adrese)}</b><span>kods ${esc(o.kods)}${o.vaditajs ? ' · ' + esc(o.vaditajs) : ''}</span></div><div class="roles">${roleLine(o, 'uzk')}${roleLine(o, 'set')}</div></button>`).join('')
       || `<div class="card empty">${D.objekti.length ? 'Nekas neatbilst' : 'Darba laikam vēl nav objektu.' + (can(3) ? ' Iestatījumos piešķiriet objektiem SMS kodus.' : '')}</div>`}</div><div class="pane" id="pane"></div></div>`;
   v.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { S.f = b.dataset.f; drawObj(v); });
