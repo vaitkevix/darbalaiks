@@ -475,7 +475,7 @@ function objHtml(box, r, wide) {
    Tabelē šīs dienas ir B/A/…, nevis «trūkst»; Aizvietošanā izveidojas melnraksts. START pēc slimības lapu slēdz pats. */
 const PT = [['B', 'Slimības lapa B (DNL)'], ['S', 'Slimības lapa A (DNL)'], ['AB', 'Bezalgas atvaļinājums'], ['M', 'Mācības'], ['C', 'Cits']];
 function prombBar() { const P = S.D.promb || [];
-  return `<div class="banner sky pbbar" id="pbBar" role="button" tabindex="0"><span class="dot">${P.length}</span><div><b>${P.length ? 'Šodien prombūtnē · ' + P.length : 'Šodien prombūtnē neviena'}</b><span>${P.length ? esc(P.slice(0, 3).map(x => shortNm(x.vards) + ' (' + x.nos.replace(/ \(DNL\)| B| A$/g, '').toLowerCase() + ')').join(' · ')) + (P.length > 3 ? ' · +' + (P.length - 3) : '') : 'Slimības lapas un atvaļinājumi'}</span></div><button type="button" class="pill dk" id="pbAdd" style="margin-left:auto;flex:none">+ Pievienot</button></div>`; }
+  return `<div class="banner sky pbbar" id="pbBar" role="button" tabindex="0"><span class="dot">${P.length}</span><div><b>${P.length ? 'Šodien prombūtnē · ' + P.length : 'Šodien neviens nav prombūtnē'}</b><span>${P.length ? esc(P.slice(0, 3).map(x => shortNm(x.vards) + ' (' + x.nos.replace(/ \(DNL\)| B| A$/g, '').toLowerCase() + ')').join(' · ')) + (P.length > 3 ? ' · +' + (P.length - 3) : '') : 'Slimības lapas un atvaļinājumi'}</span></div><button type="button" class="pill dk" id="pbAdd" style="margin-left:auto;flex:none">+ Pievienot</button></div>`; }
 function prombList() {
   const P = S.D.promb || [];
   const s = sheet(`<div class="hd"><h3>Šodien prombūtnē · ${P.length}</h3>${XB}</div>
