@@ -131,6 +131,7 @@ button{cursor:pointer}
 .kp>button,.kp>div{border:0;text-align:left;border-radius:var(--r-xl,28px);padding:14px 16px}.kp b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.05}.kp span{font-size:13px;font-weight:700;color:var(--ink2)}
 .dayb{display:flex;align-items:center;gap:8px;margin:0 0 12px}.dayb .lbl{flex:1;text-align:center;font-weight:800;font-size:15px}
 .legend2{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:var(--ink2);margin:0 0 10px}.legend2 span{display:inline-flex;align-items:center;gap:6px}
+.pbbar{cursor:pointer;align-items:center}.pbbar .dot{background:var(--surf)}
 .replk{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--ink3);text-underline-offset:3px}
 .rep .rsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}.rep .rsum div{background:var(--surf2);border-radius:12px;padding:8px 10px}.rep .rsum b{display:block;font-size:18px;font-weight:800}.rep .rsum span{font-size:12px;font-weight:700;color:var(--ink3)}
 .rep .r{color:var(--bad)}.rep .rnote{margin:4px 0;font-size:13px;font-weight:700;color:var(--ink2)}.rep .rtbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.rep .rtbl th,.rep .rtbl td{border-bottom:1px solid var(--line,#e3e3e3);padding:6px;text-align:left}.rep .rtbl tr.we td{color:var(--ink3)}.rep .rtbl tr.x td{color:var(--bad);font-weight:800}
@@ -293,7 +294,7 @@ const secH = (t, n) => `<div class="sech">${esc(t)}<span>${n}</span></div>`;
 const una = (o, k) => !!(o[k] && o[k].statuss === 'nav' && Array.isArray(o[k].ppl) && !o[k].ppl.length);
 const roleLine = (o, k) => { if (una(o, k)) return `<span><b class="pds">${dot({ statuss: '' }).replace('class="pd ', 'class="pd one ')}</b>${AM[k]}<em>nav piesaistīts</em></span>`;
   const P = (o[k] && o[k].ppl) || [], sh = P.length > 4 ? P.slice(0, 3) : P; const dd = `<b class="pds"${P.length > 1 ? ` title="${P.length} darbinieki"` : ''}>${P.length > 1 ? sh.map(s => dot({ statuss: s })).join('') + (P.length > 4 ? `<small>+${P.length - 3}</small>` : '') : dot(o[k]).replace('class="pd ', 'class="pd one ')}</b>`;
-  return `<span>${dd}${AM[k]}<em>${esc(stTxt(o[k]))}</em></span>`; };
+  return `<span>${dd}${AM[k]}<em>${esc(o[k] && o[k].promb ? 'prombūtnē' : stTxt(o[k]))}</em></span>`; };
 
 /* ---------- ieeja ---------- */
 function showGate(msg) { $('vApp').hidden = true; $('tabs').hidden = true; $('sideNav').hidden = true; $('vGate').hidden = false; $('gErr').textContent = msg || ''; setTimeout(() => $('gPin').focus(), 100); }
@@ -356,6 +357,7 @@ function drawObj(v) {
   v.innerHTML = `<div class="pt2"><h1 class="pt">Objekti</h1><small>${isT ? 'atjaunots ' + new Date().toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' }) : ''}</small></div>
     ${can(2) && !gwOk ? `<div class="banner sand">${'<span class="dot">!</span>'}<div><b>${gw.iestatita ? 'SMS telefons vēl nav sūtījis ziņas' : 'SMS vārteja vēl nav pieslēgta'}</b><span>${gw.iestatita ? 'Pārbaudiet, vai telefonā SMS Gateway ir ieslēgts.' : 'Kad administrators pieslēgs SMS telefonu, atzīmes parādīsies šeit.'}</span></div></div>` : ''}
     ${can(2) ? '<div id="gaidaBox"></div>' : ''}
+    ${can(2) && isT ? prombBar() : ''}
     <div class="dayb"><button class="ib" data-d="-1" aria-label="Iepriekšējā diena">‹</button><span class="lbl">${esc(lvLong(S.day))}${isT ? ' · šodien' : ''}</span><button class="ib" data-d="1" aria-label="Nākamā diena" ${isT ? 'disabled' : ''}>›</button></div>
     <div class="kp"><button class="mint" data-f="ok"><b>${K.kartiba}</b><span>viss kārtībā</span></button><button class="rose" data-f="miss"><b>${wd ? K.trukst : '—'}</b><span>${wd ? 'kāds nav darbā' : 'brīvdiena'}</span></button>
       <div class="sky"><b>${K.darba}</b><span>darbinieki šobrīd darbā</span></div></div>
@@ -372,6 +374,7 @@ function drawObj(v) {
   v.querySelectorAll('[data-o]').forEach(b => b.onclick = () => openObj(b.dataset.o));
   if (S.sel && innerWidth >= 1000) openObj(S.sel, true);
   if (can(2)) gaidaCard();
+  const pbB = $('pbBar'); if (pbB) pbB.onclick = (e) => { if (e.target.closest('#pbAdd')) return prombForm(); prombList(); };
 }
 /* ---------- Gaida apstiprinājumu: SMS labojumi (LABOT), slimība, atvaļinājums ---------- */
 const shortNm = (n) => { const p = String(n || '').trim().split(/\s+/); return p.length > 1 ? p[0] + ' ' + p[p.length - 1][0] + '.' : (p[0] || ''); };
@@ -437,7 +440,7 @@ function objHtml(box, r, wide) {
     const okk = x.statuss !== 'nav', P = r.posmi.filter(p => p.amats === k), PP = (r.ppl && r.ppl[k]) || [];
     if (PP.length > 1) { const tm = (q) => q.posmi.map(p => esc(p.sak) + '–' + (p.beidz ? esc(p.beidz) + ' · ' + H(p.min) : (isT ? 'tagad' : 'nav STOP'))).join(', ');
       return `<div class="rc ${okk ? 'ok' : 'bad'}"><div class="h"><b>${AM[k]}</b><span class="cnt">${PP.length}</span><em>${x.statuss === 'darba' ? 'DARBĀ' : x.statuss === 'beidza' ? 'BEIDZA' : 'NAV DARBĀ'}</em></div>
-        <div class="ppl">${PP.map(q => `<div>${dot({ statuss: q.statuss })}<span><b>${esc(q.vards || 'Darbinieks')}</b>${q.statuss === 'nav' ? (isT ? 'nav atzīmējies' : 'nebija atzīmējies') : tm(q)}</span></div>`).join('')}</div>
+        <div class="ppl">${PP.map(q => `<div>${dot({ statuss: q.statuss })}<span><b>${esc(q.vards || 'Darbinieks')}</b>${q.statuss === 'promb' ? esc(q.promb) : q.statuss === 'nav' ? (isT ? 'nav atzīmējies' : 'nebija atzīmējies') : tm(q)}</span></div>`).join('')}</div>
         ${x.statuss === 'nav' && isT && can(2) ? `<button class="pill dk" data-rem="${k}">Sūtīt SMS atgādinājumu</button>` + acts(k) : ''}</div>`; }
     if (!okk && !PP.length) return `<div class="rc na"><div class="h">${dot({ statuss: '' })}<b>${AM[k]}</b><em>NAV PIESAISTĪTS</em></div><p>Šim objektam nav piesaistīts ${esc(AM[k].toLowerCase())} — pievienojiet darbinieku vai, ja nevajag, izslēdziet Iestatījumos.</p>${isT && can(2) ? acts(k) : ''}</div>`;
     return `<div class="rc ${okk ? 'ok' : 'bad'}"><div class="h">${dot(x)}<b>${AM[k]}</b><em>${x.statuss === 'darba' ? 'DARBĀ' : x.statuss === 'beidza' ? 'BEIDZA' : 'NAV DARBĀ'}</em></div>
@@ -466,6 +469,43 @@ function objHtml(box, r, wide) {
     if (!confirm('Izveidot Aizvietošanas melnrakstu šodienai: ' + o.adrese + ' · ' + AM[k] + '?\nTo publicē vadītājs Aizvietošanā (piešķir brigādi).')) return;
     busy(b, 'Veido…'); try { await api('aizvietot', { anorm: o.anorm, amats: k }); toast('Melnraksts izveidots — publicējiet Aizvietošanā'); b.textContent = 'Aizvietošana izveidota'; b.disabled = true; } catch (err) { toast(err.message, 'err'); unbusy(b); } });
   const am = box.querySelector('#addM'); if (am) am.onclick = () => addMark(o, r.datums);
+}
+/* ---------- Prombūtnes (ATV / DNL) Darba laikā ----------
+   Slimības lapu (DNL), bezalgas, mācības ievada šeit vai darbinieks ar SMS «SLIMS»; atvaļinājumu — Personālā (pieteikums → apstiprina).
+   Tabelē šīs dienas ir B/A/…, nevis «trūkst»; Aizvietošanā izveidojas melnraksts. START pēc slimības lapu slēdz pats. */
+const PT = [['B', 'Slimības lapa B (DNL)'], ['S', 'Slimības lapa A (DNL)'], ['AB', 'Bezalgas atvaļinājums'], ['M', 'Mācības'], ['C', 'Cits']];
+function prombBar() { const P = S.D.promb || [];
+  return `<div class="banner sky pbbar" id="pbBar" role="button" tabindex="0"><span class="dot">${P.length}</span><div><b>${P.length ? 'Šodien prombūtnē · ' + P.length : 'Šodien prombūtnē neviena'}</b><span>${P.length ? esc(P.slice(0, 3).map(x => shortNm(x.vards) + ' (' + x.nos.replace(/ \(DNL\)| B| A$/g, '').toLowerCase() + ')').join(' · ')) + (P.length > 3 ? ' · +' + (P.length - 3) : '') : 'Slimības lapas un atvaļinājumi'}</span></div><button type="button" class="pill dk" id="pbAdd" style="margin-left:auto;flex:none">+ Pievienot</button></div>`; }
+function prombList() {
+  const P = S.D.promb || [];
+  const s = sheet(`<div class="hd"><h3>Šodien prombūtnē · ${P.length}</h3>${XB}</div>
+    <div class="list">${P.map((x, i) => `<div class="card" style="margin:0 0 8px"><b style="display:block;font-weight:800">${esc(x.vards)}</b>
+      <span style="display:block;margin:2px 0 8px;font-size:13px;font-weight:700;color:var(--ink2)">${esc(x.nos)}${x.no ? ' · ' + dm(x.no) + '–' + (x.lidz ? dm(x.lidz) : '…') : ''}${x.objekti.length ? ' · ' + esc(x.objekti.join(', ')) : ''}</span>
+      ${x.id && /^(B|S)$/.test(x.kods) ? `<button class="pill dk" data-end="${i}">Atgriezās darbā</button>` : x.kods === 'A' ? '<a class="pill" href="/sh/#pers" target="_top" rel="noopener">Personālā</a>' : ''}</div>`).join('') || '<div class="card empty">Šodien neviens no piesaistītajiem darbiniekiem nav prombūtnē</div>'}</div>
+    <button class="pill dk big" style="width:100%;margin-top:6px" id="pbNew">+ Pievienot slimības lapu / prombūtni</button>
+    <p style="font-size:13px;font-weight:700;color:var(--ink3);margin:10px 0 0">Atvaļinājumu noformē <a href="/sh/#pers" target="_top" rel="noopener">Personālā</a> (pieteikums → apstiprina). Darbinieks var sūtīt SMS: SLIMS vai ATV 12.12-20.12.</p>`);
+  s.querySelector('#pbNew').onclick = () => prombForm();
+  s.querySelectorAll('[data-end]').forEach(b => b.onclick = async () => { const x = P[+b.dataset.end], y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+    const l = prompt(x.vards + ' — slimības lapa līdz (pēdējā slimības diena, GGGG-MM-DD):', y); if (!l) return;
+    busy(b, '…'); try { await api('prombBeigt', { id: x.id, lidz: l.trim() }); toast('Slimības lapa slēgta'); closeSheet(); await load(); } catch (err) { toast(err.message, 'err'); unbusy(b); } });
+}
+async function prombForm(pre) {
+  pre = pre || {};
+  const s = sheet(`<div class="hd"><h3>Slimības lapa / prombūtne</h3>${XB}</div><div id="pfB"><div class="skel"></div></div>`);
+  try { if (!S.I) S.I = await api('iestatijumi'); } catch (err) { s.querySelector('#pfB').innerHTML = `<div class="card empty">${esc(err.message)}</div>`; return; }
+  const L = (S.I.darbinieki || []).filter(w => w.aktivs).sort((a, b) => (a.vards || '').localeCompare(b.vards || '', 'lv')), t = S.D.today;
+  const box = s.querySelector('#pfB'); if (!box) return;
+  box.innerHTML = `<div class="f"><label for="pfW">Darbinieks *</label><select id="pfW"><option value="">— izvēlieties —</option>${L.map(w => `<option value="${esc(w.phone)}" ${w.phone === pre.phone || (!pre.phone && w.vards === pre.vards) ? 'selected' : ''}>${esc(w.vards || w.phone)}</option>`).join('')}</select></div>
+    <div class="f"><label for="pfT">Veids *</label><select id="pfT">${PT.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select></div>
+    <div class="row2">${fld('pfN', 'No *', t, 'type="date"')}${fld('pfL', 'Līdz', '', 'type="date"')}</div>
+    <p style="margin:-4px 0 10px;font-size:13px;font-weight:700;color:var(--ink3)" id="pfH">Slimības lapai «līdz» var atstāt tukšu — to slēgs pats, kad darbinieks sūtīs START.</p>
+    ${fld('pfP', 'Piezīme', '', 'maxlength="300"')}
+    <div class="acts" style="margin-top:12px"><button class="btn-lt" data-x>Atcelt</button><button class="btn-dk" id="pfGo">Saglabāt</button></div>
+    <p style="font-size:13px;font-weight:700;color:var(--ink3);margin:10px 0 0">Atvaļinājums — <a href="/sh/#pers" target="_top" rel="noopener">Personālā</a>.</p>`;
+  $('pfT').onchange = () => { $('pfH').hidden = !/^(B|S)$/.test($('pfT').value); };
+  $('pfGo').onclick = async () => { const b = $('pfGo'), w = L.find(x => x.phone === $('pfW').value); if (!w) return toast('Izvēlieties darbinieku', 'err');
+    busy(b, '…'); try { await api('promb', { vards: w.vards, phone: w.phone, tips: $('pfT').value, no: $('pfN').value, lidz: $('pfL').value, piezime: $('pfP').value });
+      closeSheet(); toast('Saglabāts · tabelē un Aizvietošanā (melnraksts)'); await load(); } catch (err) { toast(err.message, 'err'); unbusy(b); } };
 }
 /* «Pievienot darbinieku» objektam: esošs (piesaista uzreiz) vai jauns (darbinieka forma ar šo objektu) */
 async function addWorkerSheet(o, k) {
@@ -573,7 +613,9 @@ function repHtml(r, T) {
 function repSheet(r, T) {
   const nm = r.vards || r.phone, per = lvS(T.no) + '–' + lvS(T.lidz);
   const s = sheet(`<div class="hd"><h3>${esc(nm)}</h3>${XB}</div><p style="margin:0 0 12px;font-weight:700;color:var(--ink2)">${esc(AM[r.amats] || '')} · ${esc(per)}</p>
-    <div class="rep">${repHtml(r, T)}</div><button class="pill dk big" style="width:100%;margin-top:12px" id="repP">Drukāt / saglabāt PDF</button>`);
+    <div class="rep">${repHtml(r, T)}</div><button class="pill dk big" style="width:100%;margin-top:12px" id="repP">Drukāt / saglabāt PDF</button>
+    ${can(2) && r.vards ? '<button class="pill big" style="width:100%;margin-top:8px" id="repAb">+ Slimības lapa / prombūtne</button>' : ''}`);
+  { const ab = s.querySelector('#repAb'); if (ab) ab.onclick = () => prombForm({ vards: r.vards, phone: r.phone }); }
   s.querySelector('#repP').onclick = () => { const w = window.open('', '_blank'); if (!w) return toast('Atļaujiet uznirstošos logus', 'err');
     w.document.write(`<!DOCTYPE html><html lang="lv"><head><meta charset="utf-8"><title>${esc(nm)} · ${esc(per)}</title><style>
       body{font:14px/1.4 system-ui,-apple-system,sans-serif;color:#17201c;margin:24px}h1{font-size:22px;margin:0}p.s{margin:4px 0 16px;color:#555;font-weight:600}
