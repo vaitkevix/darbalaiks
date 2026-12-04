@@ -132,6 +132,7 @@ button{cursor:pointer}
 .dayb{display:flex;align-items:center;gap:8px;margin:0 0 12px}.dayb .lbl{flex:1;text-align:center;font-weight:800;font-size:15px}
 .legend2{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:var(--ink2);margin:0 0 10px}.legend2 span{display:inline-flex;align-items:center;gap:6px}
 .pbbar{cursor:pointer;align-items:center}.pbbar .dot{background:var(--surf)}
+.qp{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;margin:6px 0 0;border:0;border-radius:14px;background:var(--surf);font:inherit;text-align:left;cursor:pointer;color:var(--ink)}.qp span{flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--ink2)}.qp span b{display:block;font-size:15px;font-weight:800;color:var(--ink)}.qp i{font-style:normal;font-size:22px;font-weight:800;color:var(--ink3)}
 .replk{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--ink3);text-underline-offset:3px}
 .rep .rsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}.rep .rsum div{background:var(--surf2);border-radius:12px;padding:8px 10px}.rep .rsum b{display:block;font-size:18px;font-weight:800}.rep .rsum span{font-size:12px;font-weight:700;color:var(--ink3)}
 .rep .r{color:var(--bad)}.rep .rnote{margin:4px 0;font-size:13px;font-weight:700;color:var(--ink2)}.rep .rtbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.rep .rtbl th,.rep .rtbl td{border-bottom:1px solid var(--line,#e3e3e3);padding:6px;text-align:left}.rep .rtbl tr.we td{color:var(--ink3)}.rep .rtbl tr.x td{color:var(--bad);font-weight:800}
@@ -433,6 +434,9 @@ async function openObj(anorm, quiet) {
 const canEd = (an) => can(3) || (can(2) && ((S.I && (S.I.maniObj || []).indexOf(an) !== -1) || isMine((S.D.objekti || []).find(x => x.anorm === an))));
 function objHtml(box, r, wide) {
   const o = r.objekts, isT = r.datums === S.D.today, ED = canEd(o.anorm);
+  /* Darbinieks šodien nav atzīmējies → pieskaroties: slimo (DNL) / atvaļinājumā (ATV) */
+  const canQ = (q) => isT && can(2) && q.statuss === 'nav' && !!q.vards;
+  const qp = (k, i, q) => `<button type="button" class="qp" data-qa="${k}" data-qi="${i}">${dot({ statuss: 'nav' })}<span><b>${esc(q.vards)}</b>nav atzīmējies · slimo vai atvaļinājumā?</span><i aria-hidden="true">›</i></button>`;
   /* Lomai šodien neviena nav: piesaistīt darbinieku (ja nav piesaistīts) un/vai izveidot aizvietošanu šodienai */
   const acts = (k) => { const PP = (r.ppl && r.ppl[k]) || [];
     return `<div class="row2" style="gap:8px;margin-top:8px;flex-wrap:wrap">${PP.length ? '' : `<button class="pill dk" style="flex:1 1 160px" data-addw="${k}">Pievienot darbinieku</button>`}<button class="pill" style="flex:1 1 160px" data-aiz="${k}">Aizvietot šodien</button></div>`; };
@@ -440,11 +444,11 @@ function objHtml(box, r, wide) {
     const okk = x.statuss !== 'nav', P = r.posmi.filter(p => p.amats === k), PP = (r.ppl && r.ppl[k]) || [];
     if (PP.length > 1) { const tm = (q) => q.posmi.map(p => esc(p.sak) + '–' + (p.beidz ? esc(p.beidz) + ' · ' + H(p.min) : (isT ? 'tagad' : 'nav STOP'))).join(', ');
       return `<div class="rc ${okk ? 'ok' : 'bad'}"><div class="h"><b>${AM[k]}</b><span class="cnt">${PP.length}</span><em>${x.statuss === 'darba' ? 'DARBĀ' : x.statuss === 'beidza' ? 'BEIDZA' : 'NAV DARBĀ'}</em></div>
-        <div class="ppl">${PP.map(q => `<div>${dot({ statuss: q.statuss })}<span><b>${esc(q.vards || 'Darbinieks')}</b>${q.statuss === 'promb' ? esc(q.promb) : q.statuss === 'nav' ? (isT ? 'nav atzīmējies' : 'nebija atzīmējies') : tm(q)}</span></div>`).join('')}</div>
+        <div class="ppl">${PP.map((q, qi) => canQ(q) ? qp(k, qi, q) : `<div>${dot({ statuss: q.statuss })}<span><b>${esc(q.vards || 'Darbinieks')}</b>${q.statuss === 'promb' ? esc(q.promb) : q.statuss === 'nav' ? (isT ? 'nav atzīmējies' : 'nebija atzīmējies') : tm(q)}</span></div>`).join('')}</div>
         ${x.statuss === 'nav' && isT && can(2) ? `<button class="pill dk" data-rem="${k}">Sūtīt SMS atgādinājumu</button>` + acts(k) : ''}</div>`; }
     if (!okk && !PP.length) return `<div class="rc na"><div class="h">${dot({ statuss: '' })}<b>${AM[k]}</b><em>NAV PIESAISTĪTS</em></div><p>Šim objektam nav piesaistīts ${esc(AM[k].toLowerCase())} — pievienojiet darbinieku vai, ja nevajag, izslēdziet Iestatījumos.</p>${isT && can(2) ? acts(k) : ''}</div>`;
     return `<div class="rc ${okk ? 'ok' : 'bad'}"><div class="h">${dot(x)}<b>${AM[k]}</b><em>${x.statuss === 'darba' ? 'DARBĀ' : x.statuss === 'beidza' ? 'BEIDZA' : 'NAV DARBĀ'}</em></div>
-      <p>${x.statuss === 'nav' ? (isT ? 'Šodien nav atzīmējies' : 'Šajā dienā nebija atzīmējies') : P.map(p => esc(p.sak) + '–' + (p.beidz ? esc(p.beidz) + ' · ' + H(p.min) : (isT ? 'tagad' : 'nav beigu (aizmirsts STOP) — jālabo')) + (p.vards ? ' · ' + esc(p.vards) : '')).join('<br>')}</p>
+      ${PP.some(canQ) ? `<div class="ppl">${PP.map((q, qi) => canQ(q) ? qp(k, qi, q) : '').join('')}</div>` : ''}<p${PP.some(canQ) ? ' hidden' : ''}>${x.statuss === 'nav' ? (isT ? 'Šodien nav atzīmējies' : 'Šajā dienā nebija atzīmējies') : P.map(p => esc(p.sak) + '–' + (p.beidz ? esc(p.beidz) + ' · ' + H(p.min) : (isT ? 'tagad' : 'nav beigu (aizmirsts STOP) — jālabo')) + (p.vards ? ' · ' + esc(p.vards) : '')).join('<br>')}</p>
       ${x.statuss === 'nav' && isT && can(2) ? (PP.length ? `<button class="pill dk" data-rem="${k}">Sūtīt SMS atgādinājumu</button>` : '') + acts(k) : ''}</div>`; };
   const wcell = (s) => `<span style="display:flex;justify-content:center"><i class="pd ${s === 'ok' ? 'g' : s === 'nav' ? 'r' : 'n'}" title="${s === 'ok' ? 'bija darbā' : s === 'nav' ? 'nebija' : s === 'brivs' ? 'brīvdiena' : s === 'nevajag' ? 'nevajag' : ''}"></i></span>`;
   box.innerHTML = `${wide ? '' : ''}<h2 style="margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em">${esc(o.adrese)}</h2>
@@ -465,6 +469,7 @@ function objHtml(box, r, wide) {
   box.querySelectorAll('[data-rem]').forEach(b => b.onclick = async () => { busy(b, 'Sūta…'); try { const x = await api('atgadinat', { anorm: o.anorm, amats: b.dataset.rem }); toast('Nosūtīts: ' + x.nosutits); } catch (err) { toast(err.message, 'err'); } finally { unbusy(b); } });
   box.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editMark(r.posmi[+b.dataset.ed], o));
   box.querySelectorAll('[data-addw]').forEach(b => b.onclick = () => addWorkerSheet(o, b.dataset.addw));
+  box.querySelectorAll('[data-qa]').forEach(b => b.onclick = () => quickAbs(((r.ppl || {})[b.dataset.qa] || [])[+b.dataset.qi], o));
   box.querySelectorAll('[data-aiz]').forEach(b => b.onclick = async () => { const k = b.dataset.aiz;
     if (!confirm('Izveidot Aizvietošanas melnrakstu šodienai: ' + o.adrese + ' · ' + AM[k] + '?\nTo publicē vadītājs Aizvietošanā (piešķir brigādi).')) return;
     busy(b, 'Veido…'); try { await api('aizvietot', { anorm: o.anorm, amats: k }); toast('Melnraksts izveidots — publicējiet Aizvietošanā'); b.textContent = 'Aizvietošana izveidota'; b.disabled = true; } catch (err) { toast(err.message, 'err'); unbusy(b); } });
@@ -473,7 +478,7 @@ function objHtml(box, r, wide) {
 /* ---------- Prombūtnes (ATV / DNL) Darba laikā ----------
    Slimības lapu (DNL), bezalgas, mācības ievada šeit vai darbinieks ar SMS «SLIMS»; atvaļinājumu — Personālā (pieteikums → apstiprina).
    Tabelē šīs dienas ir B/A/…, nevis «trūkst»; Aizvietošanā izveidojas melnraksts. START pēc slimības lapu slēdz pats. */
-const PT = [['B', 'Slimības lapa B (DNL)'], ['S', 'Slimības lapa A (DNL)'], ['AB', 'Bezalgas atvaļinājums'], ['M', 'Mācības'], ['C', 'Cits']];
+const PT = [['B', 'Slimības lapa B (DNL)'], ['A', 'Atvaļinājums (ATV)'], ['S', 'Slimības lapa A (DNL)'], ['AB', 'Bezalgas atvaļinājums'], ['M', 'Mācības'], ['C', 'Cits']];
 function prombBar() { const P = S.D.promb || [];
   return `<div class="banner sky pbbar" id="pbBar" role="button" tabindex="0"><span class="dot">${P.length}</span><div><b>${P.length ? 'Šodien prombūtnē · ' + P.length : 'Šodien neviens nav prombūtnē'}</b><span>${P.length ? esc(P.slice(0, 3).map(x => shortNm(x.vards) + ' (' + x.nos.replace(/ \(DNL\)| B| A$/g, '').toLowerCase() + ')').join(' · ')) + (P.length > 3 ? ' · +' + (P.length - 3) : '') : 'Slimības lapas un atvaļinājumi'}</span></div><button type="button" class="pill dk" id="pbAdd" style="margin-left:auto;flex:none">+ Pievienot</button></div>`; }
 function prombList() {
@@ -481,12 +486,12 @@ function prombList() {
   const s = sheet(`<div class="hd"><h3>Šodien prombūtnē · ${P.length}</h3>${XB}</div>
     <div class="list">${P.map((x, i) => `<div class="card" style="margin:0 0 8px"><b style="display:block;font-weight:800">${esc(x.vards)}</b>
       <span style="display:block;margin:2px 0 8px;font-size:13px;font-weight:700;color:var(--ink2)">${esc(x.nos)}${x.no ? ' · ' + dm(x.no) + '–' + (x.lidz ? dm(x.lidz) : '…') : ''}${x.objekti.length ? ' · ' + esc(x.objekti.join(', ')) : ''}</span>
-      ${x.id && /^(B|S)$/.test(x.kods) ? `<button class="pill dk" data-end="${i}">Atgriezās darbā</button>` : x.kods === 'A' ? '<a class="pill" href="/sh/#pers" target="_top" rel="noopener">Personālā</a>' : ''}</div>`).join('') || '<div class="card empty">Šodien neviens no piesaistītajiem darbiniekiem nav prombūtnē</div>'}</div>
+      ${x.id ? `<button class="pill dk" data-end="${i}">Atgriezās darbā</button>` : x.kods === 'A' ? '<a class="pill" href="/sh/#pers" target="_top" rel="noopener">Personālā</a>' : ''}</div>`).join('') || '<div class="card empty">Šodien neviens no piesaistītajiem darbiniekiem nav prombūtnē</div>'}</div>
     <button class="pill dk big" style="width:100%;margin-top:6px" id="pbNew">+ Pievienot slimības lapu / prombūtni</button>
     <p style="font-size:13px;font-weight:700;color:var(--ink3);margin:10px 0 0">Atvaļinājumu noformē <a href="/sh/#pers" target="_top" rel="noopener">Personālā</a> (pieteikums → apstiprina). Darbinieks var sūtīt SMS: SLIMS vai ATV 12.12-20.12.</p>`);
   s.querySelector('#pbNew').onclick = () => prombForm();
   s.querySelectorAll('[data-end]').forEach(b => b.onclick = async () => { const x = P[+b.dataset.end], y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-    const l = prompt(x.vards + ' — slimības lapa līdz (pēdējā slimības diena, GGGG-MM-DD):', y); if (!l) return;
+    const l = prompt(x.vards + ' — pēdējā prombūtnes diena (GGGG-MM-DD):', y); if (!l) return;
     busy(b, '…'); try { await api('prombBeigt', { id: x.id, lidz: l.trim() }); toast('Slimības lapa slēgta'); closeSheet(); await load(); } catch (err) { toast(err.message, 'err'); unbusy(b); } });
 }
 async function prombForm(pre) {
@@ -501,11 +506,28 @@ async function prombForm(pre) {
     <p style="margin:-4px 0 10px;font-size:13px;font-weight:700;color:var(--ink3)" id="pfH">Slimības lapai «līdz» var atstāt tukšu — to slēgs pats, kad darbinieks sūtīs START.</p>
     ${fld('pfP', 'Piezīme', '', 'maxlength="300"')}
     <div class="acts" style="margin-top:12px"><button class="btn-lt" data-x>Atcelt</button><button class="btn-dk" id="pfGo">Saglabāt</button></div>
-    <p style="font-size:13px;font-weight:700;color:var(--ink3);margin:10px 0 0">Atvaļinājums — <a href="/sh/#pers" target="_top" rel="noopener">Personālā</a>.</p>`;
+    <p style="font-size:13px;font-weight:700;color:var(--ink3);margin:10px 0 0">Oficiālo atvaļinājuma pieteikumu (apstiprināšanai, e-pastam) noformē <a href="/sh/#pers" target="_top" rel="noopener">Personālā</a>.</p>`;
   $('pfT').onchange = () => { $('pfH').hidden = !/^(B|S)$/.test($('pfT').value); };
   $('pfGo').onclick = async () => { const b = $('pfGo'), w = L.find(x => x.phone === $('pfW').value); if (!w) return toast('Izvēlieties darbinieku', 'err');
     busy(b, '…'); try { await api('promb', { vards: w.vards, phone: w.phone, tips: $('pfT').value, no: $('pfN').value, lidz: $('pfL').value, piezime: $('pfP').value });
       closeSheet(); toast('Saglabāts · tabelē un Aizvietošanā (melnraksts)'); await load(); } catch (err) { toast(err.message, 'err'); unbusy(b); } };
+}
+/* Viens pieskāriens: darbinieks nav atzīmējies → DNL (no šodienas, beigas — kad sūtīs START) vai ATV (līdz datumam) */
+function quickAbs(q, o) {
+  if (!q) return; const t = S.D.today;
+  const s = sheet(`<div class="hd"><h3>${esc(q.vards)}</h3>${XB}</div>
+    <p style="margin:0 0 14px;font-size:14px;font-weight:700;color:var(--ink2)">Šodien nav atzīmējies · ${esc(o.adrese)}${q.phone ? ` · <a href="tel:${esc(q.phone)}" style="color:var(--ink)">${esc(q.phone)}</a>` : ''}</p>
+    <div style="display:grid;gap:10px">
+      <button class="pill dk big" id="qaB" style="width:100%">Slimo (DNL) no šodienas</button>
+      <button class="pill big" id="qaA" style="width:100%">Atvaļinājumā (ATV)</button>
+      <div id="qaAf" hidden><div class="row2">${fld('qaN', 'No', t, 'type="date"')}${fld('qaL', 'Līdz *', '', 'type="date"')}</div><button class="pill dk big" id="qaAok" style="width:100%">Saglabāt atvaļinājumu</button></div>
+      <button class="pill" id="qaC" style="width:100%">Cits iemesls…</button></div>
+    <p style="margin:12px 0 0;font-size:13px;font-weight:700;color:var(--ink3)">Tabelē būs B vai A, nevis «trūkst»; Aizvietošanā izveidosies melnraksts. Slimības lapa aizvērsies pati, kad darbinieks sūtīs START.</p>`);
+  const save = async (b, f, msg) => { busy(b, '…'); try { await api('promb', Object.assign({ vards: q.vards, phone: q.phone }, f)); closeSheet(); toast(msg); await load(); if (S.sel) openObj(S.sel, true); } catch (err) { toast(err.message, 'err'); unbusy(b); } };
+  s.querySelector('#qaB').onclick = (e) => save(e.target, { tips: 'B', no: t, lidz: '' }, q.vards + ' — slimības lapa no šodienas');
+  s.querySelector('#qaA').onclick = () => { $('qaAf').hidden = false; $('qaL').focus(); };
+  s.querySelector('#qaAok').onclick = (e) => { if (!$('qaL').value) return toast('Norādiet, līdz kuram datumam', 'err'); save(e.target, { tips: 'A', no: $('qaN').value || t, lidz: $('qaL').value }, q.vards + ' — atvaļinājums ierakstīts'); };
+  s.querySelector('#qaC').onclick = () => prombForm({ vards: q.vards, phone: q.phone });
 }
 /* «Pievienot darbinieku» objektam: esošs (piesaista uzreiz) vai jauns (darbinieka forma ar šo objektu) */
 async function addWorkerSheet(o, k) {
