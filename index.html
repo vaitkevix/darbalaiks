@@ -604,15 +604,29 @@ function tabHtml() {
 }
 /* Darbinieku stundas: saraksts (vārds, stundas, dienas, norma) → pieskāriens atver atskaiti ar katras dienas sākumu/beigām */
 function tabStHtml() {
-  const T = S.TD, q = (S.stq || '').toLowerCase(), A = T.rows.slice().sort((a, b) => b.min - a.min || (a.vards || '').localeCompare(b.vards || '', 'lv')),
-    R = q ? A.filter(r => ((r.vards || '') + ' ' + r.phone + ' ' + r.objekti.join(' ')).toLowerCase().includes(q)) : A, tot = A.reduce((n, r) => n + r.min, 0);
-  $('tBody').innerHTML = `<div class="card sky" style="margin:0 0 12px"><span style="font-size:13px;font-weight:700;color:var(--ink2)">${A.length} darbinieki · ${lvS(T.no)}–${lvS(T.lidz)}</span>
-      <div style="font-size:38px;font-weight:800;letter-spacing:-.03em">${Hs(tot)}</div></div>
+  const T = S.TD, q = (S.stq || '').toLowerCase(), BEZ = 'Bez vadītāja', V0 = (r) => (r.vad && r.vad[0]) || BEZ;
+  const A = T.rows.slice().sort((a, b) => b.min - a.min || (a.vards || '').localeCompare(b.vards || '', 'lv')), tot = A.reduce((n, r) => n + r.min, 0);
+  const VC = {}; A.forEach(r => ((r.vad && r.vad.length) ? r.vad : [BEZ]).forEach(v => VC[v] = (VC[v] || 0) + 1));
+  const VL = Object.keys(VC).sort((a, b) => (a === BEZ) - (b === BEZ) || a.localeCompare(b, 'lv')); if (S.stv && !VC[S.stv]) S.stv = '';
+  const sv = S.stv || '', ord = S.sto || 'vad';
+  let R = A.filter(r => !sv || (sv === BEZ ? !(r.vad && r.vad.length) : (r.vad || []).indexOf(sv) !== -1));
+  if (q) R = R.filter(r => ((r.vards || '') + ' ' + r.phone + ' ' + r.objekti.join(' ') + ' ' + (r.vad || []).join(' ')).toLowerCase().includes(q));
+  const grp = ord === 'vad' && !sv; if (grp) R.sort((a, b) => (V0(a) === BEZ) - (V0(b) === BEZ) || V0(a).localeCompare(V0(b), 'lv') || b.min - a.min);
+  const line = (r) => { const pm = r.normaH != null ? Math.round((r.min / 60 - r.normaH) * 10) / 10 : null, cv = (r.vad || []).filter(v => v !== (grp ? V0(r) : sv));
+    return `<tr class="strow" data-st="${A.indexOf(r)}" tabindex="0" role="button" style="cursor:pointer"><td><b>${esc(r.vards || r.phone)}</b><small>${esc(AM[r.amats] || '')}${r.objekti.length ? ' · ' + esc(r.objekti[0]) + (r.objekti.length > 1 ? ' +' + (r.objekti.length - 1) : '') : ''}${!grp && !sv && r.vad && r.vad.length ? ' · vad. ' + esc(r.vad[0]) : ''}${cv.length && (grp || sv) ? ' · arī ' + esc(cv.join(', ')) : ''}${r.navBeigu ? ' · <span class="r">' + r.navBeigu + ' bez STOP</span>' : ''}</small></td><td class="n"><b>${Hs(r.min)}</b></td><td class="n">${r.dienas}</td><td class="n${pm < 0 ? ' r' : ''}">${pm == null ? '' : (pm > 0 ? '+' : '') + String(pm).replace('.', ',')}</td></tr>`; };
+  let body = ''; if (grp) { let cur = null; R.forEach(r => { const v = V0(r); if (v !== cur) { cur = v; const g = R.filter(x => V0(x) === v); body += `<tr class="secr"><td colspan="3">${esc(v)} · ${g.length}</td><td class="n" style="text-transform:none">${Hs(g.reduce((n, x) => n + x.min, 0))}</td></tr>`; } body += line(r); }); } else body = R.map(line).join('');
+  const sum = R.reduce((n, r) => n + r.min, 0);
+  $('tBody').innerHTML = `<div class="card sky" style="margin:0 0 12px"><span style="font-size:13px;font-weight:700;color:var(--ink2)">${sv ? esc(sv) + ' · ' + R.length + ' no ' + A.length : A.length} darbinieki · ${lvS(T.no)}–${lvS(T.lidz)}</span>
+      <div style="font-size:38px;font-weight:800;letter-spacing:-.03em">${Hs(sv || q ? sum : tot)}</div></div>
+    <label class="fl" style="display:block;margin:0 0 8px"><span style="font-size:13px;font-weight:700;color:var(--ink2)">Darbu vadītājs</span><select id="stv" style="width:100%;min-height:44px;margin-top:4px;border-radius:12px;border:1px solid var(--line,#ddd);background:var(--surf);color:inherit;font:inherit;font-weight:700;padding:0 12px"><option value="">Visi vadītāji</option>${VL.map(v => `<option value="${esc(v)}"${v === sv ? ' selected' : ''}>${esc(v)} (${VC[v]})</option>`).join('')}</select></label>
+    ${sv ? '' : `<div class="chips" style="margin:0 0 8px" id="sto"><button data-o="vad" class="${ord === 'vad' ? 'on' : ''}">Grupēt pa vadītājiem</button><button data-o="h" class="${ord === 'h' ? 'on' : ''}">Pēc stundām</button></div>`}
     <div class="search"><input id="stq" placeholder="Meklēt darbinieku vai adresi" value="${esc(S.stq || '')}"></div>
     <div class="card tbx"><table class="tbl"><thead><tr><th>Darbinieks</th><th class="n">Stundas</th><th class="n">Dienas</th><th class="n">±</th></tr></thead><tbody>
-      ${R.map(r => { const pm = r.normaH != null ? Math.round((r.min / 60 - r.normaH) * 10) / 10 : null; return `<tr class="strow" data-st="${A.indexOf(r)}" tabindex="0" role="button" style="cursor:pointer"><td><b>${esc(r.vards || r.phone)}</b><small>${esc(AM[r.amats] || '')}${r.objekti.length ? ' · ' + esc(r.objekti[0]) + (r.objekti.length > 1 ? ' +' + (r.objekti.length - 1) : '') : ''}${r.navBeigu ? ' · <span class="r">' + r.navBeigu + ' bez STOP</span>' : ''}</small></td><td class="n"><b>${Hs(r.min)}</b></td><td class="n">${r.dienas}</td><td class="n${pm < 0 ? ' r' : ''}">${pm == null ? '' : (pm > 0 ? '+' : '') + String(pm).replace('.', ',')}</td></tr>`; }).join('') || '<tr><td colspan="4">Nav darbinieku</td></tr>'}
+      ${body || '<tr><td colspan="4">Nav darbinieku</td></tr>'}
     </tbody></table></div>
-    <p style="text-align:center;font-size:13px;font-weight:700;color:var(--ink3)">Pieskarieties darbiniekam — katra diena ar sākumu, beigām un objektu. «±» — pret normu (8 h darba dienā)</p>`;
+    <p style="text-align:center;font-size:13px;font-weight:700;color:var(--ink3)">Pieskarieties darbiniekam — katra diena ar sākumu, beigām un objektu. Vadītājs — pēc objektiem, kuros darbinieks strādā. «±» — pret normu (8 h darba dienā)</p>`;
+  $('stv').onchange = (e) => { S.stv = e.target.value; tabStHtml(); };
+  const so = $('sto'); if (so) so.onclick = (e) => { const b = e.target.closest('[data-o]'); if (!b) return; S.sto = b.dataset.o; tabStHtml(); };
   const sq = $('stq'); sq.oninput = () => { S.stq = sq.value; const p = sq.selectionStart; tabStHtml(); const n = $('stq'); n.focus(); n.setSelectionRange(p, p); };
   $('tBody').querySelectorAll('[data-st]').forEach(t => { const go = () => repSheet(A[+t.dataset.st], T); t.onclick = go; t.onkeydown = (e) => { if (e.key === 'Enter') go(); }; });
 }
