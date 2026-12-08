@@ -572,7 +572,7 @@ function addMark(o, d) {
       closeSheet(); toast('Pievienots'); await load(); openObj(o.anorm, true); } catch (err) { toast(err.message, 'err'); unbusy(e.target); } };
 }
 function smsLine(x) { const out = x.virziens === 'izej', bad = /nezināms|nederīgs|kļūda/.test(x.statuss || '');
-  return `<div class="smsl ${out ? 'out' : ''} ${bad ? 'bad' : ''}"><time>${esc(hm(x.laiks))}</time><div class="tx"><small>${out ? '→ ' : ''}${esc([x.adrese, x.amats ? AM[x.amats].toLowerCase() : '', x.vards].filter(Boolean).join(' · ') || x.phone || '')}${bad ? ' · ' + esc(x.statuss) : out && x.statuss !== 'nosūtīts' ? ' · ' + esc(x.statuss) : ''}</small><b>${esc(x.teksts)}</b></div><span class="d">${out ? 'izej.' : 'ien.'}</span></div>`; }
+  return `<div class="smsl ${out ? 'out' : ''} ${bad ? 'bad' : ''}"><time>${esc(hm(x.laiks))}</time><div class="tx"><small>${out ? '→ ' : ''}${esc([x.adrese, x.amats ? AM[x.amats].toLowerCase() : '', x.vards].filter(Boolean).join(' · ') || x.phone || '')}${bad ? ' · ' + esc(x.statuss) : out && !/^(nosūtīts|piegādāts)$/.test(x.statuss || '') ? ' · ' + esc(x.statuss) : ''}</small><b>${esc(x.teksts)}</b></div><span class="d">${out ? 'izej.' : 'ien.'}</span></div>`; }
 
 /* ---------- Tabele ---------- */
 async function drawTab(v) {
