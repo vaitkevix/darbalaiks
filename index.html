@@ -100,6 +100,12 @@ button{cursor:pointer}
 .photos .ph{aspect-ratio:1;border-radius:var(--r-lg,20px);background:var(--surf) center/cover no-repeat;position:relative}
 .photos .add{aspect-ratio:1;border-radius:var(--r-lg,20px);border:2px dashed #c9d3ce;background:var(--surf);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:800}
 .photos .ph button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff}
+.stx textarea,.stx input{background:var(--surf2)!important}.stx .card{margin:0 0 10px}.stx h3{margin:18px 4px 8px;font-size:15px;font-weight:800}
+.stx .hd{display:flex;align-items:center;gap:8px;margin:0 0 8px}.stx .hd b{flex:1;min-width:0;font-weight:800;font-size:14.5px}.stx .mod{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:var(--r-pill,999px);background:var(--dark);color:var(--ondark)}
+.stx .vars{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.stx .vars button{min-height:32px;padding:0 10px;border:0;border-radius:var(--r-pill,999px);background:var(--surf2);font-size:12.5px;font-weight:800;font-family:ui-monospace,Menlo,monospace}
+.stx textarea{min-height:96px;resize:vertical;line-height:1.4}.stx .meta{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;font-weight:700;color:var(--ink3)}.stx .meta span{flex:1}.stx .meta .pill{min-height:34px;padding:0 12px;font-size:12.5px;background:var(--surf2)}
+.stx .pv{margin-top:8px;padding:10px 12px;border-radius:var(--r-md,14px);background:var(--surf2);font-size:13px;font-weight:700;color:var(--ink2);white-space:pre-wrap;word-break:break-word}
+.stx .bi{font-size:12.5px;font-weight:700;color:var(--ink3);margin:0 0 6px}.stx .sv{position:sticky;bottom:12px;z-index:5;width:100%;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 .checks{border-radius:var(--r-xl,28px);background:var(--surf);padding:4px}
 .checks label{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;font-size:15px;font-weight:700}
 .checks input{width:22px;height:22px;accent-color:var(--ink);margin:0}
@@ -762,7 +768,7 @@ async function drawWrk(v) {
 }
 async function drawSet(v) {
   if (S.set === 'wrk') S.set = 'obj';
-  v.innerHTML = `<h1 class="pt">Iestatījumi</h1><div class="seg" style="margin:0 0 12px" id="stS">${[['obj', 'Objektu kodi'], ['cfg', 'SMS un atgādinājumi']].map(([k, l]) => `<button data-s="${k}" class="${S.set === k ? 'on' : ''}">${l}</button>`).join('')}</div><div id="stB"><div class="skel"></div><div class="skel"></div></div>`;
+  v.innerHTML = `<h1 class="pt">Iestatījumi</h1><div class="seg" style="margin:0 0 12px" id="stS">${[['obj', 'Objektu kodi'], ['cfg', 'SMS un atgādinājumi'], ['txt', 'SMS teksti']].map(([k, l]) => `<button data-s="${k}" class="${S.set === k ? 'on' : ''}">${l}</button>`).join('')}</div><div id="stB"><div class="skel"></div><div class="skel"></div></div>`;
   $('stS').onclick = (e) => { const b = e.target.closest('[data-s]'); if (!b) return; S.set = b.dataset.s; drawSet(v); };
   if (!S.I) S.I = await api('iestatijumi'); setBody();
 }
@@ -808,6 +814,7 @@ function setBody() {
     $('wAdd').onclick = () => editWorker(null); B.querySelectorAll('[data-w]').forEach(b => b.onclick = () => editWorker(I.darbinieki.find(w => w.phone === b.dataset.w)));
     return;
   }
+  if (S.set === 'txt') return drawTxt(B);
   const C = I.cfg;
   B.innerHTML = `<div class="card f"><span class="lb">SMS telefona numurs (uz uzlīmēm)</span>${fld('cN', 'Numurs', C.numurs, 'inputmode="tel" placeholder="+371 2…"')}</div>
     <div class="card f"><span class="lb">Atgādinājumi darba dienās</span><div class="row2">${fld('cR', 'No rīta — kam nav atzīmes', C.rits, 'type="time"')}${fld('cV', 'Vakarā — kas nav sūtījis STOP', C.vakars, 'type="time"')}</div>
@@ -822,6 +829,42 @@ function setBody() {
   $('cNsP').onclick = async (e) => { busy(e.target, '…'); try { const r = await api('noshowPreview'); $('cNsR').innerHTML = (r.on ? '' : 'Funkcija izslēgta (SMS iestatījumos).<br>') + (r.list.length ? r.list.map(w => esc(w.vards) + ' — ' + esc(w.objs.map(o => o.adrese).join(', ')) + (w.sak ? ' (START ' + esc(w.sak) + ')' : '')).join('<br>') : 'Visi atnākuši līdz ' + esc(r.laiks) + ' ✓'); } catch (err) { toast(err.message, 'err'); } unbusy(e.target); };
   $('cSave').onclick = async (e) => { busy(e.target, '…'); try { const r = await api('saveCfg', { numurs: $('cN').value, rits: $('cR').value, vakars: $('cV').value, noshow: $('cNs').value, atgadinat: $('cA').checked, brivdienas: $('cBr').checked }); I.cfg = r.cfg; toast('Saglabāts'); setBody(); } catch (err) { toast(err.message, 'err'); unbusy(e.target); } };
   $('cHook').onclick = async (e) => { busy(e.target, 'Pieslēdz…'); try { const r = await api('registerHook'); $('cHr').textContent = r.rezultats.join(' · '); toast('Pieprasījums nosūtīts'); } catch (err) { $('cHr').textContent = err.message; } finally { unbusy(e.target); } };
+}
+/* ---------- SMS teksti (admin): atbilžu veidnes un papildu komandu vārdi — serveris darbalaiks.js TPL / CMDS ---------- */
+const TXS = { adrese: 'Prūšu 4b', amats: 'Uzkopējs', laiks: '08:00', slimiba_lidz: '', sak: '08:00', beidz: '12:30', kods: '104', tavi_kodi: '\nSTART 104 - Prūšu 4b', ilgums: '4 h 30 min', sis_h: '86,5', sis_d: '11', bez_stop: '', iepr_h: '162', iepr_d: '21', datums: '09.12.', vaditajs_tel: '+37120000000' };
+function txRender(src, vars) { const has = (k) => vars.indexOf(k) !== -1, val = (k) => String(TXS[k] == null ? '' : TXS[k]);
+  return String(src || '').split('\n').filter(l => { const K = [...l.matchAll(/\{(\w+)\}/g)].map(m => m[1]).filter(has); return !K.length || K.some(k => val(k) !== ''); })
+    .map(l => l.replace(/\{(\w+)\}/g, (m, k) => has(k) ? val(k) : m).replace(/[ \t]+$/g, '')).join('\n').trim(); }
+function txLen(t) { const g = String(t).replace(/[āčēģīķļņšūžĀČĒĢĪĶĻŅŠŪŽ]/g, c => LVg[c] || c).replace(/[—–]/g, '-').replace(/[«»„“”]/g, '"'), uni = /[^\x00-\x7F€£¥èéùìòÇØøÅåÄÖÑÜ§¿äöñüà]/.test(g);
+  const n = uni ? g.length : g.length + (g.match(/[|^{}\[\]~\\€]/g) || []).length, one = uni ? 70 : 160, part = uni ? 67 : 153; return { n, sms: n <= one ? 1 : Math.ceil(n / part), uni }; }
+async function drawTxt(B) {
+  if (!S.TX) { B.innerHTML = '<div class="skel"></div><div class="skel"></div>'; try { S.TX = await api('smsTxt'); } catch (err) { B.innerHTML = `<div class="card empty">${esc(err.message)}</div>`; return; } }
+  const X = S.TX, L = S.txL || 'lv', cur = (t) => L === 'ru' ? (t.oru || t.ru) : (t.olv || t.lv), def = (t) => L === 'ru' ? t.ru : t.lv;
+  const meta = (t, v) => { const m = txLen(txRender(v, t.vars)); return `${m.n} zīmes · ${m.sms} SMS${m.sms > 1 ? ' (sūtīs vairākas daļas)' : ''}`; };
+  B.innerHTML = `<div class="stx"><div class="card mint" style="font-size:13.5px;font-weight:700;line-height:1.45">Šeit var mainīt, ko sistēma atbild darbiniekiem uz SMS, un pievienot savus komandu vārdus. <b>{mainīgais}</b> aizstāj ar vērtību (spied uz tā, lai ieliktu). Rinda, kurā mainīgais ir tukšs, netiek sūtīta. Garumzīmes SMS noņem; viena SMS = 160 zīmes (krieviski 70).</div>
+    <h3>Komandu vārdi</h3><div class="card f" id="txC">${X.cmds.map(c => `<div class="f" style="margin:0 0 14px"><label for="cm_${c.k}">${esc(c.label)}</label><p class="bi">Der jau: ${c.builtin.map(esc).join(', ')}</p><input id="cm_${c.k}" data-cm="${c.k}" placeholder="Papildu vārdi, atdalīti ar komatu" value="${esc(c.extra.join(', '))}" autocapitalize="characters"></div>`).join('')}
+      <p class="bi" style="margin:0">Papildu vārds strādā tāpat kā iebūvētais, piem. «GATAVS» → STOP, «GATAVS 17:30» → STOP 17:30.</p></div>
+    <h3>Atbildes</h3><div class="seg" style="margin:0 0 10px" id="txL">${[['lv', 'Latviski'], ['ru', 'Krieviski']].map(([k, l]) => `<button data-l="${k}" class="${L === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    ${X.tpl.map(t => { const v = cur(t), ch = v !== def(t); return `<div class="card" data-t="${t.k}"><div class="hd"><b>${esc(t.label)}</b>${ch ? '<span class="mod">mainīts</span>' : ''}</div>
+      ${t.vars.length ? `<div class="vars">${t.vars.map(x => `<button type="button" data-v="${x}">{${x}}</button>`).join('')}</div>` : ''}
+      <div class="f" style="margin:0"><textarea aria-label="${esc(t.label)}" maxlength="480">${esc(v)}</textarea></div>
+      <div class="meta"><span>${meta(t, v)}</span><button type="button" class="pill" data-rs ${ch ? '' : 'hidden'}>Atjaunot sākotnējo</button></div>
+      <div class="pv">${esc(txRender(v, t.vars))}</div></div>`; }).join('')}
+    <button class="pill dk big sv" id="txSave">Saglabāt SMS tekstus</button></div>`;
+  const keep = () => { X.tpl.forEach(t => { const ta = B.querySelector(`[data-t="${t.k}"] textarea`); if (!ta) return; const v = ta.value.replace(/\r/g, '').trim(); if (L === 'ru') t.oru = v && v !== t.ru ? v : ''; else t.olv = v && v !== t.lv ? v : ''; });
+    X.cmds.forEach(c => { const i = $('cm_' + c.k); if (i) c.extra = i.value.split(/[,;\s]+/).map(w => w.trim().toUpperCase()).filter(Boolean); }); };
+  $('txL').onclick = (e) => { const b = e.target.closest('[data-l]'); if (!b) return; keep(); S.txL = b.dataset.l; drawTxt(B); };
+  B.querySelectorAll('[data-t]').forEach(card => { const t = X.tpl.find(x => x.k === card.dataset.t), ta = card.querySelector('textarea');
+    const upd = () => { const v = ta.value, ch = v.trim() !== def(t); card.querySelector('.meta span').textContent = meta(t, v); card.querySelector('.pv').textContent = txRender(v, t.vars); card.querySelector('[data-rs]').hidden = !ch;
+      const hd = card.querySelector('.hd'), m = hd.querySelector('.mod'); if (ch && !m) hd.insertAdjacentHTML('beforeend', '<span class="mod">mainīts</span>'); if (!ch && m) m.remove(); };
+    const fit = () => { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 4) + 'px'; }; fit();
+    ta.oninput = () => { upd(); fit(); };
+    card.querySelectorAll('[data-v]').forEach(b => { b.onmousedown = (e) => e.preventDefault(); b.onclick = () => { const f = document.activeElement === ta, ins = '{' + b.dataset.v + '}', a = f ? ta.selectionStart : ta.value.length, z = f ? ta.selectionEnd : a; ta.value = ta.value.slice(0, a) + ins + ta.value.slice(z); ta.focus(); ta.setSelectionRange(a + ins.length, a + ins.length); upd(); fit(); }; });
+    card.querySelector('[data-rs]').onclick = () => { ta.value = def(t); upd(); fit(); }; });
+  $('txSave').onclick = async (e) => { keep(); busy(e.target, 'Saglabā…');
+    try { const tpl = {}, cmds = {}; X.tpl.forEach(t => { if (t.olv || t.oru) tpl[t.k] = { lv: t.olv, ru: t.oru }; }); X.cmds.forEach(c => cmds[c.k] = c.extra);
+      const r = await api('smsTxtSave', { tpl, cmds }); S.TX = { tpl: r.tpl, cmds: r.cmds }; toast('SMS teksti saglabāti'); drawTxt(B); }
+    catch (err) { toast(err.message, 'err'); unbusy(e.target); } };
 }
 /* Valsts kodi tālrunim (populārākie augšā) */
 const CC = [['371', 'LV'], ['370', 'LT'], ['372', 'EE'], ['380', 'UA'], ['375', 'BY'], ['7', 'RU'], ['48', 'PL'], ['373', 'MD'], ['995', 'GE'], ['994', 'AZ'], ['998', 'UZ'], ['992', 'TJ'], ['996', 'KG'], ['91', 'IN'], ['94', 'LK'], ['977', 'NP'], ['880', 'BD'], ['63', 'PH'], ['49', 'DE'], ['44', 'GB'], ['46', 'SE'], ['358', 'FI'], ['47', 'NO'], ['45', 'DK']];
