@@ -249,6 +249,11 @@ body.form .u-foot{background:linear-gradient(transparent,var(--u-surf) 30%)}
 .u-card>.smsr:first-child{border-top:0}
 #mOut,#mIn{margin-top:12px}
 #tBody{flex:1}#tBody>.u-foot{margin-top:auto}
+.secp{padding:6px 4px 0}
+.u-card.ob{display:block;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;padding:2px 16px 4px}
+.ob .oh{display:flex;align-items:center;gap:10px;padding:12px 0 10px}.ob .oh b{flex:1;min-width:0;font:800 17px/1.3 var(--u-font)}.ob .oh small{flex:none;font:700 13px/1.3 var(--u-font);color:var(--u-ink-3)}
+.sdot{width:10px;height:10px;border-radius:50%;flex:none;background:#c9d1cd}.sdot.warn{background:#d9622b}.sdot.ok{background:#1f9d74}.sdot.info{background:#3b82c4}
+.pr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--u-line)}.pr .u-t{flex:1;min-width:0}.pr b{display:block;font:700 15px/1.3 var(--u-font)}.pr small{display:block;font:500 13px/1.3 var(--u-font);color:var(--u-ink-3)}
 .vcol{display:flex;flex-direction:column;gap:14px}.vcol8{display:flex;flex-direction:column;gap:8px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .u-row small.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -571,12 +576,30 @@ function objBadge(o, wd) {
   if (o.bez) return ['', L3('Nav darbinieka', 'Нет работника', 'No worker')];
   return ['', '—'];
 }
+const PRK = { nav: 0, slims: 1, atv: 1, cits: 1, darba: 2, beidza: 3 };
+function pSt(p, wd, isT) {   // [birkas klase, statusa teksts] vienam cilvēkam
+  if (p.s === 'darba') return isT ? ['ok', L3('Darbā no ', 'На работе с ', 'At work from ') + p.sak] : ['warn', L3('Nav STOP · no ', 'Нет STOP · с ', 'No STOP · from ') + p.sak];
+  if (p.s === 'beidza') return ['info', L3('Beidza ', 'Закончил ', 'Finished ') + p.sak + '–' + p.beidz];
+  if (p.s === 'slims') return ['', L3('Slims', 'Болеет', 'Sick') + (p.sms ? ' (SMS)' : '')];
+  if (p.s === 'atv') return ['', L3('Atvaļinājumā', 'В отпуске', 'On leave')];
+  if (p.s === 'cits') return ['', L3('Cits iemesls', 'Другая причина', 'Other reason')];
+  return wd ? ['warn', isT ? L3('Nav atzīmējies', 'Не отметился', 'Not checked in') : L3('Nebija', 'Не было', 'Absent')] : ['', L3('Brīvdiena', 'Выходной', 'Day off')];
+}
+const pSort = (P) => P.slice().sort((a, b) => PRK[a.s] - PRK[b.s] || String(a.v || '').localeCompare(String(b.v || ''), 'lv'));
+function obCard(o, wd, isT) {
+  const P = pSort(o.ppl), dot = P.some(p => p.s === 'nav') && wd ? 'warn' : P.some(p => p.s === 'darba') ? 'ok' : P.length && P.every(p => p.s === 'beidza') ? 'info' : '';
+  const rows = P.map(p => { const [bc, bt] = pSt(p, wd, isT); return `<span class="pr"><span class="u-t"><b>${esc(p.v || AM[p.amats] || L3('Darbinieks', 'Работник', 'Worker'))}</b>${p.v ? `<small>${esc(AM[p.amats] || '')}</small>` : ''}</span><span class="u-badge ${bc}">${esc(bt)}</span></span>`; }).join('')
+    || `<span class="pr"><span class="u-t"><small>${L3('nav piesaistīts darbinieks', 'работник не назначен', 'no worker assigned')}</small></span><span class="u-badge">${L3('Nav darbinieka', 'Нет работника', 'No worker')}</span></span>`;
+  return `<button type="button" class="u-card ob" data-o="${esc(o.anorm)}"><span class="oh"><i class="sdot ${dot}" aria-hidden="true"></i><b>${esc(o.adrese)}</b><small>${L3('kods', 'код', 'code')} ${esc(o.kods)}</small></span>${rows}</button>`;
+}
 function drawObj(v) {
   const D = S.D, wd = dow(S.day) <= 5, isT = S.day === D.today, B0 = objBase(), L = objFilter(B0);
   S.cnt = { all: B0.length, darba: B0.filter(inW).length, miss: B0.filter(o => o.trukst).length, ok: B0.filter(o => !o.trukst && !o.bez).length, bez: B0.filter(o => o.bez && !o.trukst).length };
   const nM = L.filter(isMine).length, secs = nM && nM < L.length, gw = D.varteja, gwOk = gw.iestatita && gw.ping, fl = filterLabel();
   const row = (o) => { const [bc, bt] = objBadge(o, wd); return `<button type="button" class="u-row" data-o="${esc(o.anorm)}"><span class="u-t"><b>${esc(o.adrese)}</b><small class="one">${esc(objLine(o, wd, isT))}</small></span><span class="u-badge ${bc}">${esc(bt)}</span></button>`; };
-  const card = (cap, A) => `<div class="u-card">${cap ? `<p class="u-cap">${esc(cap)}</p>` : ''}${A.map(row).join('')}</div>`;
+  /* Pa cilvēkam (boot o.ppl): viena kartīte objektam — adrese + kods, zem tās katrs darbinieks ar savu statusu un laiku */
+  const card = (cap, A) => A.some(o => Array.isArray(o.ppl)) ? (cap ? `<p class="u-cap secp">${esc(cap)}</p>` : '') + A.map(o => Array.isArray(o.ppl) ? obCard(o, wd, isT) : `<div class="u-card">${row(o)}</div>`).join('')
+    : `<div class="u-card">${cap ? `<p class="u-cap">${esc(cap)}</p>` : ''}${A.map(row).join('')}</div>`;
   v.innerHTML = `${can(2) && !gwOk ? `<div class="u-note warn">${IC.alert}<span>${gw.iestatita ? L3('SMS telefons vēl nav sūtījis ziņas — pārbaudiet SMS Gateway telefonā', 'SMS-телефон ещё не присылал сообщений — проверьте SMS Gateway', 'The SMS phone has not sent messages yet — check SMS Gateway') : L3('SMS vārteja vēl nav pieslēgta', 'SMS-шлюз ещё не подключён', 'SMS gateway is not connected yet')}</span></div>` : ''}
     ${can(2) ? '<div id="gaidaBox" hidden></div>' : ''}
     ${!isT ? `<div class="u-note info">${IC.cal}<span>${esc(lvLong(S.day))}</span><button type="button" class="nb" id="toToday">${L3('Uz šodienu', 'К сегодня', 'Back to today')}</button></div>` : ''}
@@ -681,9 +704,14 @@ function objScrHtml(v, r) {
   const o = r.objekts, isT = r.datums === S.D.today, ED = canEd(o.anorm), K = KS(o), P = [];
   K.forEach(k => { const PP = (r.ppl && r.ppl[k]) || []; if (!PP.length) P.push({ k, key: k + '-' }); else PP.forEach((q, i) => P.push({ k, i, q, key: k + i })); });
   const rk = (p) => !p.q ? 3 : p.q.statuss === 'nav' ? 0 : p.q.statuss === 'promb' ? 1 : 2; P.sort((a, b) => rk(a) - rk(b));   // kas nav atnācis — augšā
+  const bo = (S.D.objekti || []).find(x => x.anorm === o.anorm), wd = dow(r.datums) <= 5;
+  if (bo && Array.isArray(bo.ppl) && S.day === r.datums) {   // pa cilvēkam (boot): statuss pēc tālruņa, katram sava birka
+    P.length = 0; pSort(bo.ppl).forEach((np, i) => P.push({ k: np.amats || 'uzk', i, key: 'p' + (np.phone || np.v || i), np, q: { vards: np.v, phone: np.phone, statuss: np.s } }));
+    K.filter(k => !bo.ppl.some(p => p.amats === k || p.amats === 'abi')).forEach(k => P.push({ k, key: k + '-' })); }
   const nNav = P.filter(p => p.q && p.q.statuss === 'nav').length;
   const sel = P.find(p => p.q && p.key === S.selP) || P.find(p => p.q && p.q.statuss === 'nav' && p.q.vards) || P.find(p => p.q) || null;
   const rows = P.map(p => {
+    if (p.np) { const [bc, bt] = pSt(p.np, wd, isT); return `<button type="button" class="u-row${p === sel && nNav > 1 ? ' sel' : ''}" data-p="${esc(p.key)}"><span class="u-t"><b>${esc(p.np.v || AM[p.k] || '')}</b><small>${esc(AM[p.k] || '')}</small></span><span class="u-badge ${bc}">${esc(bt)}</span></button>`; }
     if (!p.q) { const act = can(2) && isT, tg = act ? 'button' : 'div';
       return `<${tg} ${act ? `type="button" data-addw="${p.k}"` : ''} class="u-row"><span class="u-t"><b>${esc(AM[p.k])}</b><small>${L3('nav piesaistīts darbinieks', 'работник не назначен', 'no worker assigned')}${act ? L3(' · pievienot', ' · добавить', ' · add') : ''}</small></span><span class="u-badge">${L3('Nav', 'Нет', 'None')}</span></${tg}>`; }
     const [tx, bc, bt] = pInfo(p.q, isT), nm = p.q.vards;
