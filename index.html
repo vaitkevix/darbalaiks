@@ -563,7 +563,7 @@ const tmin = (t) => { const m = /^(\d+):(\d+)/.exec(t || ''); return m ? +m[1] *
 S.sent = S.sent || {}; S.open = S.open || ''; S.nb = S.nb || '';
 function obCard(o, wd, isT) {
   const P = o.ppl, grp = (k) => P.filter(p => ppAm(p) === k), on = S.open === o.anorm, canA = can(2) && isT;
-  const ks = ['uzk', 'set', 'abi'].filter(k => grp(k).length || (k !== 'abi' && o[k] && o[k].statuss !== 'nevajag')), W = Math.max(2, Math.min(8, Math.max(...ks.map(k => grp(k).length), 0))) * 18 - 4;
+  const ks = ['uzk', 'set', 'abi'].filter(k => grp(k).length), W = Math.max(2, Math.min(8, Math.max(...ks.map(k => grp(k).length), 0))) * 18 - 4;
   const rowDots = ks.length ? ks.map(k => { const G = pSort(grp(k)); return `<span class="lb">${esc(GRP[k][0])}</span><span class="sg" style="width:${W}px">${G.length ? G.map(p => `<i class="${dotOf(p, wd)}"></i>`).join('') : `<i class="em" title="nav piesaistīts">${W >= 100 ? 'nav piesaistīts' : ''}</i>`}</span>`; }).join('') : `<span class="none">nav piesaistīts</span>`;
   const panel = !on ? '' : `<div class="or-p">${['uzk', 'set', 'abi'].map(k => { const G = pSort(grp(k)); if (!G.length) return '';
     const miss = G.filter(p => p.s === 'nav' && p.phone && !S.sent[o.anorm + '|' + p.phone]);
@@ -1032,26 +1032,53 @@ async function drawSms(v) {
   const gw = S.D.varteja, gwOk = gw.iestatita && gw.ping;
   v.innerHTML = `${!gwOk ? `<div class="u-note warn">${IC.alert}<span>${!gw.iestatita ? 'SMS vārteja nav pieslēgta' : 'SMS telefons vēl nav atsaucies'}</span></div>` : ''}<div id="sUnk"></div>
     <div class="u-card" id="sL"><p class="u-cap">Šodien</p>${SKEL}</div>
-    <div class="u-foot"><button type="button" class="u-btn" id="sNew">${IC.chat}Sūtīt ziņu</button></div>`;
-  $('sNew').onclick = composeScreen;
+    <div class="u-foot"><button type="button" class="u-btn" id="sSet">${IC.send}Sūtīt visiem sētniekiem</button><button type="button" class="u-btn line" id="sNew">${IC.chat}Sūtīt citu ziņu</button></div>`;
+  $('sNew').onclick = () => composeScreen(); $('sSet').onclick = () => composeScreen('set');
   try { const r = await api('smsZurnals', { datums: S.D.today }); if (!$('sL') || topScr()) return;
     const unk = r.sms.filter(x => x.virziens !== 'izej' && /nezināms/.test(x.statuss || '')).length;
     $('sL').innerHTML = `<p class="u-cap">Šodien</p>` + (r.sms.map(smsRow).join('') || `<p class="emp">Vēl nav SMS</p>`);
     if (unk) $('sUnk').innerHTML = `<div class="u-note warn">${IC.alert}<span>Nezināms numurs: ${unk} — pārbaudi</span></div>`;
   } catch (err) { if ($('sL')) $('sL').innerHTML = `<p class="emp">${esc(err.message)}</p>`; }
 }
-function composeScreen() {
-  go(v => { const O = S.D.objekti;
+const SMS_TPL = [
+  ['Apledojums', 'Iespējams apledojums! Lūdzu ierasties darbā laicīgi un uzbērt pretslīdes materiālu uz ietvēm un kāpnēm. Paldies!'],
+  ['Sniegs', 'Gaidāms sniegs. Lūdzu ierasties darbā laicīgi un tīrīt ietves un kāpnes. Paldies!'],
+  ['Karstums', 'Gaidāms karstums. Lūdzu darbu sākt agrāk un ņemt vērā dzeramo ūdeni. Paldies!'],
+  ['Atgādinājums', 'Atgādinājums: lūdzu atzīmēties darbā ar SMS: START un objekta kods, beigās STOP. Paldies!']];
+const LVM = { 'ā': 'a', 'č': 'c', 'ē': 'e', 'ģ': 'g', 'ī': 'i', 'ķ': 'k', 'ļ': 'l', 'ņ': 'n', 'š': 's', 'ū': 'u', 'ž': 'z' };
+const gsmT = (t) => t.replace(/[āčēģīķļņšūžĀČĒĢĪĶĻŅŠŪŽ]/g, c => LVM[c] || LVM[c.toLowerCase()].toUpperCase()).replace(/[—–]/g, '-').replace(/[«»„“”]/g, '"').replace(/[‘’]/g, "'");
+function composeScreen(kam0) {
+  if (typeof kam0 === 'string') S.kam = kam0;
+  const VK = [['set', 'Sētniekiem'], ['uzk', 'Uzkopējiem'], ['visi', 'Visiem'], ['nav', 'Kas nav darbā'], ['obj', 'Objektam…']];
+  go(v => { const O = S.D.objekti, VL = vadList().filter(x => x);
     v.innerHTML = scrHead() + `<h1 class="u-h1">Sūtīt ziņu</h1>
-      <div class="u-field"><span>Kam</span><div class="u-chips" id="sK">${[['visi', 'Visiem'], ['set', 'Sētniekiem'], ['uzk', 'Uzkopējiem'], ['nav', 'Kas nav darbā'], ['obj', 'Objektam…']].map(([k, l]) => `<button type="button" class="u-chip" data-k="${k}" aria-pressed="${S.kam === k}">${l}</button>`).join('')}</div></div>
+      <div class="u-field"><span>Kam</span><div class="u-chips" id="sK">${VK.map(([k, l]) => `<button type="button" class="u-chip" data-k="${k}" aria-pressed="${S.kam === k}">${l}</button>`).join('')}</div></div>
       <label class="u-field" id="sOw" ${S.kam === 'obj' ? '' : 'hidden'}><span>Objekts</span><span class="fi">${IC.building}<select class="u-input" id="sO">${O.map(o => `<option value="${esc(o.anorm)}">${esc(o.adrese)} (${esc(o.kods)})</option>`).join('')}</select></span></label>
-      <label class="u-field"><span>Teksts</span><textarea class="u-input" id="sT" maxlength="640" rows="5" placeholder="Piem. Rīt gaidāms sniegs. Sētniekiem sākt darbu 6:00."></textarea></label>
-      <div class="u-foot"><button type="button" class="u-btn" id="sGo">${IC.send}Sūtīt</button></div>`;
-    $('sK').onclick = (e) => { const b = e.target.closest('[data-k]'); if (!b) return; S.kam = b.dataset.k; $('sK').querySelectorAll('[data-k]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('sOw').hidden = S.kam !== 'obj'; };
-    $('sGo').onclick = async (e) => { const b = e.currentTarget, t = $('sT').value.trim(); if (!t) return toast('Ierakstiet tekstu', 'err');
-      const who = ({ visi: 'visiem darbiniekiem', set: 'visiem sētniekiem', uzk: 'visiem uzkopējiem', nav: 'tiem, kas šodien nav atzīmējušies', obj: 'objekta darbiniekiem' })[S.kam];
-      if (!confirm('Sūtīt SMS ' + who + '?')) return; busy(b, 'Sūta…');
-      try { const r = await api('sms', { kam: S.kam, anorm: S.kam === 'obj' ? $('sO').value : '', teksts: t }); toast('Nosūtīts ' + r.nosutits + ' darbiniekiem'); back(); } catch (err) { toast(err.message, 'err'); unbusy(b); } };
+      <label class="u-field" id="sVw" ${S.kam === 'obj' ? 'hidden' : ''}><span>Vadītājs</span><span class="fi">${IC.building}<select class="u-input" id="sV"><option value="">Visi vadītāji</option>${VL.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select></span></label>
+      <div class="u-field"><span>Paraugs</span><div class="u-chips" id="sP">${SMS_TPL.map(([l], i) => `<button type="button" class="u-chip" data-i="${i}">${esc(l)}</button>`).join('')}</div></div>
+      <label class="u-field"><span>Teksts</span><textarea class="u-input" id="sT" maxlength="640" rows="5" placeholder="Raksti ziņu vai izvēlies paraugu"></textarea></label>
+      <div class="u-note" id="sInfo"><span>Ieraksti tekstu</span></div>
+      <div class="u-foot"><button type="button" class="u-btn" id="sGo" disabled>${IC.send}Pārbaudīt un sūtīt</button></div>`;
+    let prev = null, seq = 0;
+    const body = () => ({ kam: S.kam, anorm: S.kam === 'obj' ? $('sO').value : '', vad: S.kam === 'obj' ? '' : $('sV').value });
+    const refresh = async () => { const t = $('sT').value.trim(), g = gsmT(t), n = g.length, sm = n <= 160 ? 1 : Math.ceil(n / 153), id = ++seq; prev = null; $('sGo').disabled = true;
+      if (!t) { $('sInfo').innerHTML = '<span>Ieraksti tekstu</span>'; return; }
+      $('sInfo').innerHTML = `<span>${n} zīmes · ${sm} SMS katram. Garumzīmes aiziet bez garumzīmēm.</span>`;
+      try { const r = await api('smsPrev', body()); if (id !== seq) return; prev = r;
+        $('sInfo').innerHTML = `<span>Saņems <b>${r.n}</b> · ${n} zīmes · ${sm} SMS katram</span>`; $('sGo').disabled = !r.n;
+      } catch (err) { if (id === seq) $('sInfo').innerHTML = `<span>${esc(err.message)}</span>`; } };
+    let tm; const later = () => { clearTimeout(tm); tm = setTimeout(refresh, 300); };
+    $('sK').onclick = (e) => { const b = e.target.closest('[data-k]'); if (!b) return; S.kam = b.dataset.k; $('sK').querySelectorAll('[data-k]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('sOw').hidden = S.kam !== 'obj'; $('sVw').hidden = S.kam === 'obj'; later(); };
+    $('sP').onclick = (e) => { const b = e.target.closest('[data-i]'); if (!b) return; $('sT').value = SMS_TPL[+b.dataset.i][1]; refresh(); };
+    $('sT').oninput = later; $('sO').onchange = later; $('sV').onchange = later;
+    $('sGo').onclick = () => { if (!prev || !prev.n) return; const t = $('sT').value.trim(), g = gsmT(t), who = VK.find(x => x[0] === S.kam)[1].toLowerCase();
+      const sh = sheet(`<h2 class="u-h1">Sūtīt ${prev.n} darbiniekiem?</h2><p class="u-cap">Kam: ${esc(who)}${$('sV').value && S.kam !== 'obj' ? ' · ' + esc($('sV').value) : ''}</p>
+        <div class="smsr"><span>${esc(g)}</span></div>
+        <details><summary>Saraksts (${prev.n})</summary><p>${prev.vardi.map(esc).join(', ')}${prev.n > prev.vardi.length ? '…' : ''}</p></details>
+        <p class="u-cap">Atcelt pēc sūtīšanas nevar.</p>
+        <div class="u-foot"><button type="button" class="u-btn" id="sOk">${IC.send}Sūtīt ${prev.n}</button><button type="button" class="u-btn line" data-x>Atcelt</button></div>`);
+      sh.querySelector('#sOk').onclick = async (e) => { const b = e.currentTarget; busy(b, 'Sūta…');
+        try { const r = await api('sms', Object.assign(body(), { teksts: t, ver: prev.n })); closeSheet(); toast('Nosūtīts ' + r.nosutits + ' darbiniekiem'); back(); } catch (err) { toast(err.message, 'err'); unbusy(b); } }; };
   }, { form: 1 });
 }
 
