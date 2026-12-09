@@ -80,10 +80,6 @@ button{cursor:pointer}
 .f input,.f select,.f textarea{width:100%;height:48px;border:0;border-radius:var(--r-lg,20px);background:var(--surf);padding:0 16px;font-size:16px;font-weight:700}
 .f textarea{height:auto;min-height:80px;padding:12px 16px}
 .row2{display:flex;gap:8px}.row2>*{flex:1;min-width:0}
-.photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.photos .ph{aspect-ratio:1;border-radius:var(--r-lg,20px);background:var(--surf) center/cover no-repeat;position:relative}
-.photos .add{aspect-ratio:1;border-radius:var(--r-lg,20px);border:2px dashed #c9d3ce;background:var(--surf);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:800}
-.photos .ph button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff}
 .stx textarea,.stx input{background:var(--surf2)!important}.stx .card{margin:0 0 10px}.stx h3{margin:18px 4px 8px;font-size:15px;font-weight:800}
 .stx .hd{display:flex;align-items:center;gap:8px;margin:0 0 8px}.stx .hd b{flex:1;min-width:0;font-weight:800;font-size:14.5px}.stx .mod{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:var(--r-pill,999px);background:var(--dark);color:var(--ondark)}
 .stx .vars{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.stx .vars button{min-height:32px;padding:0 10px;border:0;border-radius:var(--r-pill,999px);background:var(--surf2);font-size:12.5px;font-weight:800;font-family:ui-monospace,Menlo,monospace}
@@ -165,7 +161,7 @@ html[data-theme=dark] .cfl:not(.done){background:#4a1d1a;color:#ffd7d3}
 </style>
 <style id="sh-polish">
 @media (min-width:1000px){.list:not(:has(.stop)){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(400px,100%),1fr));gap:10px;align-items:start}}   /* datorā saraksti kolonnās (maršruts paliek secībā) *//* pieskāriena sajūta, iPhone pietuvinājums, samazināta kustība */
-:root[data-theme="dark"] .bar{background:rgba(255,255,255,.14)}:root[data-theme="dark"] .photos .add{border-color:#3a4641}:root[data-theme="dark"]{--err:#f97066}
+:root[data-theme="dark"] .bar{background:rgba(255,255,255,.14)}:root[data-theme="dark"]{--err:#f97066}
 button:not(:disabled):active{scale:.97}
 button,.chip,.tab{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 @media (max-width:600px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}}
@@ -257,9 +253,8 @@ select.u-input{appearance:none;-webkit-appearance:none;background-image:url("dat
 @media(max-width:380px){.u-head h1{font-size:24px}}
 
 /* vecā UI atlikumi */
-button.btn-dk,button.btn-lt,button.btn-rose{min-height:60px;border-radius:12px;font:800 18px/1.2 var(--u-font);cursor:pointer;padding:0 16px}
-button.btn-dk:not(.u-btn){border:0}button.btn-rose{border:0;background:var(--u-bad-bg);color:var(--u-bad)}
-.clm{margin-top:10px}input[type=file]::file-selector-button{min-height:48px;margin-right:12px;padding:0 16px;border-radius:12px;border:1px solid var(--u-line);background:var(--u-surf);color:var(--u-ink);font:800 15px/1 var(--u-font);cursor:pointer}
+button.btn-dk,button.btn-rose{min-height:60px;border-radius:12px;font:800 18px/1.2 var(--u-font);cursor:pointer;padding:0 16px}
+button.btn-dk:not(.u-btn){border:0}button.btn-rose{border:0;background:var(--u-bad-bg);color:var(--u-bad)}input[type=file]::file-selector-button{min-height:48px;margin-right:12px;padding:0 16px;border-radius:12px;border:1px solid var(--u-line);background:var(--u-surf);color:var(--u-ink);font:800 15px/1 var(--u-font);cursor:pointer}
 :where(input:not([type=checkbox]):not([type=radio]),select,textarea):focus-visible{outline:2px solid var(--u-brand);outline-offset:1px}
 input[type=checkbox],input[type=radio],.checks input{accent-color:var(--u-brand)}
 .card.mint,.card.sky{background:var(--u-info-bg);color:var(--u-info);border:0}.card.sky span{color:inherit!important}
@@ -296,54 +291,46 @@ input[type=checkbox],input[type=radio],.checks input{accent-color:var(--u-brand)
 <script>
 'use strict';
 const API = 'https://vaitkevix.cloud/sh/api/dl', PINK = 'shd_pin';
-/* Valodas LV / RU / EN (sh-i18n.js); LV — noklusētā. Serverim sūtītās vērtības paliek LV */
-const LG = () => (window.SHI ? SHI.get() : 'lv');
-const L3 = (lv, ru, en) => { const l = LG(); return l === 'ru' ? ru : l === 'en' ? en : lv; };
-const LOC = () => ({ ru: 'ru-RU', en: 'en-GB' })[LG()] || 'lv-LV';
-const PLN = (n, lv, ru, en) => { const l = LG(), a = n % 10, b = n % 100;
-  if (l === 'ru') return n + ' ' + (a === 1 && b !== 11 ? ru[0] : a >= 2 && a <= 4 && (b < 12 || b > 14) ? ru[1] : ru[2]);
-  if (l === 'en') return n + ' ' + (n === 1 ? en[0] : en[1]);
-  return n + ' ' + (a === 1 && b !== 11 ? lv[0] : lv[1]); };
-const HU = () => L3('h', 'ч', 'h');
+const LOC = 'lv-LV';
+const PLN = (n, lv) => { const a = n % 10, b = n % 100; return n + ' ' + (a === 1 && b !== 11 ? lv[0] : lv[1]); };
+const HU = () => 'h';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
 const S = { pin: ls.get(PINK) || '', tab: 'obj', day: '', f: 'all', q: '', sel: '', D: null, O: null, T: null, set: 'obj', I: null, kam: 'visi', stack: [] };
-const L3P = (lv, tr) => new Proxy(lv, { get: (o, k) => tr[k] && LG() !== 'lv' ? tr[k][LG() === 'ru' ? 0 : 1] : o[k] });
-const ROLE = L3P({ admin: 'Administrators', vaditajs: 'Vadītājs', skatitajs: 'Skatītājs' }, { admin: ['Администратор', 'Administrator'], vaditajs: ['Руководитель', 'Manager'], skatitajs: ['Наблюдатель', 'Viewer'] }), RW = { admin: 3, vaditajs: 2, skatitajs: 0 };
-/* AMLV — eksportiem (Excel/CSV paliek latviski); AM — ekrānam */
-const AMLV = { uzk: 'Uzkopējs', set: 'Sētnieks', abi: 'Abi' }, AM = L3P(AMLV, { uzk: ['Уборщик', 'Cleaner'], set: ['Дворник', 'Yard keeper'], abi: ['Оба', 'Both'] });
-const WDL = { lv: ['P', 'O', 'T', 'C', 'Pk', 'S', 'Sv'], ru: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], en: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] }, WDx = () => WDL[LG()] || WDL.lv;
-const monN = (d) => { const i = +d.slice(5, 7) - 1, m = LG() === 'lv' ? MON[i] : new Date(d.slice(0, 8) + '15T12:00:00Z').toLocaleDateString(LOC(), { month: 'long', timeZone: 'UTC' }); return m[0].toUpperCase() + m.slice(1); };
+const ROLE = { admin: 'Administrators', vaditajs: 'Vadītājs', skatitajs: 'Skatītājs' }, RW = { admin: 3, vaditajs: 2, skatitajs: 0 };
+const AM = { uzk: 'Uzkopējs', set: 'Sētnieks', abi: 'Abi' };
+const WDx = () => ['P', 'O', 'T', 'C', 'Pk', 'S', 'Sv'];
+const monN = (d) => { const i = +d.slice(5, 7) - 1, m = MON[i]; return m[0].toUpperCase() + m.slice(1); };
 const MON = ['janvāris', 'februāris', 'marts', 'aprīlis', 'maijs', 'jūnijs', 'jūlijs', 'augusts', 'septembris', 'oktobris', 'novembris', 'decembris'];
-const addDays = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
-const dow = (d) => { const w = new Date(d + 'T12:00:00Z').getUTCDay(); return w === 0 ? 7 : w; };
-const lvLong = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const dayD = (d) => new Date(d + 'T12:00:00Z');   // «YYYY-MM-DD» → Date (UTC, pusdienlaiks)
+const addDays = (d, n) => { const x = dayD(d); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const dow = (d) => { const w = dayD(d).getUTCDay(); return w === 0 ? 7 : w; };
+const lvLong = (d) => dayD(d).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const lvS = (d) => d ? (+d.slice(8, 10)) + '.' + d.slice(5, 7) + '.' : '';
-const H = (m) => { m = Math.round(+m || 0); return Math.floor(m / 60) + ' ' + HU() + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') + ' ' + L3('min', 'мин', 'min') : ''); };
-const Hs = (m) => (Math.round((+m || 0) / 6) / 10).toLocaleString(LOC()) + ' ' + HU();
+const H = (m) => { m = Math.round(+m || 0); return Math.floor(m / 60) + ' ' + HU() + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') + ' ' + 'min' : ''); };
+const Hs = (m) => (Math.round((+m || 0) / 6) / 10).toLocaleString(LOC) + ' ' + HU();
 const can = (n) => S.D && (RW[S.D.me.role] || 0) >= n;
 const hm = (t) => String(t || '').slice(11, 16) || String(t || '').slice(0, 5);
 
 function toast(t, kind) { document.querySelectorAll('.toast').forEach(x => x.remove()); const el = document.createElement('div'); el.className = 'toast' + (kind === 'err' ? ' err' : ''); el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 3200); }
-const NET = () => L3('Nav interneta vai vājš signāls — mēģiniet vēlreiz', 'Нет интернета или слабый сигнал — попробуйте ещё раз', 'No internet or weak signal — please try again');
+const NET = () => 'Nav interneta vai vājš signāls — mēģiniet vēlreiz';
 async function api(action, data) {
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 25000);
   let r; try { r = await fetch(API, { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, pin: S.pin }, data || {})) }); }
   catch (e) { const er = new Error(NET()); er.code = 'net'; throw er; } finally { clearTimeout(tm); }
-  const j = await r.json().catch(() => ({ ok: false, error: L3('Serveris neatbild — mēģiniet vēlreiz', 'Сервер не отвечает — попробуйте ещё раз', 'Server not responding — please try again'), code: 'net' }));
-  if (!j.ok) { const e = new Error(j.error || L3('Kļūda', 'Ошибка', 'Error')); e.code = j.code; throw e; }
+  const j = await r.json().catch(() => ({ ok: false, error: 'Serveris neatbild — mēģiniet vēlreiz', code: 'net' }));
+  if (!j.ok) { const e = new Error(j.error || 'Kļūda'); e.code = j.code; throw e; }
   return j;
 }
 function sheet(html) { closeSheet(); const b = document.createElement('div'); b.className = 'sheet-bg'; b.id = 'sheetBg'; b.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
   b.addEventListener('click', e => { if (e.target.closest('[data-x]') || e.target === b) closeSheet(); }); document.body.appendChild(b); return b.firstChild; }
 function closeSheet() { const b = $('sheetBg'); if (b) b.remove(); }
-const XB = () => '<button class="ib" data-x aria-label="' + L3('Aizvērt', 'Закрыть', 'Close') + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+const XB = () => '<button class="ib" data-x aria-label="' + 'Aizvērt' + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
 const busy = (b, t) => { b.disabled = true; b.dataset.h = b.innerHTML; b.textContent = t; };
 const unbusy = (b) => { b.disabled = false; if (b.dataset.h != null) b.innerHTML = b.dataset.h; };
 
 /* Punkts + teksts (ne tikai krāsa) */
-function dot(r) { const s = r && r.statuss; return `<i class="pd ${s === 'darba' ? 'g' : s === 'beidza' ? 'b' : s === 'nav' ? 'r' : 'n'}" aria-hidden="true"></i>`; }
 const nrm = (x) => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim(), isMine = (o) => !!(S.D && S.D.me && o && o.vaditajs && nrm(o.vaditajs) === nrm(S.D.me.name));
 /* ---------- SVG ikonas (plānas, bez emoji) ---------- */
 const SV = (p, w) => `<svg viewBox="0 0 24 24" width="${w || 22}" height="${w || 22}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -397,7 +384,7 @@ async function load() {
 }
 
 /* ---------- galva un cilnes (Figma: Objekti · Tabele · Darbinieki · SMS; iestatījumi — «⋯») ---------- */
-const TABN = () => ({ obj: L3('Objekti', 'Объекты', 'Properties'), tab: L3('Tabele', 'Табель', 'Timesheet'), wrk: L3('Darbinieki', 'Работники', 'Workers'), sms: 'SMS' });
+const TABN = () => ({ obj: 'Objekti', tab: 'Tabele', wrk: 'Darbinieki', sms: 'SMS' });
 function tabsList() { return ['obj', 'tab'].concat(can(2) ? ['wrk', 'sms'] : []); }
 function drawTabs() {
   const T = tabsList(); if (T.indexOf(S.tab) === -1) S.tab = 'obj';
@@ -419,7 +406,7 @@ function render() {
 function go(draw, opt) { S.stack.push(Object.assign({ draw }, opt || {})); render(); scrollTo(0, 0); }
 function back() { S.stack.pop(); if (S.needLoad || S.dirty) { S.needLoad = 0; S.dirty = 0; load().catch(err => { render(); toast(err.message, 'err'); }); } else render(); scrollTo(0, 0); }
 const prevLbl = () => { const p = S.stack[S.stack.length - 2]; return (p && p.lbl) || TABN()[S.tab]; };
-const scrHead = (more) => `<div class="scrh"><button type="button" class="u-back" data-back>${IC.back}<span>${esc(prevLbl())}</span></button>${more ? `<button type="button" class="more" data-more aria-label="${L3('Vairāk', 'Ещё', 'More')}">${IC.more}</button>` : ''}</div>`;
+const scrHead = (more) => `<div class="scrh"><button type="button" class="u-back" data-back>${IC.back}<span>${esc(prevLbl())}</span></button>${more ? `<button type="button" class="more" data-more aria-label="Vairāk">${IC.more}</button>` : ''}</div>`;
 const errCard = (err) => `<div class="u-card pad"><p class="emp">${esc(err && err.message || err)}</p></div>`;
 const SKEL = '<div class="skel"></div><div class="skel"></div>';
 $('view').addEventListener('click', (e) => { if (e.target.closest('[data-back]')) back(); });
@@ -433,46 +420,46 @@ addEventListener('message', (e) => { const m = e.data; if (e.origin === location
 $('btnMore').onclick = () => moreMenu();
 function moreMenu() {
   if (!S.D) return; const t = S.tab, dark = document.documentElement.dataset.theme === 'dark', gw = S.D.varteja, I = [];
-  if (t === 'obj') { I.push(mRow('find', IC.search, L3('Meklēt un filtrēt', 'Поиск и фильтр', 'Search and filter'), filterLabel()));
-    I.push(mRow('day', IC.cal, L3('Cita diena', 'Другой день', 'Another day'), lvLong(S.day)));
-    if (can(2)) I.push(mRow('promb', IC.user, L3('Prombūtnē šodien', 'Отсутствуют сегодня', 'Absent today'), String((S.D.promb || []).length))); }
-  if (t === 'tab') { I.push(mRow('per', IC.cal, L3('Periods', 'Период', 'Period'), lvS(S.tNo) + '–' + lvS(S.tLi)));
-    if (can(2)) { I.push(mRow('st', IC.people, L3('Stundas pa vadītājiem', 'Часы по руководителям', 'Hours by manager'))); I.push(mRow('csv', IC.grid, L3('CSV fails', 'Файл CSV', 'CSV file'))); } }
-  if (t === 'sms' && can(2)) I.push(mRow('gw', IC.phone, !gw.iestatita ? L3('SMS vārteja nav pieslēgta', 'SMS-шлюз не подключён', 'SMS gateway not connected') : gw.ping ? L3('SMS telefons pieslēgts', 'SMS-телефон подключён', 'SMS phone connected') : L3('SMS telefons vēl nav atsaucies', 'SMS-телефон ещё не ответил', 'SMS phone has not responded yet'),
-    (gw.ping ? L3('pēdējais signāls ', 'последний сигнал ', 'last signal ') + lvS(gw.ping.slice(0, 10)) + ' ' + gw.ping.slice(11, 16) + ' · ' : '') + L3('šodien ', 'сегодня ', 'today ') + gw.ien + L3(' ien. · ', ' вх. · ', ' in · ') + gw.izej + L3(' izej.', ' исх.', ' out')));
-  I.push(mRow('ref', IC.refresh, L3('Atjaunot', 'Обновить', 'Refresh')));
-  if (can(3)) I.push(mRow('set', IC.gear, L3('Iestatījumi', 'Настройки', 'Settings'), L3('Objektu SMS kodi, uzlīmes, SMS teksti', 'SMS-коды объектов, наклейки, тексты SMS', 'Property SMS codes, stickers, SMS texts')));
-  I.push(mRow('theme', IC.moon, dark ? L3('Gaišais režīms', 'Светлая тема', 'Light mode') : L3('Tumšais režīms', 'Тёмная тема', 'Dark mode')));
+  if (t === 'obj') { I.push(mRow('find', IC.search, 'Meklēt un filtrēt', filterLabel()));
+    I.push(mRow('day', IC.cal, 'Cita diena', lvLong(S.day)));
+    if (can(2)) I.push(mRow('promb', IC.user, 'Prombūtnē šodien', String((S.D.promb || []).length))); }
+  if (t === 'tab') { I.push(mRow('per', IC.cal, 'Periods', lvS(S.tNo) + '–' + lvS(S.tLi)));
+    if (can(2)) { I.push(mRow('st', IC.people, 'Stundas pa vadītājiem')); I.push(mRow('csv', IC.grid, 'CSV fails')); } }
+  if (t === 'sms' && can(2)) I.push(mRow('gw', IC.phone, !gw.iestatita ? 'SMS vārteja nav pieslēgta' : gw.ping ? 'SMS telefons pieslēgts' : 'SMS telefons vēl nav atsaucies',
+    (gw.ping ? 'pēdējais signāls ' + lvS(gw.ping.slice(0, 10)) + ' ' + gw.ping.slice(11, 16) + ' · ' : '') + 'šodien ' + gw.ien + ' ien. · ' + gw.izej + ' izej.'));
+  I.push(mRow('ref', IC.refresh, 'Atjaunot'));
+  if (can(3)) I.push(mRow('set', IC.gear, 'Iestatījumi', 'Objektu SMS kodi, uzlīmes, SMS teksti'));
+  I.push(mRow('theme', IC.moon, dark ? 'Gaišais režīms' : 'Tumšais režīms'));
   const s = sheet(`<div class="hd"><h3>${esc(S.D.me.name)}</h3>${XB()}</div><p class="shsub">${esc(ROLE[S.D.me.role] || '')}</p>
     <div class="u-card">${I.join('')}</div>
-    <div class="u-note info" style="margin-top:12px">${IC.info}<span>${L3('Darbinieki atzīmējas ar SMS uz biroja telefonu: <b>START</b> un objekta kods (piem. START 104), beidzot — <b>STOP</b>, statuss — <b>?</b>.', 'Работники отмечаются SMS на телефон офиса: <b>START</b> и код объекта (напр. START 104), в конце — <b>STOP</b>, статус — <b>?</b>.', 'Workers check in by SMS to the office phone: <b>START</b> and the property code (e.g. START 104), at the end — <b>STOP</b>, status — <b>?</b>.')}</span></div>
+    <div class="u-note info" style="margin-top:12px">${IC.info}<span>Darbinieki atzīmējas ar SMS uz biroja telefonu: <b>START</b> un objekta kods (piem. START 104), beidzot — <b>STOP</b>, statuss — <b>?</b>.</span></div>
     <div id="shxBox" style="margin-top:12px"></div>
-    ${S.pin ? `<button type="button" class="u-btn line" id="mOut">${IC.out}${L3('Iziet', 'Выйти', 'Sign out')}</button>` : `<button type="button" class="u-btn" id="mIn">${L3('Ienākt ar PIN', 'Войти с PIN', 'Sign in with PIN')}</button>`}
+    ${S.pin ? `<button type="button" class="u-btn line" id="mOut">${IC.out}Iziet</button>` : `<button type="button" class="u-btn" id="mIn">Ienākt ar PIN</button>`}
     <p class="u-copy">© VAITKEVIX</p>`);
   if (window.SHXR && SHXR.showMenu) { try { SHXR.showMenu(s.querySelector('#shxBox')); } catch (e) {} }
   s.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const m = b.dataset.m; closeSheet();
     if (m === 'find') findSheet(); else if (m === 'day') daySheet(); else if (m === 'promb') prombList(); else if (m === 'per') perSheet(); else if (m === 'st') stScreen(); else if (m === 'csv') csvNow();
-    else if (m === 'ref') load().then(() => toast(L3('Atjaunots', 'Обновлено', 'Updated'))).catch(err => toast(err.message, 'err'));
+    else if (m === 'ref') load().then(() => toast('Atjaunots')).catch(err => toast(err.message, 'err'));
     else if (m === 'set') settingsScreen(); else if (m === 'theme') toggleTheme(); });
   const o = s.querySelector('#mOut'); if (o) o.onclick = logout; const i = s.querySelector('#mIn'); if (i) i.onclick = () => { closeSheet(); showGate(''); };
 }
 function daySheet() {
-  const s = sheet(`<div class="hd"><h3>${L3('Cita diena', 'Другой день', 'Another day')}</h3>${XB()}</div><div class="vcol">
-    <label class="u-field"><span>${L3('Datums', 'Дата', 'Date')}</span><input class="u-input" type="date" id="dIn" value="${esc(S.day)}" max="${esc(S.D.today)}"></label>
-    <div class="two"><button type="button" class="u-btn line" data-d="-1">‹ ${L3('Iepriekšējā', 'Предыдущий', 'Previous')}</button><button type="button" class="u-btn line" data-d="1">${L3('Nākamā', 'Следующий', 'Next')} ›</button></div>
-    <button type="button" class="u-btn" id="dGo">${L3('Rādīt', 'Показать', 'Show')}</button><button type="button" class="u-btn soft" id="dT">${L3('Šodien', 'Сегодня', 'Today')}</button></div>`);
+  const s = sheet(`<div class="hd"><h3>Cita diena</h3>${XB()}</div><div class="vcol">
+    <label class="u-field"><span>Datums</span><input class="u-input" type="date" id="dIn" value="${esc(S.day)}" max="${esc(S.D.today)}"></label>
+    <div class="two"><button type="button" class="u-btn line" data-d="-1">‹ Iepriekšējā</button><button type="button" class="u-btn line" data-d="1">Nākamā ›</button></div>
+    <button type="button" class="u-btn" id="dGo">Rādīt</button><button type="button" class="u-btn soft" id="dT">Šodien</button></div>`);
   const setD = async (d) => { if (!d) return; S.day = d > S.D.today ? S.D.today : d; closeSheet(); await load().catch(err => toast(err.message, 'err')); };
   s.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const i = $('dIn'), d = addDays(i.value || S.day, +b.dataset.d); i.value = d > S.D.today ? S.D.today : d; });
   $('dGo').onclick = () => setD($('dIn').value); $('dT').onclick = () => setD(S.D.today);
 }
 function perSheet() {
   const t = S.D.today;
-  const s = sheet(`<div class="hd"><h3>${L3('Periods', 'Период', 'Period')}</h3>${XB()}</div><div class="vcol">
-    <div class="u-chips" id="pQ"><button type="button" class="u-chip" data-m="0">${L3('Šis mēnesis', 'Этот месяц', 'This month')}</button><button type="button" class="u-chip" data-m="-1">${L3('Iepriekšējais mēnesis', 'Прошлый месяц', 'Last month')}</button></div>
-    <div class="two"><label class="u-field"><span>${L3('No', 'С', 'From')}</span><input class="u-input" type="date" id="pNo" value="${esc(S.tNo)}" max="${esc(t)}"></label><label class="u-field"><span>${L3('Līdz', 'До', 'To')}</span><input class="u-input" type="date" id="pLi" value="${esc(S.tLi)}" max="${esc(t)}"></label></div>
-    <button type="button" class="u-btn" id="pGo">${L3('Rādīt', 'Показать', 'Show')}</button></div>`);
-  const apply = () => { let a = $('pNo').value, b = $('pLi').value; if (!a || !b) return toast(L3('Norādiet abus datumus', 'Укажите обе даты', 'Enter both dates'), 'err'); if (b < a) [a, b] = [b, a]; S.tNo = a; S.tLi = b; closeSheet(); render(); };
-  s.querySelector('#pQ').onclick = (e) => { const b = e.target.closest('[data-m]'); if (!b) return; const d = new Date(t + 'T12:00:00Z'); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + +b.dataset.m);
+  const s = sheet(`<div class="hd"><h3>Periods</h3>${XB()}</div><div class="vcol">
+    <div class="u-chips" id="pQ"><button type="button" class="u-chip" data-m="0">Šis mēnesis</button><button type="button" class="u-chip" data-m="-1">Iepriekšējais mēnesis</button></div>
+    <div class="two"><label class="u-field"><span>No</span><input class="u-input" type="date" id="pNo" value="${esc(S.tNo)}" max="${esc(t)}"></label><label class="u-field"><span>Līdz</span><input class="u-input" type="date" id="pLi" value="${esc(S.tLi)}" max="${esc(t)}"></label></div>
+    <button type="button" class="u-btn" id="pGo">Rādīt</button></div>`);
+  const apply = () => { let a = $('pNo').value, b = $('pLi').value; if (!a || !b) return toast('Norādiet abus datumus', 'err'); if (b < a) [a, b] = [b, a]; S.tNo = a; S.tLi = b; closeSheet(); render(); };
+  s.querySelector('#pQ').onclick = (e) => { const b = e.target.closest('[data-m]'); if (!b) return; const d = dayD(t); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + +b.dataset.m);
     const a = d.toISOString().slice(0, 10), e2 = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).toISOString().slice(0, 10); $('pNo').value = a; $('pLi').value = e2 < t ? e2 : t; apply(); };
   $('pGo').onclick = apply;
 }
@@ -493,8 +480,8 @@ function vadList() { return [...new Set(S.D.objekti.map(o => o.vaditajs || ''))]
 const inW = (o) => o.uzk.statuss === 'darba' || o.set.statuss === 'darba';
 function objBase() { const VAD = vadList(); if (S.vad == null) S.vad = ls.get('dl_vad') || ''; if (S.vad && !VAD.includes(S.vad === '-' ? '' : S.vad)) S.vad = '';
   return S.vad ? S.D.objekti.filter(o => (o.vaditajs || '') === (S.vad === '-' ? '' : S.vad)) : S.D.objekti.slice(); }
-const FL = () => ({ all: L3('Visi', 'Все', 'All'), darba: L3('Darbā', 'На работе', 'At work'), miss: L3('Kas nav atnācis', 'Кто не пришёл', 'Not arrived'), ok: L3('Kārtībā', 'В порядке', 'OK'), bez: L3('Bez darbinieka', 'Без работника', 'No worker') });
-function filterLabel() { const P = []; if (S.f && S.f !== 'all') P.push(FL()[S.f]); if (S.vad) P.push(S.vad === '-' ? L3('Bez vadītāja', 'Без руководителя', 'No manager') : S.vad); if (S.q) P.push('«' + S.q + '»'); return P.join(' · '); }
+const FL = () => ({ all: 'Visi', darba: 'Darbā', miss: 'Kas nav atnācis', ok: 'Kārtībā', bez: 'Bez darbinieka' });
+function filterLabel() { const P = []; if (S.f && S.f !== 'all') P.push(FL()[S.f]); if (S.vad) P.push(S.vad === '-' ? 'Bez vadītāja' : S.vad); if (S.q) P.push('«' + S.q + '»'); return P.join(' · '); }
 function objFilter(B0) { let L = B0.slice(); const q = (S.q || '').toLowerCase();
   if (S.f === 'miss') L = L.filter(o => o.trukst); if (S.f === 'ok') L = L.filter(o => !o.trukst && !o.bez); if (S.f === 'bez') L = L.filter(o => o.bez && !o.trukst); if (S.f === 'darba') L = L.filter(inW);
   if (q) L = L.filter(o => (o.adrese + ' ' + o.kods + ' ' + o.vaditajs).toLowerCase().includes(q));
@@ -502,44 +489,44 @@ function objFilter(B0) { let L = B0.slice(); const q = (S.q || '').toLowerCase()
   return L.sort((a, b) => (isMine(b) - isMine(a)) || (rk(a) - rk(b)) || a.adrese.localeCompare(b.adrese, 'lv')); }
 /* Prombūtnes veids pēc vārda (boot.promb): slimo / atvaļinājumā / prombūtnē */
 function pKind(nm) { const x = (S.D.promb || []).find(p => nrm(p.vards) === nrm(nm)); const k = x ? x.kods : '';
-  return k === 'A' ? [L3('atvaļinājumā', 'в отпуске', 'on leave'), L3('Atvaļinājumā', 'В отпуске', 'On leave')] : k === 'B' || k === 'S' ? [L3('slims', 'болеет', 'sick'), L3('Slims', 'Болеет', 'Sick')] : [L3('prombūtnē', 'отсутствует', 'absent'), L3('Prombūtnē', 'Отсутствует', 'Absent')]; }
+  return k === 'A' ? ['atvaļinājumā', 'Atvaļinājumā'] : k === 'B' || k === 'S' ? ['slims', 'Slims'] : ['prombūtnē', 'Prombūtnē']; }
 const KS = (o) => ['uzk', 'set'].filter(k => o[k] && o[k].statuss !== 'nevajag');
 function objLine(o, wd, isT) {
   const P = [];
   KS(o).forEach(k => { const r = o[k], st = r.ppl || [], nm = r.pn || [];
-    if (!st.length) { P.push([3, AM[k] + ' · ' + L3('nav piesaistīts', 'не назначен', 'not assigned')]); return; }
+    if (!st.length) { P.push([3, AM[k] + ' · ' + 'nav piesaistīts']); return; }
     st.forEach((s, i) => { const who = sn2(nm[i]) || AM[k];
-      if (s === 'nav') P.push([0, who + ' · ' + (!wd ? L3('brīvdiena', 'выходной', 'day off') : isT ? L3('nav atnācis', 'не пришёл', 'not arrived') : L3('nebija', 'не было', 'absent'))]);
+      if (s === 'nav') P.push([0, who + ' · ' + (!wd ? 'brīvdiena' : isT ? 'nav atnācis' : 'nebija')]);
       else if (s === 'promb') P.push([1, who + ' · ' + pKind(nm[i])[0]]);
-      else if (s === 'darba') P.push([2, who + ' · ' + L3('darbā no ', 'на работе с ', 'at work from ') + (r.laiks || '')]);
-      else P.push([2, who + ' · ' + L3('beidza ', 'закончил ', 'finished ') + (r.beidz || '')]); }); });
-  return P.sort((a, b) => a[0] - b[0]).slice(0, 2).map(x => x[1]).join(', ') || L3('darbinieki nav vajadzīgi', 'работники не нужны', 'no workers needed');
+      else if (s === 'darba') P.push([2, who + ' · ' + 'darbā no ' + (r.laiks || '')]);
+      else P.push([2, who + ' · ' + 'beidza ' + (r.beidz || '')]); }); });
+  return P.sort((a, b) => a[0] - b[0]).slice(0, 2).map(x => x[1]).join(', ') || 'darbinieki nav vajadzīgi';
 }
 function objBadge(o, wd) {
   const K = KS(o), st = [].concat(...K.map(k => o[k].ppl || [])), miss = K.filter(k => o[k].statuss === 'nav' && (o[k].ppl || []).length), real = miss.filter(k => !o[k].promb);
-  if (wd && real.length) return ['warn', L3('Nav', 'Нет', 'Absent')];
-  if (st.includes('darba')) return ['ok', L3('Darbā', 'На работе', 'At work')];
+  if (wd && real.length) return ['warn', 'Nav'];
+  if (st.includes('darba')) return ['ok', 'Darbā'];
   if (miss.length && !real.length) { const k = miss[0], i = (o[k].ppl || []).indexOf('promb'); return ['', pKind((o[k].pn || [])[i])[1]]; }
-  if (st.includes('beidza')) return ['info', L3('Beidza', 'Закончил', 'Finished')];
-  if (!wd) return ['', L3('Brīvdiena', 'Выходной', 'Day off')];
-  if (o.bez) return ['', L3('Nav darbinieka', 'Нет работника', 'No worker')];
+  if (st.includes('beidza')) return ['info', 'Beidza'];
+  if (!wd) return ['', 'Brīvdiena'];
+  if (o.bez) return ['', 'Nav darbinieka'];
   return ['', '—'];
 }
 const PRK = { nav: 0, slims: 1, atv: 1, cits: 1, darba: 2, beidza: 3 };
 function pSt(p, wd, isT) {   // [birkas klase, statusa teksts] vienam cilvēkam
-  if (p.s === 'darba') return isT ? ['ok', L3('Darbā no ', 'На работе с ', 'At work from ') + p.sak] : ['warn', L3('Nav STOP · no ', 'Нет STOP · с ', 'No STOP · from ') + p.sak];
-  if (p.s === 'beidza') return ['info', L3('Beidza ', 'Закончил ', 'Finished ') + p.sak + '–' + p.beidz];
-  if (p.s === 'slims') return ['', L3('Slims', 'Болеет', 'Sick') + (p.sms ? ' (SMS)' : '')];
-  if (p.s === 'atv') return ['', L3('Atvaļinājumā', 'В отпуске', 'On leave')];
-  if (p.s === 'cits') return ['', L3('Cits iemesls', 'Другая причина', 'Other reason')];
-  return wd ? ['warn', isT ? L3('Nav atzīmējies', 'Не отметился', 'Not checked in') : L3('Nebija', 'Не было', 'Absent')] : ['', L3('Brīvdiena', 'Выходной', 'Day off')];
+  if (p.s === 'darba') return isT ? ['ok', 'Darbā no ' + p.sak] : ['warn', 'Nav STOP · no ' + p.sak];
+  if (p.s === 'beidza') return ['info', 'Beidza ' + p.sak + '–' + p.beidz];
+  if (p.s === 'slims') return ['', 'Slims' + (p.sms ? ' (SMS)' : '')];
+  if (p.s === 'atv') return ['', 'Atvaļinājumā'];
+  if (p.s === 'cits') return ['', 'Cits iemesls'];
+  return wd ? ['warn', isT ? 'Nav atzīmējies' : 'Nebija'] : ['', 'Brīvdiena'];
 }
 const pSort = (P) => P.slice().sort((a, b) => PRK[a.s] - PRK[b.s] || String(a.v || '').localeCompare(String(b.v || ''), 'lv'));
 function obCard(o, wd, isT) {
   const P = pSort(o.ppl), dot = P.some(p => p.s === 'nav') && wd ? 'warn' : P.some(p => p.s === 'darba') ? 'ok' : P.length && P.every(p => p.s === 'beidza') ? 'info' : '';
-  const rows = P.map(p => { const [bc, bt] = pSt(p, wd, isT); return `<span class="pr"><span class="u-t"><b>${esc(p.v || AM[p.amats] || L3('Darbinieks', 'Работник', 'Worker'))}</b>${p.v ? `<small>${esc(AM[p.amats] || '')}</small>` : ''}</span><span class="u-badge ${bc}">${esc(bt)}</span></span>`; }).join('')
-    || `<span class="pr"><span class="u-t"><small>${L3('nav piesaistīts darbinieks', 'работник не назначен', 'no worker assigned')}</small></span><span class="u-badge">${L3('Nav darbinieka', 'Нет работника', 'No worker')}</span></span>`;
-  return `<button type="button" class="u-card ob" data-o="${esc(o.anorm)}"><span class="oh"><i class="sdot ${dot}" aria-hidden="true"></i><b>${esc(o.adrese)}</b><small>${L3('kods', 'код', 'code')} ${esc(o.kods)}</small></span>${rows}</button>`;
+  const rows = P.map(p => { const [bc, bt] = pSt(p, wd, isT); return `<span class="pr"><span class="u-t"><b>${esc(p.v || AM[p.amats] || 'Darbinieks')}</b>${p.v ? `<small>${esc(AM[p.amats] || '')}</small>` : ''}</span><span class="u-badge ${bc}">${esc(bt)}</span></span>`; }).join('')
+    || `<span class="pr"><span class="u-t"><small>nav piesaistīts darbinieks</small></span><span class="u-badge">Nav darbinieka</span></span>`;
+  return `<button type="button" class="u-card ob" data-o="${esc(o.anorm)}"><span class="oh"><i class="sdot ${dot}" aria-hidden="true"></i><b>${esc(o.adrese)}</b><small>kods ${esc(o.kods)}</small></span>${rows}</button>`;
 }
 function drawObj(v) {
   const D = S.D, wd = dow(S.day) <= 5, isT = S.day === D.today, B0 = objBase(), L = objFilter(B0);
@@ -549,13 +536,13 @@ function drawObj(v) {
   /* Pa cilvēkam (boot o.ppl): viena kartīte objektam — adrese + kods, zem tās katrs darbinieks ar savu statusu un laiku */
   const card = (cap, A) => A.some(o => Array.isArray(o.ppl)) ? (cap ? `<p class="u-cap secp">${esc(cap)}</p>` : '') + A.map(o => Array.isArray(o.ppl) ? obCard(o, wd, isT) : `<div class="u-card">${row(o)}</div>`).join('')
     : `<div class="u-card">${cap ? `<p class="u-cap">${esc(cap)}</p>` : ''}${A.map(row).join('')}</div>`;
-  v.innerHTML = `${can(2) && !gwOk ? `<div class="u-note warn">${IC.alert}<span>${gw.iestatita ? L3('SMS telefons vēl nav sūtījis ziņas — pārbaudiet SMS Gateway telefonā', 'SMS-телефон ещё не присылал сообщений — проверьте SMS Gateway', 'The SMS phone has not sent messages yet — check SMS Gateway') : L3('SMS vārteja vēl nav pieslēgta', 'SMS-шлюз ещё не подключён', 'SMS gateway is not connected yet')}</span></div>` : ''}
+  v.innerHTML = `${can(2) && !gwOk ? `<div class="u-note warn">${IC.alert}<span>${gw.iestatita ? 'SMS telefons vēl nav sūtījis ziņas — pārbaudiet SMS Gateway telefonā' : 'SMS vārteja vēl nav pieslēgta'}</span></div>` : ''}
     ${can(2) ? '<div id="gaidaBox" hidden></div>' : ''}
-    ${!isT ? `<div class="u-note info">${IC.cal}<span>${esc(lvLong(S.day))}</span><button type="button" class="nb" id="toToday">${L3('Uz šodienu', 'К сегодня', 'Back to today')}</button></div>` : ''}
-    ${fl ? `<div class="u-note info">${IC.filter}<span>${L3('Rāda: ', 'Показано: ', 'Showing: ')}${esc(fl)} · ${L.length}</span><button type="button" class="nb" id="fClr">${L3('Rādīt visus', 'Показать все', 'Show all')}</button></div>` : ''}
-    ${!L.length ? `<div class="u-card pad"><p class="emp">${D.objekti.length ? L3('Nekas neatbilst', 'Ничего не найдено', 'Nothing matches') : L3('Darba laikam vēl nav objektu.', 'В «Рабочем времени» ещё нет объектов.', 'No properties in Working time yet.') + (can(3) ? L3(' Iestatījumos piešķiriet objektiem SMS kodus.', ' Задайте объектам SMS-коды в Настройках.', ' Give properties SMS codes in Settings.') : '')}</p></div>`
-      : secs ? card(L3('Mani objekti', 'Мои объекты', 'My properties') + ' · ' + nM, L.slice(0, nM)) + card(L3('Pārējie objekti', 'Остальные объекты', 'Other properties') + ' · ' + (L.length - nM), L.slice(nM)) : card('', L)}
-    ${can(2) ? `<div class="u-foot"><button type="button" class="u-btn line" id="oMiss">${S.f === 'miss' ? IC.people + L3('Rādīt visus objektus', 'Показать все объекты', 'Show all properties') : IC.search + L3('Kas vēl nav atnācis?', 'Кто ещё не пришёл?', 'Who has not arrived yet?')}</button>${isT ? `<button type="button" class="u-btn" id="oRem">${IC.chat}${L3('Sūtīt SMS atgādinājumu', 'Отправить SMS-напоминание', 'Send SMS reminder')}</button>` : ''}</div>` : ''}`;
+    ${!isT ? `<div class="u-note info">${IC.cal}<span>${esc(lvLong(S.day))}</span><button type="button" class="nb" id="toToday">Uz šodienu</button></div>` : ''}
+    ${fl ? `<div class="u-note info">${IC.filter}<span>Rāda: ${esc(fl)} · ${L.length}</span><button type="button" class="nb" id="fClr">Rādīt visus</button></div>` : ''}
+    ${!L.length ? `<div class="u-card pad"><p class="emp">${D.objekti.length ? 'Nekas neatbilst' : 'Darba laikam vēl nav objektu.' + (can(3) ? ' Iestatījumos piešķiriet objektiem SMS kodus.' : '')}</p></div>`
+      : secs ? card('Mani objekti' + ' · ' + nM, L.slice(0, nM)) + card('Pārējie objekti' + ' · ' + (L.length - nM), L.slice(nM)) : card('', L)}
+    ${can(2) ? `<div class="u-foot"><button type="button" class="u-btn line" id="oMiss">${S.f === 'miss' ? IC.people + 'Rādīt visus objektus' : IC.search + 'Kas vēl nav atnācis?'}</button>${isT ? `<button type="button" class="u-btn" id="oRem">${IC.chat}Sūtīt SMS atgādinājumu</button>` : ''}</div>` : ''}`;
   v.querySelectorAll('[data-o]').forEach(b => b.onclick = () => objScreen(b.dataset.o));
   const tt = $('toToday'); if (tt) tt.onclick = async () => { S.day = S.D.today; await load().catch(err => toast(err.message, 'err')); };
   const fc = $('fClr'); if (fc) fc.onclick = () => { S.f = 'all'; S.q = ''; S.vad = ''; ls.set('dl_vad', ''); drawObj(v); };
@@ -565,11 +552,11 @@ function drawObj(v) {
 }
 function findSheet() {
   const VAD = vadList(), c = S.cnt || {};
-  const s = sheet(`<div class="hd"><h3>${L3('Meklēt un filtrēt', 'Поиск и фильтр', 'Search and filter')}</h3>${XB()}</div><div class="vcol">
-    <label class="fi srch">${IC.search}<input class="u-input" id="fq" type="search" placeholder="${L3('Adrese, kods vai vadītājs', 'Адрес, код или руководитель', 'Address, code or manager')}" value="${esc(S.q)}" aria-label="${L3('Meklēt', 'Поиск', 'Search')}"></label>
-    <div class="u-field"><span>${L3('Statuss', 'Статус', 'Status')}</span><div class="u-chips" id="fF">${['all', 'darba', 'miss', 'ok', 'bez'].map(k => `<button type="button" class="u-chip" data-f="${k}" aria-pressed="${(S.f || 'all') === k}">${esc(FL()[k])} · ${c[k] || 0}</button>`).join('')}</div></div>
-    ${VAD.length > 1 ? `<label class="u-field"><span>${L3('Objektu vadītājs', 'Руководитель объектов', 'Property manager')}</span><select class="u-input" id="fV"><option value="">${L3('Visi vadītāji', 'Все руководители', 'All managers')}</option>${VAD.map(x => `<option value="${esc(x || '-')}" ${S.vad === (x || '-') ? 'selected' : ''}>${esc(x ? (isMine({ vaditajs: x }) ? L3('Mani · ', 'Мои · ', 'Mine · ') + x : x) : L3('Bez vadītāja', 'Без руководителя', 'No manager'))}</option>`).join('')}</select></label>` : ''}
-    <button type="button" class="u-btn" data-x>${L3('Rādīt', 'Показать', 'Show')}</button></div>`);
+  sheet(`<div class="hd"><h3>Meklēt un filtrēt</h3>${XB()}</div><div class="vcol">
+    <label class="fi srch">${IC.search}<input class="u-input" id="fq" type="search" placeholder="Adrese, kods vai vadītājs" value="${esc(S.q)}" aria-label="Meklēt"></label>
+    <div class="u-field"><span>Statuss</span><div class="u-chips" id="fF">${['all', 'darba', 'miss', 'ok', 'bez'].map(k => `<button type="button" class="u-chip" data-f="${k}" aria-pressed="${(S.f || 'all') === k}">${esc(FL()[k])} · ${c[k] || 0}</button>`).join('')}</div></div>
+    ${VAD.length > 1 ? `<label class="u-field"><span>Objektu vadītājs</span><select class="u-input" id="fV"><option value="">Visi vadītāji</option>${VAD.map(x => `<option value="${esc(x || '-')}" ${S.vad === (x || '-') ? 'selected' : ''}>${esc(x ? (isMine({ vaditajs: x }) ? 'Mani · ' + x : x) : 'Bez vadītāja')}</option>`).join('')}</select></label>` : ''}
+    <button type="button" class="u-btn" data-x>Rādīt</button></div>`);
   const re = () => { if (!topScr() && S.tab === 'obj') drawObj($('view')); };
   $('fq').oninput = () => { S.q = $('fq').value; re(); };
   $('fF').onclick = (e) => { const b = e.target.closest('[data-f]'); if (!b) return; S.f = b.dataset.f; $('fF').querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b)); re(); };
@@ -579,47 +566,47 @@ function findSheet() {
 async function remindAll(btn) {
   const mineOnly = !can(3) && S.D.objekti.some(isMine), T = [];
   S.D.objekti.forEach(o => { if (mineOnly && !isMine(o)) return; KS(o).forEach(k => { const r = o[k]; if (r.statuss === 'nav' && (r.ppl || []).includes('nav')) T.push([o, k]); }); });
-  if (!T.length) return toast(L3('Visi ir atnākuši', 'Все пришли', 'Everyone has arrived'));
-  if (!confirm(L3('Sūtīt SMS atgādinājumu darbiniekiem, kas nav atnākuši?', 'Отправить SMS-напоминание тем, кто не пришёл?', 'Send an SMS reminder to workers who have not arrived?') + '\n' + PLN(T.length, ['objekts', 'objekti'], ['объект', 'объекта', 'объектов'], ['property', 'properties']) + (mineOnly ? L3(' (jūsu)', ' (ваших)', ' (yours)') : ''))) return;
-  busy(btn, L3('Sūta…', 'Отправка…', 'Sending…')); let n = 0, e = 0;
+  if (!T.length) return toast('Visi ir atnākuši');
+  if (!confirm('Sūtīt SMS atgādinājumu darbiniekiem, kas nav atnākuši?' + '\n' + PLN(T.length, ['objekts', 'objekti']) + (mineOnly ? ' (jūsu)' : ''))) return;
+  busy(btn, 'Sūta…'); let n = 0, e = 0;
   for (const [o, k] of T) { try { const x = await api('atgadinat', { anorm: o.anorm, amats: k }); n += +x.nosutits || 0; } catch (err) { e++; } }
-  unbusy(btn); toast(L3('Nosūtīts: ', 'Отправлено: ', 'Sent: ') + n + (e ? L3(' · kļūdas: ', ' · ошибки: ', ' · errors: ') + e : ''), e && !n ? 'err' : '');
+  unbusy(btn); toast('Nosūtīts: ' + n + (e ? ' · kļūdas: ' + e : ''), e && !n ? 'err' : '');
 }
 
 /* ---------- 12.3 Gaida apstiprinājumu: SMS labojumi (VAKAR/STOP 17:30), SLIMS, ATV ---------- */
 async function gaidaLoad(force) { if (force || !S.G || Date.now() - S.G.t > 60000) { try { S.G = { t: Date.now(), L: (await api('gaida')).gaida || [] }; } catch (e) { S.G = { t: Date.now(), L: [] }; } } return S.G.L; }
 async function gaidaCard(force) {
   if (!$('gaidaBox')) return; const L = await gaidaLoad(force), b = $('gaidaBox'); if (!b) return; const n = L.length;
-  b.hidden = !n; b.innerHTML = n ? `<button type="button" class="u-note warn nbtn" id="gaidaBtn">${IC.alert}<span>${L3('Gaida apstiprinājumu', 'Ждёт подтверждения', 'Awaiting approval')}: ${n}</span></button>` : '';
+  b.hidden = !n; b.innerHTML = n ? `<button type="button" class="u-note warn nbtn" id="gaidaBtn">${IC.alert}<span>Gaida apstiprinājumu: ${n}</span></button>` : '';
   const gb = $('gaidaBtn'); if (gb) gb.onclick = () => { S.gSel = ''; go(drawGaida); };
 }
 function gLine(g) {
   const y = S.D && g.datums === addDays(S.D.today, -1), adr = g.adrese ? ' · ' + g.adrese : '';
-  if (g.tips === 'labot') return y ? `SMS «VAKAR ${g.sak ? g.sak + '-' : ''}${g.beidz || ''}» · ${L3('labo vakardienu', 'исправляет вчера', 'corrects yesterday')}${adr}` : `SMS · ${dm(g.datums)} ${g.sak ? g.sak + '–' : L3('līdz ', 'до ', 'until ')}${g.beidz || '…'}${adr}`;
-  if (g.tips === 'slims') return `SMS «SLIMS» · ${!g.no || g.no === S.D.today ? L3('no šodienas', 'с сегодня', 'from today') : L3('no ', 'с ', 'from ') + dm(g.no)}${g.lidz ? L3(' līdz ', ' до ', ' to ') + dm(g.lidz) : ''}`;
+  if (g.tips === 'labot') return y ? `SMS «VAKAR ${g.sak ? g.sak + '-' : ''}${g.beidz || ''}» · labo vakardienu${adr}` : `SMS · ${dm(g.datums)} ${g.sak ? g.sak + '–' : 'līdz '}${g.beidz || '…'}${adr}`;
+  if (g.tips === 'slims') return `SMS «SLIMS» · ${!g.no || g.no === S.D.today ? 'no šodienas' : 'no ' + dm(g.no)}${g.lidz ? ' līdz ' + dm(g.lidz) : ''}`;
   return `SMS «ATV» · ${dm(g.no)}–${dm(g.lidz)}`;
 }
 async function drawGaida(v) {
   const me = topScr(); if (!S.G) { v.innerHTML = scrHead() + SKEL; await gaidaLoad(); if (topScr() !== me) return; }
   const L = S.G.L, n = L.length, sel = L.find(g => g.id === S.gSel) || L[0];
-  const head = scrHead() + `<div><h1 class="u-h1">${L3('Gaida apstiprinājumu', 'Ждёт подтверждения', 'Awaiting approval')}</h1><p class="u-sub">${esc(PLN(n, ['ziņa no darbiniekiem', 'ziņas no darbiniekiem'], ['сообщение от работников', 'сообщения от работников', 'сообщений от работников'], ['message from workers', 'messages from workers']))}</p></div>`;
-  if (!n) { v.innerHTML = head + `<div class="u-card pad"><p class="emp">${L3('Nekas negaida', 'Ничего не ждёт', 'Nothing waiting')}</p></div>`; return; }
-  const B = (g) => g.tips === 'labot' ? ['info', L3('Labojums', 'Исправление', 'Correction')] : g.tips === 'slims' ? ['', L3('Slimības lapa', 'Больничный', 'Sick leave')] : ['info', L3('Atvaļinājums', 'Отпуск', 'Leave')];
-  const note = sel.tips === 'labot' ? L3('Apstiprinot, tabele salabojas pati', 'При подтверждении табель исправится сам', 'Approving fixes the timesheet by itself')
-    : sel.tips === 'slims' ? L3('Apstiprinot, tabelē būs «B», Aizvietošanā — melnraksts', 'При подтверждении в табеле будет «B», в «Замещении» — черновик', 'Approving puts «B» in the timesheet and a draft in Substitution')
-    : L3('Atvaļinājumu noformē Personālā', 'Отпуск оформляют в «Персонале»', 'Leave is registered in Staff');
+  const head = scrHead() + `<div><h1 class="u-h1">Gaida apstiprinājumu</h1><p class="u-sub">${esc(PLN(n, ['ziņa no darbiniekiem', 'ziņas no darbiniekiem']))}</p></div>`;
+  if (!n) { v.innerHTML = head + `<div class="u-card pad"><p class="emp">Nekas negaida</p></div>`; return; }
+  const B = (g) => g.tips === 'labot' ? ['info', 'Labojums'] : g.tips === 'slims' ? ['', 'Slimības lapa'] : ['info', 'Atvaļinājums'];
+  const note = sel.tips === 'labot' ? 'Apstiprinot, tabele salabojas pati'
+    : sel.tips === 'slims' ? 'Apstiprinot, tabelē būs «B», Aizvietošanā — melnraksts'
+    : 'Atvaļinājumu noformē Personālā';
   v.innerHTML = head + `<div class="u-card">${L.map(g => { const [bc, bt] = B(g); return `<button type="button" class="u-row${g === sel && n > 1 ? ' sel' : ''}" data-g="${esc(g.id)}" aria-pressed="${g === sel}"><span class="u-t"><b>${esc(shortNm(g.vards) || g.phone)}</b><small>${esc(gLine(g))}</small></span><span class="u-badge ${bc}">${esc(bt)}</span></button>`; }).join('')}</div>
-    <div class="u-note info">${IC.check}<span>${esc(note)}${sel.tips === 'atv' ? ` · <a href="/sh/#pers" target="_top" rel="noopener">${L3('Personāls', 'Персонал', 'Staff')}</a>` : ''}</span></div>
-    <div class="u-foot"><div class="u-btns"><button type="button" class="u-btn red" id="gNo">${IC.x}${L3('Noraidīt', 'Отклонить', 'Reject')}</button><button type="button" class="u-btn green" id="gOk">${IC.check}${sel.tips === 'atv' ? L3('Sapratu', 'Понятно', 'Got it') : L3('Apstiprināt', 'Подтвердить', 'Approve')}</button></div></div>`;
+    <div class="u-note info">${IC.check}<span>${esc(note)}${sel.tips === 'atv' ? ` · <a href="/sh/#pers" target="_top" rel="noopener">Personāls</a>` : ''}</span></div>
+    <div class="u-foot"><div class="u-btns"><button type="button" class="u-btn red" id="gNo">${IC.x}Noraidīt</button><button type="button" class="u-btn green" id="gOk">${IC.check}${sel.tips === 'atv' ? 'Sapratu' : 'Apstiprināt'}</button></div></div>`;
   v.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { S.gSel = b.dataset.g; drawGaida(v); });
   const done = (msg, reload) => { S.G.L = S.G.L.filter(x => x.id !== sel.id); S.gSel = ''; toast(msg); if (reload) S.needLoad = 1; if (!S.G.L.length) back(); else drawGaida(v); };
   const fail = async (err, b) => { toast(err.message, 'err'); unbusy(b); if (/apstrādāts/.test(err.message)) { await gaidaLoad(true); drawGaida(v); } };
   $('gOk').onclick = async (e) => { const b = e.currentTarget; busy(b, '…');
     try { if (sel.tips === 'slims') await api('slimsPromb', { id: sel.id, lidz: '' }); else await api('apstiprinat', { id: sel.id, ok: true });
-      done(sel.tips === 'labot' ? L3('Apstiprināts — atzīmes ierakstītas', 'Подтверждено — отметки записаны', 'Approved — check-ins recorded') : sel.tips === 'slims' ? L3('Ierakstīts prombūtnē', 'Записано отсутствие', 'Absence recorded') : L3('Atzīmēts kā redzēts', 'Отмечено как просмотренное', 'Marked as seen'), sel.tips !== 'atv'); } catch (err) { fail(err, b); } };
+      done(sel.tips === 'labot' ? 'Apstiprināts — atzīmes ierakstītas' : sel.tips === 'slims' ? 'Ierakstīts prombūtnē' : 'Atzīmēts kā redzēts', sel.tips !== 'atv'); } catch (err) { fail(err, b); } };
   $('gNo').onclick = async (e) => { const b = e.currentTarget;
-    if (!confirm(sel.tips === 'labot' ? L3('Noraidīt šo labojumu? Atzīmes netiks mainītas.', 'Отклонить это исправление? Отметки не изменятся.', 'Reject this correction? Check-ins will not change.') : L3('Neierakstīt? Ziņa tiks noņemta no saraksta.', 'Не записывать? Сообщение будет убрано из списка.', 'Do not record? The message is removed from the list.'))) return;
-    busy(b, '…'); try { await api('apstiprinat', { id: sel.id, ok: false }); done(L3('Noraidīts', 'Отклонено', 'Rejected'), false); } catch (err) { fail(err, b); } };
+    if (!confirm(sel.tips === 'labot' ? 'Noraidīt šo labojumu? Atzīmes netiks mainītas.' : 'Neierakstīt? Ziņa tiks noņemta no saraksta.')) return;
+    busy(b, '…'); try { await api('apstiprinat', { id: sel.id, ok: false }); done('Noraidīts', false); } catch (err) { fail(err, b); } };
 }
 
 /* ---------- Gaida apstiprinājumu: SMS labojumi (LABOT), slimība, atvaļinājums ---------- */
@@ -633,14 +620,14 @@ async function drawObjScr(v, anorm) {
   const me = topScr(); if (!v.querySelector('.u-h1')) v.innerHTML = scrHead() + SKEL;
   const r = await api('objekts', { anorm, datums: S.day }); if (topScr() !== me) return; S.O = r; objScrHtml(v, r);
 }
-const promL = (t) => t === 'atvaļinājumā' ? [L3('atvaļinājumā', 'в отпуске', 'on leave'), L3('Atvaļinājumā', 'В отпуске', 'On leave')] : t === 'slimo' ? [L3('slimo', 'болеет', 'sick'), L3('Slims', 'Болеет', 'Sick')] : [L3('prombūtnē', 'отсутствует', 'absent'), L3('Prombūtnē', 'Отсутствует', 'Absent')];
+const promL = (t) => t === 'atvaļinājumā' ? ['atvaļinājumā', 'Atvaļinājumā'] : t === 'slimo' ? ['slimo', 'Slims'] : ['prombūtnē', 'Prombūtnē'];
 function pInfo(q, isT) {   // [teksts, birkas klase, birka]
   const p = q.posmi || [];
-  if (q.statuss === 'nav') return [isT ? L3('nav atzīmējies', 'не отметился', 'not checked in') : L3('nebija atzīmējies', 'не отмечался', 'did not check in'), 'warn', L3('Nav', 'Нет', 'Absent')];
+  if (q.statuss === 'nav') return [isT ? 'nav atzīmējies' : 'nebija atzīmējies', 'warn', 'Nav'];
   if (q.statuss === 'promb') { const x = promL(q.promb); return [x[0], '', x[1]]; }
-  if (q.statuss === 'darba' && isT) return [L3('darbā no ', 'на работе с ', 'at work from ') + (p[0] ? p[0].sak : ''), 'ok', L3('Darbā', 'На работе', 'At work')];
+  if (q.statuss === 'darba' && isT) return ['darbā no ' + (p[0] ? p[0].sak : ''), 'ok', 'Darbā'];
   const noStop = p.some(x => !x.beidz);
-  return [p.map(x => x.sak + '–' + (x.beidz || '…')).join(', ') + ' · ' + H(p.reduce((n, x) => n + (x.min || 0), 0)), noStop ? 'warn' : 'info', noStop ? L3('Nav STOP', 'Нет STOP', 'No STOP') : L3('Beidza', 'Закончил', 'Finished')];
+  return [p.map(x => x.sak + '–' + (x.beidz || '…')).join(', ') + ' · ' + H(p.reduce((n, x) => n + (x.min || 0), 0)), noStop ? 'warn' : 'info', noStop ? 'Nav STOP' : 'Beidza'];
 }
 function objScrHtml(v, r) {
   const o = r.objekts, isT = r.datums === S.D.today, ED = canEd(o.anorm), K = KS(o), P = [];
@@ -655,16 +642,16 @@ function objScrHtml(v, r) {
   const rows = P.map(p => {
     if (p.np) { const [bc, bt] = pSt(p.np, wd, isT); return `<button type="button" class="u-row${p === sel && nNav > 1 ? ' sel' : ''}" data-p="${esc(p.key)}"><span class="u-t"><b>${esc(p.np.v || AM[p.k] || '')}</b><small>${esc(AM[p.k] || '')}</small></span><span class="u-badge ${bc}">${esc(bt)}</span></button>`; }
     if (!p.q) { const act = can(2) && isT, tg = act ? 'button' : 'div';
-      return `<${tg} ${act ? `type="button" data-addw="${p.k}"` : ''} class="u-row"><span class="u-t"><b>${esc(AM[p.k])}</b><small>${L3('nav piesaistīts darbinieks', 'работник не назначен', 'no worker assigned')}${act ? L3(' · pievienot', ' · добавить', ' · add') : ''}</small></span><span class="u-badge">${L3('Nav', 'Нет', 'None')}</span></${tg}>`; }
+      return `<${tg} ${act ? `type="button" data-addw="${p.k}"` : ''} class="u-row"><span class="u-t"><b>${esc(AM[p.k])}</b><small>nav piesaistīts darbinieks${act ? ' · pievienot' : ''}</small></span><span class="u-badge">Nav</span></${tg}>`; }
     const [tx, bc, bt] = pInfo(p.q, isT), nm = p.q.vards;
     return `<button type="button" class="u-row${p === sel && nNav > 1 ? ' sel' : ''}" data-p="${p.key}"><span class="u-t"><b>${esc(nm || AM[p.k])}</b><small>${nm ? esc(AM[p.k]) + ' · ' : ''}${esc(tx)}</small></span><span class="u-badge ${bc}">${esc(bt)}</span></button>`; }).join('');
   const q = sel && sel.q, quick = isT && can(2) && q && q.statuss === 'nav' && q.vards, tel = can(2) && q && q.phone;
-  v.innerHTML = scrHead(true) + `<div><h1 class="u-h1">${esc(o.adrese)}</h1><p class="u-sub">${L3('SMS kods', 'SMS-код', 'SMS code')}: START ${esc(o.kods)}${isT ? '' : ' · ' + esc(lvLong(r.datums))}</p></div>
-    <div class="u-card">${rows || `<p class="emp">${L3('Šim objektam darbinieki nav vajadzīgi', 'На этом объекте работники не нужны', 'No workers needed for this property')}</p>`}</div>
-    ${quick ? `<div class="vcol8"><p class="qh">${L3('Ātri atzīmēt', 'Быстро отметить', 'Quick mark')} — ${esc(q.vards)}</p><div class="u-chips">
-      <button type="button" class="u-chip" data-q="B">${L3('Slims (DNL)', 'Болеет (DNL)', 'Sick (DNL)')}</button><button type="button" class="u-chip" data-q="A">${L3('Atvaļinājumā', 'В отпуске', 'On leave')}</button>
-      <button type="button" class="u-chip" data-q="C">${L3('Cits iemesls', 'Другая причина', 'Other reason')}</button><button type="button" class="u-chip" data-q="aiz">${L3('Neieradās → aizvietot', 'Не пришёл → замена', 'No-show → substitute')}</button></div></div>` : ''}
-    ${tel || ED ? `<div class="u-foot"><div class="u-btns">${tel ? `<a class="u-btn line" href="tel:${esc(q.phone)}">${IC.phone}${L3('Zvanīt', 'Позвонить', 'Call')}</a>` : ''}${ED ? `<button type="button" class="u-btn" id="addM">${IC.plus}${L3('Atzīmēt', 'Отметить', 'Check in')}</button>` : ''}</div></div>` : ''}`;
+  v.innerHTML = scrHead(true) + `<div><h1 class="u-h1">${esc(o.adrese)}</h1><p class="u-sub">SMS kods: START ${esc(o.kods)}${isT ? '' : ' · ' + esc(lvLong(r.datums))}</p></div>
+    <div class="u-card">${rows || `<p class="emp">Šim objektam darbinieki nav vajadzīgi</p>`}</div>
+    ${quick ? `<div class="vcol8"><p class="qh">Ātri atzīmēt — ${esc(q.vards)}</p><div class="u-chips">
+      <button type="button" class="u-chip" data-q="B">Slims (DNL)</button><button type="button" class="u-chip" data-q="A">Atvaļinājumā</button>
+      <button type="button" class="u-chip" data-q="C">Cits iemesls</button><button type="button" class="u-chip" data-q="aiz">Neieradās → aizvietot</button></div></div>` : ''}
+    ${tel || ED ? `<div class="u-foot"><div class="u-btns">${tel ? `<a class="u-btn line" href="tel:${esc(q.phone)}">${IC.phone}Zvanīt</a>` : ''}${ED ? `<button type="button" class="u-btn" id="addM">${IC.plus}Atzīmēt</button>` : ''}</div></div>` : ''}`;
   v.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { S.selP = b.dataset.p; objScrHtml(v, r); });
   v.querySelectorAll('[data-addw]').forEach(b => b.onclick = () => addWorkerSheet(o, b.dataset.addw));
   v.querySelector('[data-more]').onclick = () => objMore(o, r, isT, ED);
@@ -673,25 +660,25 @@ function objScrHtml(v, r) {
     if (t === 'A') return prombScreen({ vards: q.vards, phone: q.phone, tips: 'A' });
     if (t === 'C') return prombScreen({ vards: q.vards, phone: q.phone });
     if (t === 'aiz') return aizv(o, sel.k, b);
-    busy(b, '…'); try { await api('promb', { vards: q.vards, phone: q.phone, tips: 'B', no: S.D.today, lidz: '' }); toast(q.vards + L3(' — slimības lapa no šodienas', ' — больничный с сегодня', ' — sick leave from today')); await load(); } catch (err) { toast(err.message, 'err'); unbusy(b); } });
+    busy(b, '…'); try { await api('promb', { vards: q.vards, phone: q.phone, tips: 'B', no: S.D.today, lidz: '' }); toast(q.vards + ' — slimības lapa no šodienas'); await load(); } catch (err) { toast(err.message, 'err'); unbusy(b); } });
 }
 async function aizv(o, k, b) {
-  if (!confirm(L3('Izveidot Aizvietošanas melnrakstu šodienai: ', 'Создать черновик замещения на сегодня: ', 'Create a substitution draft for today: ') + o.adrese + ' · ' + AM[k] + '?\n' + L3('To publicē vadītājs Aizvietošanā (piešķir brigādi).', 'Его публикует руководитель в «Замещении» (назначает бригаду).', 'The manager publishes it in Substitution (assigns a team).'))) return;
-  if (b) busy(b, L3('Veido…', 'Создаём…', 'Creating…'));
-  try { await api('aizvietot', { anorm: o.anorm, amats: k }); toast(L3('Melnraksts izveidots — publicējiet Aizvietošanā', 'Черновик создан — опубликуйте в «Замещении»', 'Draft created — publish it in Substitution')); } catch (err) { toast(err.message, 'err'); } finally { if (b) unbusy(b); }
+  if (!confirm('Izveidot Aizvietošanas melnrakstu šodienai: ' + o.adrese + ' · ' + AM[k] + '?\n' + 'To publicē vadītājs Aizvietošanā (piešķir brigādi).')) return;
+  if (b) busy(b, 'Veido…');
+  try { await api('aizvietot', { anorm: o.anorm, amats: k }); toast('Melnraksts izveidots — publicējiet Aizvietošanā'); } catch (err) { toast(err.message, 'err'); } finally { if (b) unbusy(b); }
 }
 function objMore(o, r, isT, ED) {
   const K = KS(o), I = [], has = (k) => ((r.ppl || {})[k] || []).length;
-  if (isT && can(2)) K.forEach(k => { if (o[k].statuss === 'nav' && has(k)) I.push(mRow('rem:' + k, IC.chat, L3('Sūtīt SMS atgādinājumu', 'Отправить SMS-напоминание', 'Send SMS reminder'), AM[k])); });
-  if (can(2)) K.forEach(k => I.push(mRow('addw:' + k, IC.plus, L3('Pievienot darbinieku', 'Добавить работника', 'Add worker'), AM[k])));
-  if (isT && can(2)) K.forEach(k => { if (o[k].statuss === 'nav') I.push(mRow('aiz:' + k, IC.people, L3('Aizvietot šodien', 'Заменить сегодня', 'Substitute today'), AM[k])); });
-  if (ED && r.posmi.length) I.push(mRow('ed', IC.clock, L3('Labot atzīmes', 'Исправить отметки', 'Edit check-ins'), String(r.posmi.length)));
-  I.push(mRow('wk', IC.cal, L3('Šonedēļ un mēnesī', 'На этой неделе и в месяце', 'This week and month'), r.norma ? L3('ar normu', 'с нормой', 'with norm') : ''));
-  if (can(2)) I.push(mRow('wr', IC.people, L3('Darbinieki un tālruņi', 'Работники и телефоны', 'Workers and phones'), String(r.darbinieki.length)));
-  I.push(mRow('sms', IC.chat, isT ? L3('Šodienas SMS', 'SMS за сегодня', 'Today\'s SMS') : L3('Dienas SMS', 'SMS за день', 'SMS of the day'), String(r.sms.length)));
+  if (isT && can(2)) K.forEach(k => { if (o[k].statuss === 'nav' && has(k)) I.push(mRow('rem:' + k, IC.chat, 'Sūtīt SMS atgādinājumu', AM[k])); });
+  if (can(2)) K.forEach(k => I.push(mRow('addw:' + k, IC.plus, 'Pievienot darbinieku', AM[k])));
+  if (isT && can(2)) K.forEach(k => { if (o[k].statuss === 'nav') I.push(mRow('aiz:' + k, IC.people, 'Aizvietot šodien', AM[k])); });
+  if (ED && r.posmi.length) I.push(mRow('ed', IC.clock, 'Labot atzīmes', String(r.posmi.length)));
+  I.push(mRow('wk', IC.cal, 'Šonedēļ un mēnesī', r.norma ? 'ar normu' : ''));
+  if (can(2)) I.push(mRow('wr', IC.people, 'Darbinieki un tālruņi', String(r.darbinieki.length)));
+  I.push(mRow('sms', IC.chat, isT ? 'Šodienas SMS' : 'Dienas SMS', String(r.sms.length)));
   const s = sheet(`<div class="hd"><h3>${esc(o.adrese)}</h3>${XB()}</div><div class="u-card">${I.join('')}</div>`);
   s.querySelectorAll('[data-m]').forEach(b => b.onclick = async () => { const [m, k] = b.dataset.m.split(':');
-    if (m === 'rem') { busy(b, L3('Sūta…', 'Отправка…', 'Sending…')); try { const x = await api('atgadinat', { anorm: o.anorm, amats: k }); closeSheet(); toast(L3('Nosūtīts: ', 'Отправлено: ', 'Sent: ') + x.nosutits); } catch (err) { toast(err.message, 'err'); unbusy(b); } return; }
+    if (m === 'rem') { busy(b, 'Sūta…'); try { const x = await api('atgadinat', { anorm: o.anorm, amats: k }); closeSheet(); toast('Nosūtīts: ' + x.nosutits); } catch (err) { toast(err.message, 'err'); unbusy(b); } return; }
     if (m === 'addw') return addWorkerSheet(o, k);
     if (m === 'aiz') { closeSheet(); return aizv(o, k); }
     if (m === 'ed') return marksSheet(o, r);
@@ -700,117 +687,114 @@ function objMore(o, r, isT, ED) {
     if (m === 'sms') return smsSheet(r, isT); });
 }
 function marksSheet(o, r) {
-  const s = sheet(`<div class="hd"><h3>${L3('Labot atzīmes', 'Исправить отметки', 'Edit check-ins')}</h3>${XB()}</div><div class="u-card">${r.posmi.map((p, i) => `<button type="button" class="u-row" data-ed="${i}"><span class="u-t"><b>${esc(p.sak)}–${esc(p.beidz || '…')}</b><small>${esc(AM[p.amats] || '')}${p.vards ? ' · ' + esc(p.vards) : ''}</small></span><span class="u-badge">${L3('Labot', 'Изменить', 'Edit')}</span></button>`).join('')}</div>`);
+  const s = sheet(`<div class="hd"><h3>Labot atzīmes</h3>${XB()}</div><div class="u-card">${r.posmi.map((p, i) => `<button type="button" class="u-row" data-ed="${i}"><span class="u-t"><b>${esc(p.sak)}–${esc(p.beidz || '…')}</b><small>${esc(AM[p.amats] || '')}${p.vards ? ' · ' + esc(p.vards) : ''}</small></span><span class="u-badge">Labot</span></button>`).join('')}</div>`);
   s.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editMark(r.posmi[+b.dataset.ed], o));
 }
 function weekSheet(r) {
-  const wcell = (s) => `<span style="display:flex;justify-content:center"><i class="pd ${s === 'ok' ? 'g' : s === 'nav' ? 'r' : 'n'}" title="${s === 'ok' ? L3('bija darbā', 'был на работе', 'was at work') : s === 'nav' ? L3('nebija', 'не был', 'absent') : s === 'brivs' ? L3('brīvdiena', 'выходной', 'day off') : s === 'nevajag' ? L3('nevajag', 'не нужно', 'not needed') : ''}"></i></span>`;
+  const wcell = (s) => `<span style="display:flex;justify-content:center"><i class="pd ${s === 'ok' ? 'g' : s === 'nav' ? 'r' : 'n'}" title="${s === 'ok' ? 'bija darbā' : s === 'nav' ? 'nebija' : s === 'brivs' ? 'brīvdiena' : s === 'nevajag' ? 'nevajag' : ''}"></i></span>`;
   const nr = r.norma ? (() => { const n = r.norma, pct = n.pagNorma ? Math.round(n.pag / n.pagNorma * 100) : 100, lo = n.pagNorma && pct < 85;
-    return `<div class="card nrm${lo ? ' lo' : ''}" style="margin:0 0 10px"><div class="kv" style="border:0;padding-top:0"><b style="font-weight:800">${L3('Norma pret faktu', 'Норма и факт', 'Norm vs actual')}</b><span>${L3('norma', 'норма', 'norm')} ${String(n.ned).replace('.', ',')} ${HU()} ${L3('nedēļā', 'в неделю', 'per week')}</span></div>
-      <div class="kv"><span>${L3('Šonedēļ', 'На этой неделе', 'This week')}</span><b>${L3('fakts', 'факт', 'actual')} ${String(n.sis).replace('.', ',')} ${HU()}</b></div><div class="kv"><span>${L3('Pagājušā nedēļa', 'Прошлая неделя', 'Last week')}</span><b class="${lo ? 'r' : ''}">${String(n.pag).replace('.', ',')} ${HU()} ${L3('no', 'из', 'of')} ${String(n.pagNorma).replace('.', ',')} ${HU()} · ${pct}%</b></div>
-      ${lo ? '<p class="nw">' + L3('Fakts mazāks par 85 % no normas — pārbaudiet, vai darbinieks strādā pilnu laiku.', 'Факт меньше 85 % нормы — проверьте, работает ли работник полный день.', 'Actual is below 85 % of the norm — check that the worker works full time.') + '</p>' : ''}</div>`; })() : '';
-  sheet(`<div class="hd"><h3>${L3('Šonedēļ un mēnesī', 'На этой неделе и в месяце', 'This week and month')}</h3>${XB()}</div>${nr}
-    <div class="card" style="margin:0 0 10px"><b style="font-weight:800">${L3('Šonedēļ', 'На этой неделе', 'This week')}</b><div class="wk" style="margin-top:10px"><span></span>${WDx().map(w => `<span>${w}</span>`).join('')}
+    return `<div class="card nrm${lo ? ' lo' : ''}" style="margin:0 0 10px"><div class="kv" style="border:0;padding-top:0"><b style="font-weight:800">Norma pret faktu</b><span>norma ${String(n.ned).replace('.', ',')} ${HU()} nedēļā</span></div>
+      <div class="kv"><span>Šonedēļ</span><b>fakts ${String(n.sis).replace('.', ',')} ${HU()}</b></div><div class="kv"><span>Pagājušā nedēļa</span><b class="${lo ? 'r' : ''}">${String(n.pag).replace('.', ',')} ${HU()} no ${String(n.pagNorma).replace('.', ',')} ${HU()} · ${pct}%</b></div>
+      ${lo ? '<p class="nw">' + 'Fakts mazāks par 85 % no normas — pārbaudiet, vai darbinieks strādā pilnu laiku.' + '</p>' : ''}</div>`; })() : '';
+  sheet(`<div class="hd"><h3>Šonedēļ un mēnesī</h3>${XB()}</div>${nr}
+    <div class="card" style="margin:0 0 10px"><b style="font-weight:800">Šonedēļ</b><div class="wk" style="margin-top:10px"><span></span>${WDx().map(w => `<span>${w}</span>`).join('')}
       <span class="l">${AM.uzk}</span>${r.nedela.map(d => wcell(d.uzk)).join('')}<span class="l">${AM.set}</span>${r.nedela.map(d => wcell(d.set)).join('')}</div>
-      <div class="legend2" style="margin:10px 0 0"><span><i class="pd g"></i>${L3('bija', 'был', 'present')}</span><span><i class="pd r"></i>${L3('nebija', 'не был', 'absent')}</span><span><i class="pd n"></i>${L3('brīvs / vēl nav', 'выходной / ещё нет', 'off / not yet')}</span></div></div>
-    <div class="card"><div class="kv"><span>${monN(r.datums)} · ${AM.uzk.toLowerCase()}</span><b>${H(r.menesis.uzk)}</b></div><div class="kv"><span>${AM.set.toLowerCase()}</span><b>${H(r.menesis.set)}</b></div>${r.menesis.abi ? `<div class="kv"><span>${L3('abi (uzkopējs + sētnieks)', 'оба (уборщик + дворник)', 'both (cleaner + yard keeper)')}</span><b>${H(r.menesis.abi)}</b></div>` : ''}</div>`);
+      <div class="legend2" style="margin:10px 0 0"><span><i class="pd g"></i>bija</span><span><i class="pd r"></i>nebija</span><span><i class="pd n"></i>brīvs / vēl nav</span></div></div>
+    <div class="card"><div class="kv"><span>${monN(r.datums)} · ${AM.uzk.toLowerCase()}</span><b>${H(r.menesis.uzk)}</b></div><div class="kv"><span>${AM.set.toLowerCase()}</span><b>${H(r.menesis.set)}</b></div>${r.menesis.abi ? `<div class="kv"><span>abi (uzkopējs + sētnieks)</span><b>${H(r.menesis.abi)}</b></div>` : ''}</div>`);
 }
 function workersSheet(r) {
-  sheet(`<div class="hd"><h3>${L3('Darbinieki un tālruņi', 'Работники и телефоны', 'Workers and phones')}</h3>${XB()}</div><div class="u-card">${r.darbinieki.map(w => `<div class="u-row"><span class="u-t"><b>${esc(w.vards || AM[w.amats])}</b><small>${esc(AM[w.amats] || '')}${w.aktivs ? '' : L3(' · neaktīvs', ' · неактивен', ' · inactive')}</small></span>${w.phone ? `<a class="u-badge info" href="tel:${esc(w.phone)}">${esc(w.phone)}</a>` : ''}</div>`).join('') || `<p class="emp">${L3('Nav piesaistītu darbinieku', 'Нет назначенных работников', 'No assigned workers')}</p>`}</div>`);
+  sheet(`<div class="hd"><h3>Darbinieki un tālruņi</h3>${XB()}</div><div class="u-card">${r.darbinieki.map(w => `<div class="u-row"><span class="u-t"><b>${esc(w.vards || AM[w.amats])}</b><small>${esc(AM[w.amats] || '')}${w.aktivs ? '' : ' · neaktīvs'}</small></span>${w.phone ? `<a class="u-badge info" href="tel:${esc(w.phone)}">${esc(w.phone)}</a>` : ''}</div>`).join('') || `<p class="emp">Nav piesaistītu darbinieku</p>`}</div>`);
 }
 function smsSheet(r, isT) {
-  sheet(`<div class="hd"><h3>${isT ? L3('Šodienas SMS', 'SMS за сегодня', 'Today\'s SMS') : L3('Dienas SMS', 'SMS за день', 'SMS of the day')}</h3>${XB()}</div><div class="u-card">${r.sms.map(smsRow).join('') || `<p class="emp">${L3('Nav', 'Нет', 'None')}</p>`}</div>`);
+  sheet(`<div class="hd"><h3>${isT ? 'Šodienas SMS' : 'Dienas SMS'}</h3>${XB()}</div><div class="u-card">${r.sms.map(smsRow).join('') || `<p class="emp">Nav</p>`}</div>`);
 }
 
 /* ---------- Prombūtnes (ATV / DNL) Darba laikā ----------
    Slimības lapu (DNL), bezalgas, mācības ievada šeit vai darbinieks ar SMS «SLIMS»; atvaļinājumu — Personālā (pieteikums → apstiprina).
    Tabelē šīs dienas ir B/A/…, nevis «trūkst»; Aizvietošanā izveidojas melnraksts. START pēc slimības lapu slēdz pats. */
-const PTT = { B: ['Больничный B (DNL)', 'Sick leave B (DNL)'], A: ['Отпуск (ATV)', 'Leave (ATV)'], S: ['Больничный A (DNL)', 'Sick leave A (DNL)'], AB: ['Отпуск без оплаты', 'Unpaid leave'], M: ['Учёба', 'Training'], C: ['Другое', 'Other'] };
-const ptL = (k, l) => PTT[k] && LG() !== 'lv' ? PTT[k][LG() === 'ru' ? 0 : 1] : l;
-const nosL = (x) => LG() === 'lv' ? x.nos : x.kods === 'A' ? L3(x.nos, 'Отпуск', 'Leave') : ptL(x.kods, x.nos);
 function prombList() {
   const P = S.D.promb || [];
-  const s = sheet(`<div class="hd"><h3>${L3('Šodien prombūtnē · ', 'Сегодня отсутствуют · ', 'Absent today · ')}${P.length}</h3>${XB()}</div>
+  const s = sheet(`<div class="hd"><h3>Šodien prombūtnē · ${P.length}</h3>${XB()}</div>
     <div class="list">${P.map((x, i) => `<div class="card" style="margin:0 0 8px"><b style="display:block;font-weight:800">${esc(x.vards)}</b>
-      <span style="display:block;margin:2px 0 8px;font-size:13px;font-weight:700;color:var(--ink2)">${esc(nosL(x))}${x.no ? ' · ' + dm(x.no) + '–' + (x.lidz ? dm(x.lidz) : '…') : ''}${x.objekti.length ? ' · ' + esc(x.objekti.join(', ')) : ''}</span>
-      ${x.id ? `<button class="pill dk" data-end="${i}">${L3('Atgriezās darbā', 'Вернулся на работу', 'Back at work')}</button>` : x.kods === 'A' ? `<a class="pill" href="/sh/#pers" target="_top" rel="noopener">${L3('Personālā', 'В «Персонал»', 'In Staff')}</a>` : ''}</div>`).join('') || `<div class="card empty">${L3('Šodien neviens no piesaistītajiem darbiniekiem nav prombūtnē', 'Сегодня никто из назначенных работников не отсутствует', 'None of the assigned workers is absent today')}</div>`}</div>
-    <button class="pill dk big" style="width:100%;margin-top:6px" id="pbNew">+ ${L3('Pievienot slimības lapu / prombūtni', 'Добавить больничный / отсутствие', 'Add sick leave / absence')}</button>
-    <p style="font-size:13px;font-weight:700;color:var(--ink3);margin:10px 0 0">${L3('Atvaļinājumu noformē <a href="/sh/#pers" target="_top" rel="noopener">Personālā</a> (pieteikums → apstiprina). Darbinieks var sūtīt SMS: SLIMS vai ATV 12.12-20.12.', 'Отпуск оформляют в <a href="/sh/#pers" target="_top" rel="noopener">«Персонале»</a> (заявка → утверждение). Работник может прислать SMS: SLIMS или ATV 12.12-20.12.', 'Leave is registered in <a href="/sh/#pers" target="_top" rel="noopener">Staff</a> (request → approval). A worker can send SMS: SLIMS or ATV 12.12-20.12.')}</p>`);
+      <span style="display:block;margin:2px 0 8px;font-size:13px;font-weight:700;color:var(--ink2)">${esc(x.nos)}${x.no ? ' · ' + dm(x.no) + '–' + (x.lidz ? dm(x.lidz) : '…') : ''}${x.objekti.length ? ' · ' + esc(x.objekti.join(', ')) : ''}</span>
+      ${x.id ? `<button class="pill dk" data-end="${i}">Atgriezās darbā</button>` : x.kods === 'A' ? `<a class="pill" href="/sh/#pers" target="_top" rel="noopener">Personālā</a>` : ''}</div>`).join('') || `<div class="card empty">Šodien neviens no piesaistītajiem darbiniekiem nav prombūtnē</div>`}</div>
+    <button class="pill dk big" style="width:100%;margin-top:6px" id="pbNew">+ Pievienot slimības lapu / prombūtni</button>
+    <p style="font-size:13px;font-weight:700;color:var(--ink3);margin:10px 0 0">Atvaļinājumu noformē <a href="/sh/#pers" target="_top" rel="noopener">Personālā</a> (pieteikums → apstiprina). Darbinieks var sūtīt SMS: SLIMS vai ATV 12.12-20.12.</p>`);
   s.querySelector('#pbNew').onclick = () => { closeSheet(); prombScreen(); };
   s.querySelectorAll('[data-end]').forEach(b => b.onclick = async () => { const x = P[+b.dataset.end], y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-    const l = prompt(x.vards + L3(' — pēdējā prombūtnes diena (GGGG-MM-DD):', ' — последний день отсутствия (ГГГГ-ММ-ДД):', ' — last day of absence (YYYY-MM-DD):'), y); if (!l) return;
-    busy(b, '…'); try { await api('prombBeigt', { id: x.id, lidz: l.trim() }); toast(L3('Slimības lapa slēgta', 'Больничный закрыт', 'Sick leave closed')); closeSheet(); await load(); } catch (err) { toast(err.message, 'err'); unbusy(b); } });
+    const l = prompt(x.vards + ' — pēdējā prombūtnes diena (GGGG-MM-DD):', y); if (!l) return;
+    busy(b, '…'); try { await api('prombBeigt', { id: x.id, lidz: l.trim() }); toast('Slimības lapa slēgta'); closeSheet(); await load(); } catch (err) { toast(err.message, 'err'); unbusy(b); } });
 }
 /* ---------- 12.5 Slimības lapa vai prombūtne (forma) ---------- */
-const PT2 = [['S', 'Slimības lapa A', 'Больничный A', 'Sick leave A'], ['B', 'Slimības lapa B', 'Больничный B', 'Sick leave B'], ['A', 'Atvaļinājums', 'Отпуск', 'Leave'], ['AB', 'Bezalgas', 'Без оплаты', 'Unpaid'], ['M', 'Mācības', 'Учёба', 'Training'], ['C', 'Cits', 'Другое', 'Other']];
+const PT2 = [['S', 'Slimības lapa A'], ['B', 'Slimības lapa B'], ['A', 'Atvaļinājums'], ['AB', 'Bezalgas'], ['M', 'Mācības'], ['C', 'Cits']];
 function prombScreen(pre) { const st = { pre: pre || {}, tp: (pre && pre.tips) || '' }; go(v => drawPromb(v, st), { form: 1 }); }
 async function drawPromb(v, st) {
   const me = topScr(); if (!S.I) { v.innerHTML = scrHead() + SKEL; S.I = await api('iestatijumi'); if (topScr() !== me) return; }
   const pre = st.pre, t = S.D.today, L = (S.I.darbinieki || []).filter(w => w.aktivs).sort((a, b) => (a.vards || '').localeCompare(b.vards || '', 'lv'));
-  v.innerHTML = scrHead() + `<h1 class="u-h1">${L3('Slimības lapa vai prombūtne', 'Больничный или отсутствие', 'Sick leave or absence')}</h1>
-    <label class="u-field"><span>${L3('Darbinieks', 'Работник', 'Worker')}</span><span class="fi">${IC.user}<select class="u-input" id="pfW"><option value="">— ${L3('izvēlieties', 'выберите', 'choose')} —</option>${L.map(w => `<option value="${esc(w.phone)}" ${w.phone === pre.phone || (!pre.phone && w.vards === pre.vards) ? 'selected' : ''}>${esc(w.vards || w.phone)}</option>`).join('')}</select></span></label>
-    <div class="u-field"><span>${L3('Veids', 'Тип', 'Type')}</span><div class="u-chips" id="pfT">${PT2.map(x => `<button type="button" class="u-chip" data-t="${x[0]}" aria-pressed="${st.tp === x[0]}">${esc(L3(x[1], x[2], x[3]))}</button>`).join('')}</div></div>
-    <label class="u-field"><span>${L3('No', 'С', 'From')}</span><span class="fi">${IC.cal}<input class="u-input" type="date" id="pfN" value="${esc(pre.no || t)}"></span></label>
-    <label class="u-field"><span>${L3('Līdz', 'До', 'Until')}</span><span class="fi">${IC.cal}<input class="u-input" type="${pre.lidz ? 'date' : 'text'}" id="pfL" value="${esc(pre.lidz || '')}" placeholder="… ${L3('nav vēl zināms', 'ещё неизвестно', 'not known yet')}" autocomplete="off"></span></label>
-    <p class="hint" id="pfH" ${/^(B|S)$/.test(st.tp) ? '' : 'hidden'}>${L3('Slimības lapai «līdz» var atstāt tukšu — to slēgs pats, kad darbinieks sūtīs START.', 'Для больничного «до» можно оставить пустым — он закроется сам, когда работник пришлёт START.', 'For sick leave «until» can stay empty — it closes by itself when the worker sends START.')}</p>
-    <label class="u-field"><span>${L3('Piezīme', 'Примечание', 'Note')}</span><input class="u-input" id="pfP" maxlength="300" autocomplete="off"></label>
-    <p class="hint">${L3('Tabelē šīs dienas būs A/B, nevis «trūkst»; Aizvietošanā izveidosies melnraksts. Oficiālo atvaļinājuma pieteikumu noformē <a href="/sh/#pers" target="_top" rel="noopener">Personālā</a>.', 'В табеле эти дни будут A/B, а не «нет»; в «Замещении» появится черновик. Официальную заявку на отпуск оформляют в <a href="/sh/#pers" target="_top" rel="noopener">«Персонале»</a>.', 'The timesheet will show A/B, not «missing»; a draft is created in Substitution. The official leave request is made in <a href="/sh/#pers" target="_top" rel="noopener">Staff</a>.')}</p>
-    <div class="u-foot"><button type="button" class="u-btn green" id="pfGo">${IC.check}${L3('Ierakstīt', 'Записать', 'Record')}</button></div>`;
+  v.innerHTML = scrHead() + `<h1 class="u-h1">Slimības lapa vai prombūtne</h1>
+    <label class="u-field"><span>Darbinieks</span><span class="fi">${IC.user}<select class="u-input" id="pfW"><option value="">— izvēlieties —</option>${L.map(w => `<option value="${esc(w.phone)}" ${w.phone === pre.phone || (!pre.phone && w.vards === pre.vards) ? 'selected' : ''}>${esc(w.vards || w.phone)}</option>`).join('')}</select></span></label>
+    <div class="u-field"><span>Veids</span><div class="u-chips" id="pfT">${PT2.map(x => `<button type="button" class="u-chip" data-t="${x[0]}" aria-pressed="${st.tp === x[0]}">${esc((x[1]))}</button>`).join('')}</div></div>
+    <label class="u-field"><span>No</span><span class="fi">${IC.cal}<input class="u-input" type="date" id="pfN" value="${esc(pre.no || t)}"></span></label>
+    <label class="u-field"><span>Līdz</span><span class="fi">${IC.cal}<input class="u-input" type="${pre.lidz ? 'date' : 'text'}" id="pfL" value="${esc(pre.lidz || '')}" placeholder="… nav vēl zināms" autocomplete="off"></span></label>
+    <p class="hint" id="pfH" ${/^(B|S)$/.test(st.tp) ? '' : 'hidden'}>Slimības lapai «līdz» var atstāt tukšu — to slēgs pats, kad darbinieks sūtīs START.</p>
+    <label class="u-field"><span>Piezīme</span><input class="u-input" id="pfP" maxlength="300" autocomplete="off"></label>
+    <p class="hint">Tabelē šīs dienas būs A/B, nevis «trūkst»; Aizvietošanā izveidosies melnraksts. Oficiālo atvaļinājuma pieteikumu noformē <a href="/sh/#pers" target="_top" rel="noopener">Personālā</a>.</p>
+    <div class="u-foot"><button type="button" class="u-btn green" id="pfGo">${IC.check}Ierakstīt</button></div>`;
   const li = $('pfL'); li.addEventListener('focus', () => { if (li.type !== 'date') { li.type = 'date'; try { li.showPicker(); } catch (e) {} } }); li.addEventListener('blur', () => { if (!li.value) li.type = 'text'; });
   $('pfT').onclick = (e) => { const b = e.target.closest('[data-t]'); if (!b) return; st.tp = b.dataset.t; $('pfT').querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('pfH').hidden = !/^(B|S)$/.test(st.tp); };
   $('pfGo').onclick = async (e) => { const b = e.currentTarget, w = L.find(x => x.phone === $('pfW').value);
-    if (!w) return toast(L3('Izvēlieties darbinieku', 'Выберите работника', 'Choose a worker'), 'err');
-    if (!st.tp) return toast(L3('Izvēlieties veidu', 'Выберите тип', 'Choose the type'), 'err');
-    if (st.tp === 'A' && !li.value) return toast(L3('Norādiet, līdz kuram datumam', 'Укажите, до какой даты', 'Enter the end date'), 'err');
+    if (!w) return toast('Izvēlieties darbinieku', 'err');
+    if (!st.tp) return toast('Izvēlieties veidu', 'err');
+    if (st.tp === 'A' && !li.value) return toast('Norādiet, līdz kuram datumam', 'err');
     busy(b, '…'); try { await api('promb', { vards: w.vards, phone: w.phone, tips: st.tp, no: $('pfN').value || t, lidz: li.value, piezime: $('pfP').value });
-      toast(L3('Saglabāts · tabelē un Aizvietošanā (melnraksts)', 'Сохранено · в табеле и «Замещении» (черновик)', 'Saved · in timesheet and Substitution (draft)')); S.needLoad = 1; back(); } catch (err) { toast(err.message, 'err'); unbusy(b); } };
+      toast('Saglabāts · tabelē un Aizvietošanā (melnraksts)'); S.needLoad = 1; back(); } catch (err) { toast(err.message, 'err'); unbusy(b); } };
 }
 
 /* «Pievienot darbinieku» objektam: esošs (piesaista uzreiz) vai jauns (darbinieka forma ar šo objektu) */
 async function addWorkerSheet(o, k) {
-  const s = sheet(`<div class="hd"><h3>${L3('Pievienot darbinieku', 'Добавить работника', 'Add worker')}</h3>${XB()}</div><p style="margin:0 0 12px;font-weight:700;color:var(--ink2)">${esc(o.adrese)} · ${esc(AM[k])}</p><div id="awB"><div class="skel"></div></div>`);
+  const s = sheet(`<div class="hd"><h3>Pievienot darbinieku</h3>${XB()}</div><p style="margin:0 0 12px;font-weight:700;color:var(--ink2)">${esc(o.adrese)} · ${esc(AM[k])}</p><div id="awB"><div class="skel"></div></div>`);
   try { if (!S.I) S.I = await api('iestatijumi'); } catch (err) { s.querySelector('#awB').innerHTML = `<div class="card empty">${esc(err.message)}</div>`; return; }
   const ok = (w) => w.aktivs && (can(3) || (S.I.mani || []).indexOf(w.phone) !== -1 || w.pievienoja === S.D.me?.name);
   const L = (S.I.darbinieki || []).filter(ok).sort((a, b) => (a.vards || '').localeCompare(b.vards || '', 'lv'));
   const PS = S.I.piesaistes || [], cnt = (p) => PS.filter(x => x.phone === p).length;
   const box = s.querySelector('#awB'); if (!box) return;
-  box.innerHTML = `${L.length ? `<div class="f"><label for="awQ">${L3('Esošs darbinieks', 'Существующий работник', 'Existing worker')}</label><input id="awQ" placeholder="${L3('Meklēt vārdu', 'Искать имя', 'Search name')}" autocomplete="off"></div>
+  box.innerHTML = `${L.length ? `<div class="f"><label for="awQ">Esošs darbinieks</label><input id="awQ" placeholder="Meklēt vārdu" autocomplete="off"></div>
       <div id="awL" style="display:grid;gap:6px;max-height:calc(44 * var(--spa-vh,1vh));overflow:auto;margin:0 0 12px"></div>` : ''}
-    <button class="pill dk big" style="width:100%" id="awNew">+ ${L3('Jauns darbinieks', 'Новый работник', 'New worker')}</button>`;
+    <button class="pill dk big" style="width:100%" id="awNew">+ Jauns darbinieks</button>`;
   const draw = () => { const q = ($('awQ') ? $('awQ').value : '').toLowerCase(), X = L.filter(w => (w.vards + ' ' + w.phone).toLowerCase().includes(q)).slice(0, 60);
-    $('awL').innerHTML = X.map(w => `<button class="orow" type="button" data-p="${esc(w.phone)}"><div class="tx"><b>${esc(w.vards || w.phone)}</b><span>${esc(AM[w.amats] || '')} · ${PLN(cnt(w.phone) || (w.anorm ? 1 : 0), ['objekti', 'objekti'], ['объект', 'объекта', 'объектов'], ['property', 'properties'])}</span></div></button>`).join('') || `<div class="card empty">${L3('Nekas neatbilst', 'Ничего не найдено', 'Nothing matches')}</div>`; };
+    $('awL').innerHTML = X.map(w => `<button class="orow" type="button" data-p="${esc(w.phone)}"><div class="tx"><b>${esc(w.vards || w.phone)}</b><span>${esc(AM[w.amats] || '')} · ${PLN(cnt(w.phone) || (w.anorm ? 1 : 0), ['objekti', 'objekti'])}</span></div></button>`).join('') || `<div class="card empty">Nekas neatbilst</div>`; };
   if ($('awQ')) { draw(); $('awQ').oninput = draw;
     $('awL').onclick = async (e) => { const b = e.target.closest('[data-p]'); if (!b) return; const w = L.find(x => x.phone === b.dataset.p);
-      if (!confirm(L3('Piesaistīt ', 'Назначить ', 'Assign ') + (w.vards || w.phone) + L3(' objektam ', ' на объект ', ' to property ') + o.adrese + ' (' + AM[k] + ')?')) return;
-      b.disabled = true; try { const r = await api('assign', { phone: w.phone, anorm: o.anorm, amats: k }); closeSheet(); toast(L3('Piesaistīts', 'Назначен', 'Assigned') + (r.sms ? L3(' · SMS ar kodu nosūtīta', ' · SMS с кодом отправлено', ' · SMS with code sent') : '')); S.I = null; await load(); } catch (err) { toast(err.message, 'err'); b.disabled = false; } }; }
+      if (!confirm('Piesaistīt ' + (w.vards || w.phone) + ' objektam ' + o.adrese + ' (' + AM[k] + ')?')) return;
+      b.disabled = true; try { const r = await api('assign', { phone: w.phone, anorm: o.anorm, amats: k }); closeSheet(); toast('Piesaistīts' + (r.sms ? ' · SMS ar kodu nosūtīta' : '')); S.I = null; await load(); } catch (err) { toast(err.message, 'err'); b.disabled = false; } }; }
   $('awNew').onclick = () => { closeSheet(); workerScreen(null, { anorm: o.anorm, amats: k }); };
 }
 const fld = (id, l, val, attr) => `<div class="f"><label for="${id}">${l}</label><input id="${id}" value="${esc(val == null ? '' : val)}" ${attr || ''}></div>`;
 function editMark(p, o) {
   const s = sheet(`<div class="hd"><h3>${esc(o.adrese)} · ${AM[p.amats]}</h3>${XB()}</div>
-    <div class="row2">${fld('eS', L3('Sākums', 'Начало', 'Start'), p.sak, 'type="time"')}${fld('eB', L3('Beigas', 'Конец', 'End'), p.beidz, 'type="time"')}</div>
-    <div class="acts"><button class="btn-rose" id="eDel">${L3('Atcelt', 'Аннулировать', 'Void')}</button><button class="btn-dk" id="eOk">${L3('Saglabāt', 'Сохранить', 'Save')}</button></div>`);
+    <div class="row2">${fld('eS', 'Sākums', p.sak, 'type="time"')}${fld('eB', 'Beigas', p.beidz, 'type="time"')}</div>
+    <div class="acts"><button class="btn-rose" id="eDel">Atcelt</button><button class="btn-dk" id="eOk">Saglabāt</button></div>`);
   s.querySelector('#eOk').onclick = async (e) => { busy(e.target, '…'); const sk = $('eS').value, bk = $('eB').value;
     try { if (sk !== p.sak) await api('labot', { id: p.ids[0], laiks: sk });
       if (bk && bk !== p.beidz) { if (p.ids[1]) await api('labot', { id: p.ids[1], laiks: bk }); else await api('labot', { aizvert: p.ids[0], laiks: bk }); }
-      closeSheet(); toast(L3('Saglabāts', 'Сохранено', 'Saved')); await load(); } catch (err) { toast(err.message, 'err'); unbusy(e.target); } };
-  s.querySelector('#eDel').onclick = async (e) => { if (!confirm(L3('Atcelt šo atzīmi? (paliek vēsturē kā atcelta)', 'Аннулировать эту отметку? (останется в истории как аннулированная)', 'Void this check-in? (stays in history as voided)'))) return; busy(e.target, '…');
-    try { for (const id of p.ids) await api('labot', { id, atcelt: true }); closeSheet(); toast(L3('Atcelts', 'Аннулировано', 'Voided')); await load(); } catch (err) { toast(err.message, 'err'); unbusy(e.target); } };
+      closeSheet(); toast('Saglabāts'); await load(); } catch (err) { toast(err.message, 'err'); unbusy(e.target); } };
+  s.querySelector('#eDel').onclick = async (e) => { if (!confirm('Atcelt šo atzīmi? (paliek vēsturē kā atcelta)')) return; busy(e.target, '…');
+    try { for (const id of p.ids) await api('labot', { id, atcelt: true }); closeSheet(); toast('Atcelts'); await load(); } catch (err) { toast(err.message, 'err'); unbusy(e.target); } };
 }
 function addMark(o, d, am0, vv0) {
-  const s = sheet(`<div class="hd"><h3>${L3('Pievienot atzīmi', 'Добавить отметку', 'Add check-in')}</h3>${XB()}</div><p style="margin:0 0 12px;font-weight:700;color:var(--ink2)">${esc(o.adrese)} · ${esc(lvLong(d))}</p>
-    <div class="f"><span class="lb">${L3('Amats', 'Должность', 'Role')}</span><div class="chips" id="aA">${['uzk', 'set', 'abi'].map(k => `<button type="button" data-a="${k}" class="${(am0 || 'uzk') === k ? 'on' : ''}">${AM[k]}</button>`).join('')}</div></div>
-    ${fld('aV', L3('Vārds (nav obligāts)', 'Имя (необязательно)', 'Name (optional)'), vv0 || '', '')}<div class="row2">${fld('aS', L3('Sākums', 'Начало', 'Start'), '08:00', 'type="time"')}${fld('aB', L3('Beigas', 'Конец', 'End'), '', 'type="time"')}</div>
-    <button class="pill dk big" style="width:100%" id="aOk">${L3('Saglabāt', 'Сохранить', 'Save')}</button>`);
+  const s = sheet(`<div class="hd"><h3>Pievienot atzīmi</h3>${XB()}</div><p style="margin:0 0 12px;font-weight:700;color:var(--ink2)">${esc(o.adrese)} · ${esc(lvLong(d))}</p>
+    <div class="f"><span class="lb">Amats</span><div class="chips" id="aA">${['uzk', 'set', 'abi'].map(k => `<button type="button" data-a="${k}" class="${(am0 || 'uzk') === k ? 'on' : ''}">${AM[k]}</button>`).join('')}</div></div>
+    ${fld('aV', 'Vārds (nav obligāts)', vv0 || '', '')}<div class="row2">${fld('aS', 'Sākums', '08:00', 'type="time"')}${fld('aB', 'Beigas', '', 'type="time"')}</div>
+    <button class="pill dk big" style="width:100%" id="aOk">Saglabāt</button>`);
   s.querySelector('#aA').onclick = (e) => { const b = e.target.closest('[data-a]'); if (!b) return; s.querySelectorAll('#aA button').forEach(x => x.classList.toggle('on', x === b)); };
   s.querySelector('#aOk').onclick = async (e) => { busy(e.target, '…');
     try { await api('labot', { anorm: o.anorm, datums: d, amats: s.querySelector('#aA .on').dataset.a, vards: $('aV').value.trim(), sak: $('aS').value, beidz: $('aB').value });
-      closeSheet(); toast(L3('Pievienots', 'Добавлено', 'Added')); await load(); } catch (err) { toast(err.message, 'err'); unbusy(e.target); } };
+      closeSheet(); toast('Pievienots'); await load(); } catch (err) { toast(err.message, 'err'); unbusy(e.target); } };
 }
 /* ---------- 12.4 Tabele: Pa darbiniekiem (dienas) / Pa objektiem; periods un stundas pa vadītājiem — «⋯» ---------- */
 async function drawTab(v) {
   const M = can(2) && S.tMode !== 'obj' ? 'darb' : 'obj';
-  v.innerHTML = (can(2) ? `<div class="u-seg" id="tMode" role="group"><button type="button" data-v="darb" aria-pressed="${M === 'darb'}">${L3('Pa darbiniekiem', 'По работникам', 'By worker')}</button><button type="button" data-v="obj" aria-pressed="${M === 'obj'}">${L3('Pa objektiem', 'По объектам', 'By property')}</button></div>` : '') + `<div id="tBody" class="vcol">${SKEL}</div>`;
+  v.innerHTML = (can(2) ? `<div class="u-seg" id="tMode" role="group"><button type="button" data-v="darb" aria-pressed="${M === 'darb'}">Pa darbiniekiem</button><button type="button" data-v="obj" aria-pressed="${M === 'obj'}">Pa objektiem</button></div>` : '') + `<div id="tBody" class="vcol">${SKEL}</div>`;
   if ($('tMode')) $('tMode').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b || b.dataset.v === M) return; S.tMode = b.dataset.v; drawTab(v); };
   const here = () => S.tab === 'tab' && !topScr() && $('tBody');
   try { if (M === 'darb') { const r = await api('tabeleDarb', { no: S.tNo, lidz: S.tLi }); S.TD = r; if (here()) tabDarbHtml(); }
@@ -823,13 +807,13 @@ function tabDarbHtml() {
   const cell = (r, d) => { const k = r.kods[d.d], m = r.h[d.d], we = d.w > 5 || d.sv, tx = k && k !== 'sv' ? k : m ? hR(m) : we ? 'sv' : '–';
     return `<td class="${k && k !== 'sv' ? (k === 'X' ? 'cx' : 'cw') : ''}${we ? ' we' : ''}" title="${esc(lvS(d.d) + (k ? ' · ' + kodL(k, T) : ''))}">${esc(tx)}</td>`; };
   const ov = R.filter(r => r.virs && r.virs.length);
-  $('tBody').innerHTML = `<div class="u-card dg"><div class="dgx"><table class="dgt"><thead><tr><th class="nm"></th>${T.days.map(d => `<th${d.w > 5 || d.sv ? ' class="we"' : ''}>${+d.d.slice(8)}</th>`).join('')}<th class="tot">${L3('Kopā', 'Итого', 'Total')}</th></tr></thead><tbody>
-      ${R.map((r, i) => `<tr><th class="nm"><button type="button" class="nmb" data-rep="${i}" title="${esc(r.vards || r.phone)}">${esc(sn2(r.vards) || r.phone)}</button></th>${T.days.map(d => cell(r, d)).join('')}<td class="tot">${hR(r.min)}</td></tr>`).join('') || `<tr><td class="emp" colspan="${T.days.length + 2}">${L3('Nav darbinieku', 'Нет работников', 'No workers')}</td></tr>`}
+  $('tBody').innerHTML = `<div class="u-card dg"><div class="dgx"><table class="dgt"><thead><tr><th class="nm"></th>${T.days.map(d => `<th${d.w > 5 || d.sv ? ' class="we"' : ''}>${+d.d.slice(8)}</th>`).join('')}<th class="tot">Kopā</th></tr></thead><tbody>
+      ${R.map((r, i) => `<tr><th class="nm"><button type="button" class="nmb" data-rep="${i}" title="${esc(r.vards || r.phone)}">${esc(sn2(r.vards) || r.phone)}</button></th>${T.days.map(d => cell(r, d)).join('')}<td class="tot">${hR(r.min)}</td></tr>`).join('') || `<tr><td class="emp" colspan="${T.days.length + 2}">Nav darbinieku</td></tr>`}
     </tbody></table></div></div>
-    <p class="hint">${L3('Pieskarieties vārdam — darbinieka atskaite ar normu. A atvaļinājums · B, S slimība · X trūkst · sv brīvdiena', 'Нажмите на имя — отчёт работника с нормой. A отпуск · B, S болезнь · X нет · sv выходной', 'Tap a name — worker report with norm. A leave · B, S sick · X missing · sv day off')}</p>
-    ${ov.length ? `<div class="u-note warn">${IC.alert}<span>${L3('Virsstundas (nedēļā > 40 h)', 'Сверхурочные (в неделю > 40 ч)', 'Overtime (week > 40 h)')}: ${esc(ov.slice(0, 3).map(r => shortNm(r.vards) || r.phone).join(', '))}${ov.length > 3 ? ' +' + (ov.length - 3) : ''}</span></div>` : ''}
-    <div class="u-kpis"><div class="u-kpi"><small>${isMonth() ? L3('Kopā mēnesī', 'Всего за месяц', 'Total this month') : L3('Kopā periodā', 'Всего за период', 'Total for period')}</small><b>${Hs(tot)}</b></div><div class="u-kpi"><small>${L3('Slimības dienas', 'Дни болезни', 'Sick days')}</small><b class="warn">${sB}</b></div></div>
-    <div class="u-foot"><div class="u-btns"><button type="button" class="u-btn line" id="tdX">${IC.dl}Excel</button>${can(3) ? `<button type="button" class="u-btn line" id="tdPk">${IC.file}${L3('Grāmatvedībai', 'Бухгалтерии', 'Accounting')}</button>` : `<button type="button" class="u-btn line" id="tdC">${IC.grid}CSV</button>`}</div></div>`;
+    <p class="hint">Pieskarieties vārdam — darbinieka atskaite ar normu. A atvaļinājums · B, S slimība · X trūkst · sv brīvdiena</p>
+    ${ov.length ? `<div class="u-note warn">${IC.alert}<span>Virsstundas (nedēļā > 40 h): ${esc(ov.slice(0, 3).map(r => shortNm(r.vards) || r.phone).join(', '))}${ov.length > 3 ? ' +' + (ov.length - 3) : ''}</span></div>` : ''}
+    <div class="u-kpis"><div class="u-kpi"><small>${isMonth() ? 'Kopā mēnesī' : 'Kopā periodā'}</small><b>${Hs(tot)}</b></div><div class="u-kpi"><small>Slimības dienas</small><b class="warn">${sB}</b></div></div>
+    <div class="u-foot"><div class="u-btns"><button type="button" class="u-btn line" id="tdX">${IC.dl}Excel</button>${can(3) ? `<button type="button" class="u-btn line" id="tdPk">${IC.file}Grāmatvedībai</button>` : `<button type="button" class="u-btn line" id="tdC">${IC.grid}CSV</button>`}</div></div>`;
   $('tdX').onclick = (e) => xlsxDarb(e.currentTarget); const c = $('tdC'); if (c) c.onclick = () => csvDarb();
   const pk = $('tdPk'); if (pk) pk.onclick = () => csvPk(pk);
   $('tBody').querySelectorAll('[data-rep]').forEach(b => b.onclick = () => repScreen(R[+b.dataset.rep], T));
@@ -838,43 +822,43 @@ function tabHtml() {
   const T = S.T, OM = {}; (S.D ? S.D.objekti : []).forEach(o => OM[o.anorm] = o); const tm = (r) => isMine(OM[r.anorm] || { vaditajs: r.vaditajs });
   const R = T.rindas.slice().sort((a, b) => (tm(b) - tm(a)) || b.trukaDienas.length - a.trukaDienas.length || a.adrese.localeCompare(b.adrese, 'lv')), tM = R.filter(tm).length, tS = tM && tM < R.length;
   const tl = (r) => { const n = r.trukaDienas.length, P = [];
-    P.push(n ? (LG() === 'lv' ? n + (n === 1 ? ' dienu' : ' dienas') + ' kāds nebija darbā' : PLN(n, ['', ''], ['день', 'дня', 'дней'], ['day', 'days']) + L3('', ' кого-то не было', ' someone absent')) + (n <= 6 ? ': ' + r.trukaDienas.map(lvS).join(', ') : '') : L3('visas darba dienas darbā', 'все рабочие дни на работе', 'at work all working days'));
-    if (r.prombDienas && r.prombDienas.length) P.push(r.prombDienas.length + ' ' + L3('d. prombūtnē (A/B)', 'дн. отсутствие (A/B)', 'd. absent (A/B)'));
-    if (r.navBeigu) P.push(r.navBeigu + ' ' + L3('bez STOP — jālabo', 'без STOP — исправить', 'without STOP — fix it'));
+    P.push(n ? (n + (n === 1 ? ' dienu' : ' dienas') + ' kāds nebija darbā') + (n <= 6 ? ': ' + r.trukaDienas.map(lvS).join(', ') : '') : 'visas darba dienas darbā');
+    if (r.prombDienas && r.prombDienas.length) P.push(r.prombDienas.length + ' ' + 'd. prombūtnē (A/B)');
+    if (r.navBeigu) P.push(r.navBeigu + ' ' + 'bez STOP — jālabo');
     return P.join(' · '); };
   const row = (r) => `<div class="u-row" title="${esc(AM.uzk + ' ' + Hs(r.uzk) + ' · ' + AM.set + ' ' + Hs(r.set) + (r.abi ? ' · ' + AM.abi + ' ' + Hs(r.abi) : ''))}"><span class="u-t"><b>${esc(r.adrese)}</b><small${r.trukaDienas.length || r.navBeigu ? ' class="warn"' : ''}>${esc(tl(r))}</small></span><span class="hrs">${Hs(r.uzk + r.set + (r.abi || 0))}</span></div>`;
   const card = (cap, A) => `<div class="u-card">${cap ? `<p class="u-cap">${esc(cap)}</p>` : ''}${A.map(row).join('')}</div>`;
-  $('tBody').innerHTML = (!R.length ? `<div class="u-card pad"><p class="emp">${L3('Nav objektu', 'Нет объектов', 'No properties')}</p></div>` : tS ? card(L3('Mani objekti', 'Мои объекты', 'My properties') + ' · ' + tM, R.slice(0, tM)) + card(L3('Pārējie objekti', 'Остальные объекты', 'Other properties') + ' · ' + (R.length - tM), R.slice(tM)) : card('', R))
-    + `<div class="u-kpis"><div class="u-kpi"><small>${isMonth() ? L3('Kopā mēnesī', 'Всего за месяц', 'Total this month') : L3('Kopā periodā', 'Всего за период', 'Total for period')}</small><b>${Hs(T.kopa.uzk + T.kopa.set + (T.kopa.abi || 0))}</b></div><div class="u-kpi"><small>${L3('Dienas, kad kāds nebija', 'Дни, когда кого-то не было', 'Days someone was absent')}</small><b class="warn">${R.reduce((n, r) => n + r.trukaDienas.length, 0)}</b></div></div>
-    <p class="hint">${L3('Excel failā — kopsavilkums pa objektiem (uzkopējs, sētnieks) un katra diena: sākums, beigas, stundas', 'В Excel — итог по объектам (уборщик, дворник) и каждый день: начало, конец, часы', 'Excel file — summary by property (cleaner, yard keeper) and every day: start, end, hours')}</p>
+  $('tBody').innerHTML = (!R.length ? `<div class="u-card pad"><p class="emp">Nav objektu</p></div>` : tS ? card('Mani objekti' + ' · ' + tM, R.slice(0, tM)) + card('Pārējie objekti' + ' · ' + (R.length - tM), R.slice(tM)) : card('', R))
+    + `<div class="u-kpis"><div class="u-kpi"><small>${isMonth() ? 'Kopā mēnesī' : 'Kopā periodā'}</small><b>${Hs(T.kopa.uzk + T.kopa.set + (T.kopa.abi || 0))}</b></div><div class="u-kpi"><small>Dienas, kad kāds nebija</small><b class="warn">${R.reduce((n, r) => n + r.trukaDienas.length, 0)}</b></div></div>
+    <p class="hint">Excel failā — kopsavilkums pa objektiem (uzkopējs, sētnieks) un katra diena: sākums, beigas, stundas</p>
     <div class="u-foot"><button type="button" class="u-btn line" id="tX">${IC.dl}Excel</button></div>`;
   $('tX').onclick = (e) => xlsx(e.currentTarget);
 }
 function stScreen() {
   go(async v => { const me = topScr();
-    v.innerHTML = scrHead() + `<div><h1 class="u-h1">${L3('Stundas pa vadītājiem', 'Часы по руководителям', 'Hours by manager')}</h1><p class="u-sub">${esc(lvS(S.tNo) + '–' + lvS(S.tLi))}</p></div><div id="tBody">${SKEL}</div>`;
-    if (!S.TD || S.TD.no !== S.tNo || S.TD.lidz !== S.tLi) S.TD = await api('tabeleDarb', { no: S.tNo, lidz: S.tLi }); if (topScr() !== me) return; tabStHtml(); }, { lbl: L3('Stundas', 'Часы', 'Hours') });
+    v.innerHTML = scrHead() + `<div><h1 class="u-h1">Stundas pa vadītājiem</h1><p class="u-sub">${esc(lvS(S.tNo) + '–' + lvS(S.tLi))}</p></div><div id="tBody">${SKEL}</div>`;
+    if (!S.TD || S.TD.no !== S.tNo || S.TD.lidz !== S.tLi) S.TD = await api('tabeleDarb', { no: S.tNo, lidz: S.tLi }); if (topScr() !== me) return; tabStHtml(); }, { lbl: 'Stundas' });
 }
 /* Darbinieka atskaite (pieskaroties vārdam): kopsavilkums ar normu, katra diena, drukāt / PDF */
 function repScreen(r, T) {
   go(v => { const nm = r.vards || r.phone, per = lvS(T.no) + '–' + lvS(T.lidz);
     v.innerHTML = scrHead() + `<div><h1 class="u-h1">${esc(nm)}</h1><p class="u-sub">${esc(AM[r.amats] || '')} · ${esc(per)}</p></div><div class="u-card pad rep">${repHtml(r, T)}</div>
-      <div class="u-foot">${can(2) && r.vards ? `<button type="button" class="u-btn line" id="repAb">${IC.plus}${L3('Slimības lapa / prombūtne', 'Больничный / отсутствие', 'Sick leave / absence')}</button>` : ''}<button type="button" class="u-btn" id="repP">${IC.print}${L3('Drukāt / saglabāt PDF', 'Печать / сохранить PDF', 'Print / save PDF')}</button></div>`;
+      <div class="u-foot">${can(2) && r.vards ? `<button type="button" class="u-btn line" id="repAb">${IC.plus}Slimības lapa / prombūtne</button>` : ''}<button type="button" class="u-btn" id="repP">${IC.print}Drukāt / saglabāt PDF</button></div>`;
     const ab = $('repAb'); if (ab) ab.onclick = () => prombScreen({ vards: r.vards, phone: r.phone });
-    $('repP').onclick = () => { const w = window.open('', '_blank'); if (!w) return toast(L3('Atļaujiet uznirstošos logus', 'Разрешите всплывающие окна', 'Allow pop-up windows'), 'err');
-      w.document.write(`<!DOCTYPE html><html lang="${LG()}"><head><meta charset="utf-8"><title>${esc(nm)} · ${esc(per)}</title><style>
+    $('repP').onclick = () => { const w = window.open('', '_blank'); if (!w) return toast('Atļaujiet uznirstošos logus', 'err');
+      w.document.write(`<!DOCTYPE html><html lang="lv"><head><meta charset="utf-8"><title>${esc(nm)} · ${esc(per)}</title><style>
         body{font:14px/1.4 system-ui,-apple-system,sans-serif;color:#17201c;margin:24px}h1{font-size:22px;margin:0}p.s{margin:4px 0 16px;color:#555;font-weight:600}
         .rsum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}.rsum div{border:1px solid #ddd;border-radius:10px;padding:8px 10px}.rsum b{display:block;font-size:18px}.rsum span{font-size:12px;color:#555}
         .r{color:#c63d3d}.rnote{margin:4px 0;font-size:13px}.rtbl{width:100%;border-collapse:collapse;margin-top:10px}.rtbl th,.rtbl td{border-bottom:1px solid #e3e3e3;padding:4px 6px;text-align:left}
         .rtbl tr.we td{color:#888}.rpos{display:block;font-size:12px;color:#555}.rtbl tr.x td{color:#c63d3d;font-weight:700}footer{margin-top:18px;font-size:11px;color:#888}@media print{body{margin:10mm}}</style></head><body>
-        <h1>${esc(nm)}</h1><p class="s">${L3('Darba laika atskaite', 'Отчёт о рабочем времени', 'Working time report')} · ${esc(AM[r.amats] || '')} · ${esc(per)}</p>${repHtml(r, T)}<footer>SH | ${L3('Darba laiks · izveidots', 'Рабочее время · создано', 'Working time · created')} ${new Date().toLocaleString(LOC())} · © VAITKEVIX</footer></body></html>`);
+        <h1>${esc(nm)}</h1><p class="s">Darba laika atskaite · ${esc(AM[r.amats] || '')} · ${esc(per)}</p>${repHtml(r, T)}<footer>SH | Darba laiks · izveidots ${new Date().toLocaleString(LOC)} · © VAITKEVIX</footer></body></html>`);
       w.document.close(); setTimeout(() => w.print(), 300); };
   });
 }
 
 /* Darbinieku stundas: saraksts (vārds, stundas, dienas, norma) → pieskāriens atver atskaiti ar katras dienas sākumu/beigām */
 function tabStHtml() {
-  const T = S.TD, q = (S.stq || '').toLowerCase(), BEZ = 'Bez vadītāja', bzL = (v) => v === BEZ ? L3(BEZ, 'Без руководителя', 'No manager') : v, V0 = (r) => (r.vad && r.vad[0]) || BEZ;
+  const T = S.TD, q = (S.stq || '').toLowerCase(), BEZ = 'Bez vadītāja', bzL = (v) => v === BEZ ? (BEZ) : v, V0 = (r) => (r.vad && r.vad[0]) || BEZ;
   const A = T.rows.slice().sort((a, b) => b.min - a.min || (a.vards || '').localeCompare(b.vards || '', 'lv')), tot = A.reduce((n, r) => n + r.min, 0);
   const VC = {}; A.forEach(r => ((r.vad && r.vad.length) ? r.vad : [BEZ]).forEach(v => VC[v] = (VC[v] || 0) + 1));
   const VL = Object.keys(VC).sort((a, b) => (a === BEZ) - (b === BEZ) || a.localeCompare(b, 'lv')); if (S.stv && !VC[S.stv]) S.stv = '';
@@ -883,36 +867,36 @@ function tabStHtml() {
   if (q) R = R.filter(r => ((r.vards || '') + ' ' + r.phone + ' ' + r.objekti.join(' ') + ' ' + (r.vad || []).join(' ')).toLowerCase().includes(q));
   const grp = ord === 'vad' && !sv; if (grp) R.sort((a, b) => (V0(a) === BEZ) - (V0(b) === BEZ) || V0(a).localeCompare(V0(b), 'lv') || b.min - a.min);
   const line = (r) => { const pm = r.normaH != null ? Math.round((r.min / 60 - r.normaH) * 10) / 10 : null, cv = (r.vad || []).filter(v => v !== (grp ? V0(r) : sv));
-    return `<tr class="strow" data-st="${A.indexOf(r)}" tabindex="0" role="button" style="cursor:pointer"><td><b>${esc(r.vards || r.phone)}</b><small>${esc(AM[r.amats] || '')}${r.objekti.length ? ' · ' + esc(r.objekti[0]) + (r.objekti.length > 1 ? ' +' + (r.objekti.length - 1) : '') : ''}${!grp && !sv && r.vad && r.vad.length ? L3(' · vad. ', ' · рук. ', ' · mgr. ') + esc(r.vad[0]) : ''}${cv.length && (grp || sv) ? L3(' · arī ', ' · также ', ' · also ') + esc(cv.join(', ')) : ''}${r.navBeigu ? ' · <span class="r">' + r.navBeigu + L3(' bez STOP', ' без STOP', ' without STOP') + '</span>' : ''}</small></td><td class="n"><b>${Hs(r.min)}</b></td><td class="n">${r.dienas}</td><td class="n${pm < 0 ? ' r' : ''}">${pm == null ? '' : (pm > 0 ? '+' : '') + String(pm).replace('.', ',')}</td></tr>`; };
+    return `<tr class="strow" data-st="${A.indexOf(r)}" tabindex="0" role="button" style="cursor:pointer"><td><b>${esc(r.vards || r.phone)}</b><small>${esc(AM[r.amats] || '')}${r.objekti.length ? ' · ' + esc(r.objekti[0]) + (r.objekti.length > 1 ? ' +' + (r.objekti.length - 1) : '') : ''}${!grp && !sv && r.vad && r.vad.length ? ' · vad. ' + esc(r.vad[0]) : ''}${cv.length && (grp || sv) ? ' · arī ' + esc(cv.join(', ')) : ''}${r.navBeigu ? ' · <span class="r">' + r.navBeigu + ' bez STOP' + '</span>' : ''}</small></td><td class="n"><b>${Hs(r.min)}</b></td><td class="n">${r.dienas}</td><td class="n${pm < 0 ? ' r' : ''}">${pm == null ? '' : (pm > 0 ? '+' : '') + String(pm).replace('.', ',')}</td></tr>`; };
   let body = ''; if (grp) { let cur = null; R.forEach(r => { const v = V0(r); if (v !== cur) { cur = v; const g = R.filter(x => V0(x) === v); body += `<tr class="secr"><td colspan="3">${esc(bzL(v))} · ${g.length}</td><td class="n" style="text-transform:none">${Hs(g.reduce((n, x) => n + x.min, 0))}</td></tr>`; } body += line(r); }); } else body = R.map(line).join('');
   const sum = R.reduce((n, r) => n + r.min, 0);
-  $('tBody').innerHTML = `<div class="card sky" style="margin:0 0 12px"><span style="font-size:13px;font-weight:700;color:var(--ink2)">${sv ? esc(bzL(sv)) + ' · ' + R.length + L3(' no ', ' из ', ' of ') + A.length : A.length} ${LG() === 'lv' ? 'darbinieki' : PLN(sv ? A.length : A.length, ['', ''], ['работник', 'работника', 'работников'], ['worker', 'workers']).replace(/^\d+ /, '')} · ${lvS(T.no)}–${lvS(T.lidz)}</span>
+  $('tBody').innerHTML = `<div class="card sky" style="margin:0 0 12px"><span style="font-size:13px;font-weight:700;color:var(--ink2)">${sv ? esc(bzL(sv)) + ' · ' + R.length + ' no ' + A.length : A.length} darbinieki · ${lvS(T.no)}–${lvS(T.lidz)}</span>
       <div style="font-size:38px;font-weight:800;letter-spacing:-.03em">${Hs(sv || q ? sum : tot)}</div></div>
-    <label class="fl" style="display:block;margin:0 0 8px"><span style="font-size:13px;font-weight:700;color:var(--ink2)">${L3('Darbu vadītājs', 'Руководитель работ', 'Work manager')}</span><select id="stv" style="width:100%;min-height:44px;margin-top:4px;border-radius:12px;border:1px solid var(--line,#ddd);background:var(--surf);color:inherit;font:inherit;font-weight:700;padding:0 12px"><option value="">${L3('Visi vadītāji', 'Все руководители', 'All managers')}</option>${VL.map(v => `<option value="${esc(v)}"${v === sv ? ' selected' : ''}>${esc(bzL(v))} (${VC[v]})</option>`).join('')}</select></label>
-    ${sv ? '' : `<div class="chips" style="margin:0 0 8px" id="sto"><button data-o="vad" class="${ord === 'vad' ? 'on' : ''}">${L3('Grupēt pa vadītājiem', 'По руководителям', 'Group by manager')}</button><button data-o="h" class="${ord === 'h' ? 'on' : ''}">${L3('Pēc stundām', 'По часам', 'By hours')}</button></div>`}
-    <div class="search"><input id="stq" placeholder="${L3('Meklēt darbinieku vai adresi', 'Искать работника или адрес', 'Search worker or address')}" value="${esc(S.stq || '')}"></div>
-    <div class="card tbx"><table class="tbl"><thead><tr><th>${L3('Darbinieks', 'Работник', 'Worker')}</th><th class="n">${L3('Stundas', 'Часы', 'Hours')}</th><th class="n">${L3('Dienas', 'Дни', 'Days')}</th><th class="n">±</th></tr></thead><tbody>
-      ${body || `<tr><td colspan="4">${L3('Nav darbinieku', 'Нет работников', 'No workers')}</td></tr>`}
+    <label class="fl" style="display:block;margin:0 0 8px"><span style="font-size:13px;font-weight:700;color:var(--ink2)">Darbu vadītājs</span><select id="stv" style="width:100%;min-height:44px;margin-top:4px;border-radius:12px;border:1px solid var(--line,#ddd);background:var(--surf);color:inherit;font:inherit;font-weight:700;padding:0 12px"><option value="">Visi vadītāji</option>${VL.map(v => `<option value="${esc(v)}"${v === sv ? ' selected' : ''}>${esc(bzL(v))} (${VC[v]})</option>`).join('')}</select></label>
+    ${sv ? '' : `<div class="chips" style="margin:0 0 8px" id="sto"><button data-o="vad" class="${ord === 'vad' ? 'on' : ''}">Grupēt pa vadītājiem</button><button data-o="h" class="${ord === 'h' ? 'on' : ''}">Pēc stundām</button></div>`}
+    <div class="search"><input id="stq" placeholder="Meklēt darbinieku vai adresi" value="${esc(S.stq || '')}"></div>
+    <div class="card tbx"><table class="tbl"><thead><tr><th>Darbinieks</th><th class="n">Stundas</th><th class="n">Dienas</th><th class="n">±</th></tr></thead><tbody>
+      ${body || `<tr><td colspan="4">Nav darbinieku</td></tr>`}
     </tbody></table></div>
-    <p style="text-align:center;font-size:13px;font-weight:700;color:var(--ink3)">${L3('Pieskarieties darbiniekam — katra diena ar sākumu, beigām un objektu. Vadītājs — pēc objektiem, kuros darbinieks strādā. «±» — pret normu (8 h darba dienā)', 'Нажмите на работника — каждый день с началом, концом и объектом. Руководитель — по объектам, где работает работник. «±» — к норме (8 ч в рабочий день)', 'Tap a worker — every day with start, end and property. Manager — by the properties the worker works at. «±» — against the norm (8 h per working day)')}</p>`;
+    <p style="text-align:center;font-size:13px;font-weight:700;color:var(--ink3)">Pieskarieties darbiniekam — katra diena ar sākumu, beigām un objektu. Vadītājs — pēc objektiem, kuros darbinieks strādā. «±» — pret normu (8 h darba dienā)</p>`;
   $('stv').onchange = (e) => { S.stv = e.target.value; tabStHtml(); };
   const so = $('sto'); if (so) so.onclick = (e) => { const b = e.target.closest('[data-o]'); if (!b) return; S.sto = b.dataset.o; tabStHtml(); };
   const sq = $('stq'); sq.oninput = () => { S.stq = sq.value; const p = sq.selectionStart; tabStHtml(); const n = $('stq'); n.focus(); n.setSelectionRange(p, p); };
   $('tBody').querySelectorAll('[data-st]').forEach(t => { const go = () => repScreen(A[+t.dataset.st], T); t.onclick = go; t.onkeydown = (e) => { if (e.key === 'Enter') go(); }; });
 }
 /* C1: tabele pa darbiniekiem — dienas × stundas, kodi A/B/…, «X» trūkst */
-const kodL = (k, T) => k === 'sv' || k === 'X' || PTT[k] ? (LG() === 'lv' ? (T.kodi[k] || k) : k === 'sv' ? L3('', 'праздник', 'holiday') : k === 'X' ? L3('', 'нет', 'missing') : ptL(k, '')) : (T.kodi[k] || k);
+const kodL = (k, T) => T.kodi[k] || k;
 /* Darbinieka atskaite par izvēlēto periodu (Tabele → Pa darbiniekiem → vārds): kopsavilkums, katra diena, drukāt / PDF */
 function repHtml(r, T) {
   const d1 = (m) => m ? String(Math.round(m / 6) / 10).replace('.', ',') + ' ' + HU() : '', pm = Math.round((r.min / 60 - (r.normaH || 0)) * 10) / 10;
-  const day = (d) => { const k = r.kods[d.d], m = r.h[d.d]; return `<tr class="${d.w > 5 || d.sv ? 'we' : ''}${k === 'X' ? ' x' : ''}"><td>${esc(lvS(d.d))}</td><td>${WDx()[d.w - 1]}</td><td>${m ? d1(m) : k ? esc(kodL(k, T)) : d.w > 5 ? L3('brīvdiena', 'выходной', 'day off') : ''}${(r.pos || []).filter(p => p.d === d.d).map(p => `<small class="rpos">${esc(p.sak || '?')}–${p.beidz ? esc(p.beidz) : '<span class="r">' + L3('nav STOP', 'нет STOP', 'no STOP') + '</span>'} · ${esc(p.adrese)}${p.min ? ' · ' + d1(p.min) : ''}</small>`).join('')}</td></tr>`; };
-  return `<div class="rsum"><div><b>${Hs(r.min)}</b><span>${L3('nostrādāts', 'отработано', 'worked')}</span></div><div><b>${r.normaH || 0} ${HU()}</b><span>${L3('norma', 'норма', 'norm')}</span></div><div><b class="${pm < 0 ? 'r' : ''}">${pm > 0 ? '+' : ''}${String(pm).replace('.', ',')} ${HU()}</b><span>${L3('starpība', 'разница', 'difference')}</span></div>
-      <div><b>${r.dienas}</b><span>${L3('darba dienas', 'рабочие дни', 'working days')}</span></div><div><b class="${r.X ? 'r' : ''}">${r.X}</b><span>${L3('trūkst (X)', 'нет (X)', 'missing (X)')}</span></div><div><b>${r.A}</b><span>${L3('atvaļinājums', 'отпуск', 'leave')}</span></div><div><b>${r.B}</b><span>${L3('slimība', 'болезнь', 'sick')}</span></div><div><b class="${r.navBeigu ? 'r' : ''}">${r.navBeigu}</b><span>${L3('bez STOP', 'без STOP', 'no STOP')}</span></div></div>
-    ${r.virs && r.virs.length ? `<p class="rnote">${L3('Virsstundas: ', 'Сверхурочные: ', 'Overtime: ')}${esc(r.virs.map(x => L3('nedēļa no ', 'неделя с ', 'week from ') + lvS(x.no) + ' — ' + String(x.h).replace('.', ',') + ' ' + HU()).join('; '))}</p>` : ''}
-    ${r.objekti.length ? `<p class="rnote">${L3('Objekti: ', 'Объекты: ', 'Properties: ')}${esc(r.objekti.join(' · '))}</p>` : ''}
-    <table class="rtbl"><thead><tr><th>${L3('Datums', 'Дата', 'Date')}</th><th></th><th>${L3('Stundas / iemesls', 'Часы / причина', 'Hours / reason')}</th></tr></thead><tbody>${T.days.map(day).join('')}</tbody></table>`;
+  const day = (d) => { const k = r.kods[d.d], m = r.h[d.d]; return `<tr class="${d.w > 5 || d.sv ? 'we' : ''}${k === 'X' ? ' x' : ''}"><td>${esc(lvS(d.d))}</td><td>${WDx()[d.w - 1]}</td><td>${m ? d1(m) : k ? esc(kodL(k, T)) : d.w > 5 ? 'brīvdiena' : ''}${(r.pos || []).filter(p => p.d === d.d).map(p => `<small class="rpos">${esc(p.sak || '?')}–${p.beidz ? esc(p.beidz) : '<span class="r">' + 'nav STOP' + '</span>'} · ${esc(p.adrese)}${p.min ? ' · ' + d1(p.min) : ''}</small>`).join('')}</td></tr>`; };
+  return `<div class="rsum"><div><b>${Hs(r.min)}</b><span>nostrādāts</span></div><div><b>${r.normaH || 0} ${HU()}</b><span>norma</span></div><div><b class="${pm < 0 ? 'r' : ''}">${pm > 0 ? '+' : ''}${String(pm).replace('.', ',')} ${HU()}</b><span>starpība</span></div>
+      <div><b>${r.dienas}</b><span>darba dienas</span></div><div><b class="${r.X ? 'r' : ''}">${r.X}</b><span>trūkst (X)</span></div><div><b>${r.A}</b><span>atvaļinājums</span></div><div><b>${r.B}</b><span>slimība</span></div><div><b class="${r.navBeigu ? 'r' : ''}">${r.navBeigu}</b><span>bez STOP</span></div></div>
+    ${r.virs && r.virs.length ? `<p class="rnote">Virsstundas: ${esc(r.virs.map(x => 'nedēļa no ' + lvS(x.no) + ' — ' + String(x.h).replace('.', ',') + ' ' + HU()).join('; '))}</p>` : ''}
+    ${r.objekti.length ? `<p class="rnote">Objekti: ${esc(r.objekti.join(' · '))}</p>` : ''}
+    <table class="rtbl"><thead><tr><th>Datums</th><th></th><th>Stundas / iemesls</th></tr></thead><tbody>${T.days.map(day).join('')}</tbody></table>`;
 }
-function darbRows() { const T = S.TD; return T.rows.map(r => [r.vards || r.phone, AMLV[r.amats] || ''].concat(T.days.map(d => { const k = r.kods[d.d]; return k && k !== 'sv' ? k : r.h[d.d] ? Math.round(r.h[d.d] / 6) / 10 : ''; }), [Math.round(r.min / 6) / 10, r.dienas, r.A, r.B, r.X, r.normaH || 0, r.virsH || 0])); }
+function darbRows() { const T = S.TD; return T.rows.map(r => [r.vards || r.phone, AM[r.amats] || ''].concat(T.days.map(d => { const k = r.kods[d.d]; return k && k !== 'sv' ? k : r.h[d.d] ? Math.round(r.h[d.d] / 6) / 10 : ''; }), [Math.round(r.min / 6) / 10, r.dienas, r.A, r.B, r.X, r.normaH || 0, r.virsH || 0])); }
 function csvDarb() {
   const T = S.TD, head = ['Darbinieks', 'Amats'].concat(T.days.map(d => lvS(d.d)), ['Kopā h', 'Dienas', 'A', 'B', 'Trūkst', 'Norma h', 'Virsstundas h']);
   const q = (v) => { v = typeof v === 'number' ? String(v).replace('.', ',') : String(v == null ? '' : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
@@ -921,19 +905,19 @@ function csvDarb() {
 }
 /* F-dl(3): grāmatvedībai — personas kods no Personāla (pēc vārda), stundas, norma, virsstundas, prombūtnes. Tikai adminam; ierakstās auditā */
 async function csvPk(btn) {
-  if (!confirm(L3('Fails saturēs personas kodus. Glabājiet to drošā vietā. Turpināt?', 'Файл будет содержать персональные коды. Храните его в надёжном месте. Продолжить?', 'The file will contain personal codes. Keep it in a safe place. Continue?'))) return;
-  busy(btn, L3('Gatavo…', 'Готовим…', 'Preparing…'));
+  if (!confirm('Fails saturēs personas kodus. Glabājiet to drošā vietā. Turpināt?')) return;
+  busy(btn, 'Gatavo…');
   try { const T = await api('tabeleDarb', { no: S.tNo, lidz: S.tLi, pk: 1 });
     const head = ['Darbinieks', 'Personas kods', 'Amats', 'Darba dienas', 'Stundas', 'Norma h', 'Virsstundas h', 'Atvaļinājums d.', 'Slimība d.', 'Trūkst d.'];
     const q = (v) => { v = typeof v === 'number' ? String(v).replace('.', ',') : String(v == null ? '' : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    const rows = T.rows.map(r => [r.vards || r.phone, r.pk || '', AMLV[r.amats] || '', r.dienas, Math.round(r.min / 6) / 10, r.normaH, r.virsH || 0, r.A, r.B, r.X]);
+    const rows = T.rows.map(r => [r.vards || r.phone, r.pk || '', AM[r.amats] || '', r.dienas, Math.round(r.min / 6) / 10, r.normaH, r.virsH || 0, r.A, r.B, r.X]);
     const txt = '\ufeff' + [head].concat(rows).map(r => r.map(q).join(';')).join('\r\n'), a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })); a.download = 'SH gramatvedibai ' + T.no + ' ' + T.lidz + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    const miss = T.rows.filter(r => !r.pk).length; toast(miss ? L3('Gatavs · bez personas koda: ', 'Готово · без персонального кода: ', 'Done · without personal code: ') + miss + L3(' (nav Personālā)', ' (нет в «Персонале»)', ' (not in Staff)') : L3('Gatavs', 'Готово', 'Done'));
+    const miss = T.rows.filter(r => !r.pk).length; toast(miss ? 'Gatavs · bez personas koda: ' + miss + ' (nav Personālā)' : 'Gatavs');
   } catch (err) { toast(err.message, 'err'); } finally { unbusy(btn); }
 }
 async function xlsxDarb(btn) {
-  busy(btn, L3('Gatavo…', 'Готовим…', 'Preparing…'));
+  busy(btn, 'Gatavo…');
   try { await loadX(); const T = S.TD, wb = new ExcelJS.Workbook(); wb.creator = 'SELECTUM HOME';
     const ws = wb.addWorksheet('Pa darbiniekiem', { views: [{ state: 'frozen', xSplit: 2, ySplit: 3 }], pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }, headerFooter: { oddFooter: '&LSELECTUM HOME&R© VAITKEVIX' } });
     const n = T.days.length + 7; ws.columns = [{ width: 24 }, { width: 10 }].concat(T.days.map(() => ({ width: 4.6 })), [{ width: 8 }, { width: 7 }, { width: 5 }, { width: 5 }, { width: 7 }]);
@@ -949,9 +933,9 @@ async function xlsxDarb(btn) {
   } catch (err) { toast(err.message, 'err'); } finally { unbusy(btn); }
 }
 /* Excel pēc SH eksportu stila (sh-theme/eksports.md) */
-function loadX() { return window.ExcelJS ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'; s.onload = res; s.onerror = () => rej(new Error(L3('Neizdevās ielādēt Excel bibliotēku', 'Не удалось загрузить библиотеку Excel', 'Could not load the Excel library'))); document.head.appendChild(s); }); }
+function loadX() { return window.ExcelJS ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'; s.onload = res; s.onerror = () => rej(new Error('Neizdevās ielādēt Excel bibliotēku')); document.head.appendChild(s); }); }
 async function xlsx(btn) {
-  busy(btn, L3('Gatavo…', 'Готовим…', 'Preparing…'));
+  busy(btn, 'Gatavo…');
   try { await loadX(); const T = S.T, wb = new ExcelJS.Workbook(); wb.creator = 'SELECTUM HOME';
     const sheetOf = (name, title, cols, rows, total) => { const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 3 }], headerFooter: { oddFooter: '&LSELECTUM HOME&R© VAITKEVIX' } });
       ws.columns = cols.map(c => ({ key: c.k, width: c.w }));
@@ -965,7 +949,7 @@ async function xlsx(btn) {
     sheetOf('Pa objektiem', 'Darba laika tabele', [{ k: 'a', h: 'Adrese', w: 42 }, { k: 'k', h: 'Kods', w: 8 }, { k: 'u', h: 'Uzkopējs, h', w: 13, n: 1, f: '# ##0.0' }, { k: 's', h: 'Sētnieks, h', w: 13, n: 1, f: '# ##0.0' }, { k: 'b', h: 'Abi amati, h', w: 13, n: 1, f: '# ##0.0' }, { k: 'm', h: 'Dienas, kad kāds nebija', w: 22, n: 1 }, { k: 'd', h: 'Kuras dienas', w: 40 }],
       T.rindas.map(r => [r.adrese, r.kods, h(r.uzk), h(r.set), h(r.abi || 0), r.trukaDienas.length, r.trukaDienas.map(lvS).join(', ')]), ['Kopā', '', h(T.kopa.uzk), h(T.kopa.set), h(T.kopa.abi || 0), T.rindas.reduce((n, r) => n + r.trukaDienas.length, 0), '']);
     sheetOf('Pa dienām', 'Darba laiks pa dienām', [{ k: 'd', h: 'Datums', w: 12, f: 'dd.mm.yyyy' }, { k: 'a', h: 'Adrese', w: 40 }, { k: 'm', h: 'Amats', w: 12 }, { k: 'v', h: 'Darbinieks', w: 22 }, { k: 's', h: 'Sākums', w: 9 }, { k: 'b', h: 'Beigas', w: 9 }, { k: 'h', h: 'Stundas', w: 10, n: 1, f: '# ##0.0' }],
-      T.detalas.map(x => [new Date(x.datums + 'T00:00:00Z'), x.adrese, AMLV[x.amats], x.vards, x.sak, x.beidz || 'nav beigu', h(x.min)]));
+      T.detalas.map(x => [new Date(x.datums + 'T00:00:00Z'), x.adrese, AM[x.amats], x.vards, x.sak, x.beidz || 'nav beigu', h(x.min)]));
     const buf = await wb.xlsx.writeBuffer(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     a.download = 'SH darba laiks ' + T.no + ' ' + T.lidz + '.xlsx'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   } catch (err) { toast(err.message, 'err'); } finally { unbusy(btn); }
@@ -973,41 +957,41 @@ async function xlsx(btn) {
 /* ---------- 12.8 SMS žurnāls: laiks + «Vārds → START 7310» / «Atbilde: …»; ziņas sūtīšana — atsevišķs ekrāns ---------- */
 function smsRow(x) {
   const out = x.virziens === 'izej', bad = /nezināms|nederīgs|kļūda/.test(x.statuss || ''), who = sn2(x.vards) || x.phone || '';
-  const t = out ? L3('Atbilde', 'Ответ', 'Reply') + (who && x.vards ? ' ' + who : '') + ': ' + x.teksts : (who ? who + ' → ' : '') + x.teksts + (bad ? ' (' + x.statuss + ')' : '');
+  const t = out ? 'Atbilde' + (who && x.vards ? ' ' + who : '') + ': ' + x.teksts : (who ? who + ' → ' : '') + x.teksts + (bad ? ' (' + x.statuss + ')' : '');
   return `<div class="smsr${bad && !out ? ' bad' : ''}"><time>${esc(hm(x.laiks))}</time><span>${esc(t)}${out && x.statuss && !/^(nosūtīts|piegādāts|rindā)$/.test(x.statuss) ? `<small>${esc(x.statuss)}</small>` : ''}</span></div>`;
 }
 async function drawSms(v) {
   const gw = S.D.varteja, gwOk = gw.iestatita && gw.ping;
-  v.innerHTML = `${!gwOk ? `<div class="u-note warn">${IC.alert}<span>${!gw.iestatita ? L3('SMS vārteja nav pieslēgta', 'SMS-шлюз не подключён', 'SMS gateway not connected') : L3('SMS telefons vēl nav atsaucies', 'SMS-телефон ещё не ответил', 'SMS phone has not responded yet')}</span></div>` : ''}<div id="sUnk"></div>
-    <div class="u-card" id="sL"><p class="u-cap">${L3('Šodien', 'Сегодня', 'Today')}</p>${SKEL}</div>
-    <div class="u-foot"><button type="button" class="u-btn" id="sNew">${IC.chat}${L3('Sūtīt ziņu', 'Отправить сообщение', 'Send a message')}</button></div>`;
+  v.innerHTML = `${!gwOk ? `<div class="u-note warn">${IC.alert}<span>${!gw.iestatita ? 'SMS vārteja nav pieslēgta' : 'SMS telefons vēl nav atsaucies'}</span></div>` : ''}<div id="sUnk"></div>
+    <div class="u-card" id="sL"><p class="u-cap">Šodien</p>${SKEL}</div>
+    <div class="u-foot"><button type="button" class="u-btn" id="sNew">${IC.chat}Sūtīt ziņu</button></div>`;
   $('sNew').onclick = composeScreen;
   try { const r = await api('smsZurnals', { datums: S.D.today }); if (!$('sL') || topScr()) return;
     const unk = r.sms.filter(x => x.virziens !== 'izej' && /nezināms/.test(x.statuss || '')).length;
-    $('sL').innerHTML = `<p class="u-cap">${L3('Šodien', 'Сегодня', 'Today')}</p>` + (r.sms.map(smsRow).join('') || `<p class="emp">${L3('Vēl nav SMS', 'Ещё нет SMS', 'No SMS yet')}</p>`);
-    if (unk) $('sUnk').innerHTML = `<div class="u-note warn">${IC.alert}<span>${L3('Nezināms numurs', 'Неизвестный номер', 'Unknown number')}: ${unk} — ${L3('pārbaudi', 'проверьте', 'check it')}</span></div>`;
+    $('sL').innerHTML = `<p class="u-cap">Šodien</p>` + (r.sms.map(smsRow).join('') || `<p class="emp">Vēl nav SMS</p>`);
+    if (unk) $('sUnk').innerHTML = `<div class="u-note warn">${IC.alert}<span>Nezināms numurs: ${unk} — pārbaudi</span></div>`;
   } catch (err) { if ($('sL')) $('sL').innerHTML = `<p class="emp">${esc(err.message)}</p>`; }
 }
 function composeScreen() {
   go(v => { const O = S.D.objekti;
-    v.innerHTML = scrHead() + `<h1 class="u-h1">${L3('Sūtīt ziņu', 'Отправить сообщение', 'Send a message')}</h1>
-      <div class="u-field"><span>${L3('Kam', 'Кому', 'To')}</span><div class="u-chips" id="sK">${[['visi', L3('Visiem', 'Всем', 'Everyone')], ['set', L3('Sētniekiem', 'Дворникам', 'Yard keepers')], ['uzk', L3('Uzkopējiem', 'Уборщикам', 'Cleaners')], ['nav', L3('Kas nav darbā', 'Кого нет на работе', 'Not at work')], ['obj', L3('Objektam…', 'Объекту…', 'Property…')]].map(([k, l]) => `<button type="button" class="u-chip" data-k="${k}" aria-pressed="${S.kam === k}">${l}</button>`).join('')}</div></div>
-      <label class="u-field" id="sOw" ${S.kam === 'obj' ? '' : 'hidden'}><span>${L3('Objekts', 'Объект', 'Property')}</span><span class="fi">${IC.building}<select class="u-input" id="sO">${O.map(o => `<option value="${esc(o.anorm)}">${esc(o.adrese)} (${esc(o.kods)})</option>`).join('')}</select></span></label>
-      <label class="u-field"><span>${L3('Teksts', 'Текст', 'Text')}</span><textarea class="u-input" id="sT" maxlength="640" rows="5" placeholder="${L3('Piem. Rīt gaidāms sniegs. Sētniekiem sākt darbu 6:00.', 'Напр. Завтра ожидается снег. Дворникам начать в 6:00.', 'E.g. Snow expected tomorrow. Yard keepers start at 6:00.')}"></textarea></label>
-      <div class="u-foot"><button type="button" class="u-btn" id="sGo">${IC.send}${L3('Sūtīt', 'Отправить', 'Send')}</button></div>`;
+    v.innerHTML = scrHead() + `<h1 class="u-h1">Sūtīt ziņu</h1>
+      <div class="u-field"><span>Kam</span><div class="u-chips" id="sK">${[['visi', 'Visiem'], ['set', 'Sētniekiem'], ['uzk', 'Uzkopējiem'], ['nav', 'Kas nav darbā'], ['obj', 'Objektam…']].map(([k, l]) => `<button type="button" class="u-chip" data-k="${k}" aria-pressed="${S.kam === k}">${l}</button>`).join('')}</div></div>
+      <label class="u-field" id="sOw" ${S.kam === 'obj' ? '' : 'hidden'}><span>Objekts</span><span class="fi">${IC.building}<select class="u-input" id="sO">${O.map(o => `<option value="${esc(o.anorm)}">${esc(o.adrese)} (${esc(o.kods)})</option>`).join('')}</select></span></label>
+      <label class="u-field"><span>Teksts</span><textarea class="u-input" id="sT" maxlength="640" rows="5" placeholder="Piem. Rīt gaidāms sniegs. Sētniekiem sākt darbu 6:00."></textarea></label>
+      <div class="u-foot"><button type="button" class="u-btn" id="sGo">${IC.send}Sūtīt</button></div>`;
     $('sK').onclick = (e) => { const b = e.target.closest('[data-k]'); if (!b) return; S.kam = b.dataset.k; $('sK').querySelectorAll('[data-k]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('sOw').hidden = S.kam !== 'obj'; };
-    $('sGo').onclick = async (e) => { const b = e.currentTarget, t = $('sT').value.trim(); if (!t) return toast(L3('Ierakstiet tekstu', 'Введите текст', 'Enter the text'), 'err');
-      const who = L3({ visi: 'visiem darbiniekiem', set: 'visiem sētniekiem', uzk: 'visiem uzkopējiem', nav: 'tiem, kas šodien nav atzīmējušies', obj: 'objekta darbiniekiem' }, { visi: 'всем работникам', set: 'всем дворникам', uzk: 'всем уборщикам', nav: 'тем, кто сегодня не отметился', obj: 'работникам объекта' }, { visi: 'to all workers', set: 'to all yard keepers', uzk: 'to all cleaners', nav: 'to those not checked in today', obj: 'to the property workers' })[S.kam];
-      if (!confirm(L3('Sūtīt SMS ', 'Отправить SMS ', 'Send SMS ') + who + '?')) return; busy(b, L3('Sūta…', 'Отправка…', 'Sending…'));
-      try { const r = await api('sms', { kam: S.kam, anorm: S.kam === 'obj' ? $('sO').value : '', teksts: t }); toast(L3('Nosūtīts ', 'Отправлено ', 'Sent to ') + r.nosutits + L3(' darbiniekiem', ' работникам', ' workers')); back(); } catch (err) { toast(err.message, 'err'); unbusy(b); } };
+    $('sGo').onclick = async (e) => { const b = e.currentTarget, t = $('sT').value.trim(); if (!t) return toast('Ierakstiet tekstu', 'err');
+      const who = ({ visi: 'visiem darbiniekiem', set: 'visiem sētniekiem', uzk: 'visiem uzkopējiem', nav: 'tiem, kas šodien nav atzīmējušies', obj: 'objekta darbiniekiem' })[S.kam];
+      if (!confirm('Sūtīt SMS ' + who + '?')) return; busy(b, 'Sūta…');
+      try { const r = await api('sms', { kam: S.kam, anorm: S.kam === 'obj' ? $('sO').value : '', teksts: t }); toast('Nosūtīts ' + r.nosutits + ' darbiniekiem'); back(); } catch (err) { toast(err.message, 'err'); unbusy(b); } };
   }, { form: 1 });
 }
 
 /* ---------- 12.6 Darbinieki: meklēšana + saraksts + «Jauns darbinieks» ---------- */
 async function drawWrk(v) {
   if (!S.I) { v.innerHTML = SKEL; S.I = await api('iestatijumi'); if (S.tab !== 'wrk' || topScr()) return; }
-  v.innerHTML = `<label class="fi srch">${IC.search}<input class="u-input" id="wq" type="search" placeholder="${L3('Meklēt vārdu vai objektu', 'Искать имя или объект', 'Search name or property')}" value="${esc(S.wq || '')}" aria-label="${L3('Meklēt', 'Поиск', 'Search')}"></label><div id="wL" class="vcol"></div>
-    <div class="u-foot"><button type="button" class="u-btn" id="wAdd">${IC.plus}${L3('Jauns darbinieks', 'Новый работник', 'New worker')}</button></div>`;
+  v.innerHTML = `<label class="fi srch">${IC.search}<input class="u-input" id="wq" type="search" placeholder="Meklēt vārdu vai objektu" value="${esc(S.wq || '')}" aria-label="Meklēt"></label><div id="wL" class="vcol"></div>
+    <div class="u-foot"><button type="button" class="u-btn" id="wAdd">${IC.plus}Jauns darbinieks</button></div>`;
   $('wq').oninput = () => { S.wq = $('wq').value; wrkList(); }; $('wAdd').onclick = () => workerScreen(null); wrkList();
 }
 function wrkList() {
@@ -1017,14 +1001,14 @@ function wrkList() {
   const q = (S.wq || '').toLowerCase(); let L = I.darbinieki; if (q) L = L.filter(w => (w.vards + ' ' + w.phone + ' ' + objsOf(w).map(x => on(x.anorm)).join(' ')).toLowerCase().includes(q));
   const mine = new Set(I.mani || []), M = L.filter(w => mine.has(w.phone)), O2 = L.filter(w => !mine.has(w.phone));
   const row = (w) => { const ob = objsOf(w), ad = ob.map(x => on(x.anorm) || x.anorm), ru = RU.has(w.phone);
-    const sub = (ad.length ? ad.join(', ') : L3('nav objekta', 'нет объекта', 'no property')) + (ru ? ' · ' + L3('runā krieviski', 'говорит по-русски', 'speaks Russian') : ob.length === 1 ? ' · ' + (AM[ob[0].amats] || '').toLowerCase() : '');
-    const [bc, bt] = !w.aktivs ? ['', L3('Neaktīvs', 'Неактивен', 'Inactive')] : ru ? ['info', 'RU'] : ['', AM[w.amats] || ''];
+    const sub = (ad.length ? ad.join(', ') : 'nav objekta') + (ru ? ' · ' + 'runā krieviski' : ob.length === 1 ? ' · ' + (AM[ob[0].amats] || '').toLowerCase() : '');
+    const [bc, bt] = !w.aktivs ? ['', 'Neaktīvs'] : ru ? ['info', 'RU'] : ['', AM[w.amats] || ''];
     return `<button type="button" class="u-row${w.aktivs ? '' : ' off'}" data-w="${esc(w.phone)}"><span class="u-t"><b>${esc(w.vards || w.phone)}</b><small class="one">${esc(sub)}</small></span>${bt ? `<span class="u-badge ${bc}">${esc(bt)}</span>` : ''}</button>`; };
   const card = (cap, A, empty) => `<div class="u-card">${cap ? `<p class="u-cap">${esc(cap)}</p>` : ''}${A.map(row).join('') || `<p class="emp">${esc(empty)}</p>`}</div>`;
-  const showAll = admin || S.wAll || q, none = L3('Nav darbinieku', 'Нет работников', 'No workers');
-  box.innerHTML = (admin ? card('', L, none) : card(L3('Mani darbinieki', 'Мои работники', 'My workers') + ' · ' + M.length, M, L3('Jūsu objektos vēl nav darbinieku', 'На ваших объектах ещё нет работников', 'No workers at your properties yet'))
-      + (showAll ? (O2.length ? card(L3('Citi darbinieki', 'Другие работники', 'Other workers') + ' · ' + O2.length, O2, none) : '') : O2.length ? `<button type="button" class="u-btn soft" id="wAll">${L3('Rādīt visus', 'Показать всех', 'Show all')} (${O2.length})</button>` : ''))
-    + `<p class="hint">${PLN(I.darbinieki.filter(w => w.aktivs).length, ['aktīvs darbinieks', 'aktīvi darbinieki'], ['активный работник', 'активных работника', 'активных работников'], ['active worker', 'active workers'])}. ${L3('Sistēma pazīst darbinieku pēc tālruņa numura.', 'Система узнаёт работника по номеру телефона.', 'The system recognises a worker by phone number.')}</p>`;
+  const showAll = admin || S.wAll || q, none = 'Nav darbinieku';
+  box.innerHTML = (admin ? card('', L, none) : card('Mani darbinieki' + ' · ' + M.length, M, 'Jūsu objektos vēl nav darbinieku')
+      + (showAll ? (O2.length ? card('Citi darbinieki' + ' · ' + O2.length, O2, none) : '') : O2.length ? `<button type="button" class="u-btn soft" id="wAll">Rādīt visus (${O2.length})</button>` : ''))
+    + `<p class="hint">${PLN(I.darbinieki.filter(w => w.aktivs).length, ['aktīvs darbinieks', 'aktīvi darbinieki'])}. Sistēma pazīst darbinieku pēc tālruņa numura.</p>`;
   box.querySelectorAll('[data-w]').forEach(b => b.onclick = () => workerScreen(I.darbinieki.find(w => w.phone === b.dataset.w)));
   const wa = $('wAll'); if (wa) wa.onclick = () => { S.wAll = 1; wrkList(); };
 }
@@ -1042,50 +1026,50 @@ async function drawWorkerForm(v, st) {
     if (w.phone) { const [c, nr] = splitPh(w.phone); st.ph = '+' + c + ' ' + nr; } else st.ph = '+371 '; st.ak = !!w.aktivs; }
   const L = st.L, U = st.U, mineO = new Set(I.maniObj || []), OB = I.objekti, OBm = OB.filter(o => mineO.has(o.anorm)), OBc = OB.filter(o => !mineO.has(o.anorm));
   const kd = (o) => o.aktivs && o.kods ? o.kods : o.apv && o.apv.kods ? o.apv.kods : '';
-  const opt = (o, s) => `<option value="${esc(o.anorm)}"${o.anorm === s ? ' selected' : ''}>${esc(o.adrese)} · ${kd(o) ? esc(kd(o)) : L3('bez koda', 'без кода', 'no code')}</option>`;
-  const opts = (s) => `<option value="">— ${L3('izvēlieties objektu', 'выберите объект', 'choose a property')} —</option>` + (OBm.length ? `<optgroup label="${L3('Mani objekti', 'Мои объекты', 'My properties')}">${OBm.map(o => opt(o, s)).join('')}</optgroup><optgroup label="${L3('Citi objekti', 'Другие объекты', 'Other properties')}">${OBc.map(o => opt(o, s)).join('')}</optgroup>` : OB.map(o => opt(o, s)).join(''));
+  const opt = (o, s) => `<option value="${esc(o.anorm)}"${o.anorm === s ? ' selected' : ''}>${esc(o.adrese)} · ${kd(o) ? esc(kd(o)) : 'bez koda'}</option>`;
+  const opts = (s) => `<option value="">— izvēlieties objektu —</option>` + (OBm.length ? `<optgroup label="Mani objekti">${OBm.map(o => opt(o, s)).join('')}</optgroup><optgroup label="Citi objekti">${OBc.map(o => opt(o, s)).join('')}</optgroup>` : OB.map(o => opt(o, s)).join(''));
   const ovl = (a, b) => a === b || a === 'abi' || b === 'abi';
   const conf = (x) => { if (!x.amats || !x.anorm) return []; const PS = I.piesaistes || [], DW = I.darbinieki || [];
     const as = PS.concat(DW.filter(d => d.anorm && !PS.some(p => p.phone === d.phone && p.anorm === d.anorm)).map(d => ({ phone: d.phone, anorm: d.anorm, amats: d.amats })));
     return as.filter(a => a.anorm === x.anorm && a.phone !== w.phone && ovl(a.amats, x.amats)).map(a => ({ a, d: DW.find(d => d.phone === a.phone) })).filter(r => r.d && r.d.aktivs); };
   const pairH = (x, i) => { const o = OB.find(z => z.anorm === x.anorm), C = conf(x), noK = o && !kd(o);
     const cw = C.map(r => { const k = r.a.phone + '|' + x.anorm, on = U.has(k), nm = esc(r.d.vards || r.d.phone);
-      return `<div class="cfl ${on ? 'done' : ''}"><span>${on ? `<b>${nm}</b> ${L3('tiks noņemts no šī objekta, saglabājot.', 'будет снят с этого объекта при сохранении.', 'will be removed from this property on save.')}` : `${L3('Šajā objektā jau strādā', 'На этом объекте уже работает', 'Already working here:')} <b>${nm}</b> · ${esc((AM[r.a.amats] || '').toLowerCase())}. ${L3('Vai noņemt veco darbinieku?', 'Снять прежнего работника?', 'Remove the previous worker?')}`}</span><button type="button" class="pill" data-un="${esc(k)}">${on ? L3('Atcelt', 'Отмена', 'Undo') : L3('Noņemt veco', 'Снять прежнего', 'Remove previous')}</button></div>`; }).join('');
+      return `<div class="cfl ${on ? 'done' : ''}"><span>${on ? `<b>${nm}</b> tiks noņemts no šī objekta, saglabājot.` : `Šajā objektā jau strādā <b>${nm}</b> · ${esc((AM[r.a.amats] || '').toLowerCase())}. Vai noņemt veco darbinieku?`}</span><button type="button" class="pill" data-un="${esc(k)}">${on ? 'Atcelt' : 'Noņemt veco'}</button></div>`; }).join('');
     return `<div class="vcol" data-i="${i}">
-      <label class="u-field"><span>${L3('Objekts', 'Объект', 'Property')} *</span><span class="fi">${IC.pin}<select class="u-input" data-ob="${i}">${opts(x.anorm)}</select></span></label>
-      ${noK ? `<p class="hint warn">${can(3) ? L3('Objektam vēl nav SMS koda — saglabājot piešķirs kodu ', 'У объекта ещё нет SMS-кода — при сохранении будет присвоен код ', 'The property has no SMS code yet — saving assigns code ') + esc(nextCode()) : L3('Objektam nav SMS koda — darbinieks nevarēs atzīmēties, kamēr administrators to nepiešķirs.', 'У объекта нет SMS-кода — работник не сможет отмечаться, пока администратор его не присвоит.', 'The property has no SMS code — the worker cannot check in until the administrator assigns one.')}</p>` : ''}
-      <div class="u-field"><span>${L3('Amats šajā objektā', 'Должность на этом объекте', 'Role at this property')} *</span><div class="u-chips">${['set', 'uzk', 'abi'].map(k => `<button type="button" class="u-chip" data-a="${k}" aria-pressed="${x.amats === k}">${AM[k]}</button>`).join('')}</div></div>
-      ${cw}${L.length > 1 ? `<button type="button" class="lnk red" data-rm="${i}">${IC.x}${L3('Noņemt šo objektu', 'Убрать этот объект', 'Remove this property')}</button>` : ''}</div>`; };
-  v.innerHTML = scrHead(!n && can(3)) + `<div><h1 class="u-h1">${n ? L3('Jauns darbinieks', 'Новый работник', 'New worker') : esc(w.vards || w.phone)}</h1><p class="u-sub">${L3('Visi lauki ar * ir obligāti', 'Все поля со * обязательны', 'All fields with * are required')}</p></div>
-    <label class="u-field"><span>${L3('Vārds', 'Имя', 'First name')} *</span><span class="fi">${IC.user}<input class="u-input" id="wV" autocomplete="off" autocapitalize="words" value="${esc(st.v)}"></span></label>
-    <label class="u-field"><span>${L3('Uzvārds', 'Фамилия', 'Last name')} *</span><span class="fi">${IC.user}<input class="u-input" id="wU" autocomplete="off" autocapitalize="words" value="${esc(st.u)}"></span></label>
-    <label class="u-field"><span>${L3('Tālrunis', 'Телефон', 'Phone')} *</span><span class="fi">${IC.phone}<input class="u-input" id="wP" type="tel" inputmode="tel" autocomplete="off" value="${esc(st.ph)}"></span></label>
+      <label class="u-field"><span>Objekts *</span><span class="fi">${IC.pin}<select class="u-input" data-ob="${i}">${opts(x.anorm)}</select></span></label>
+      ${noK ? `<p class="hint warn">${can(3) ? 'Objektam vēl nav SMS koda — saglabājot piešķirs kodu ' + esc(nextCode()) : 'Objektam nav SMS koda — darbinieks nevarēs atzīmēties, kamēr administrators to nepiešķirs.'}</p>` : ''}
+      <div class="u-field"><span>Amats šajā objektā *</span><div class="u-chips">${['set', 'uzk', 'abi'].map(k => `<button type="button" class="u-chip" data-a="${k}" aria-pressed="${x.amats === k}">${AM[k]}</button>`).join('')}</div></div>
+      ${cw}${L.length > 1 ? `<button type="button" class="lnk red" data-rm="${i}">${IC.x}Noņemt šo objektu</button>` : ''}</div>`; };
+  v.innerHTML = scrHead(!n && can(3)) + `<div><h1 class="u-h1">${n ? 'Jauns darbinieks' : esc(w.vards || w.phone)}</h1><p class="u-sub">Visi lauki ar * ir obligāti</p></div>
+    <label class="u-field"><span>Vārds *</span><span class="fi">${IC.user}<input class="u-input" id="wV" autocomplete="off" autocapitalize="words" value="${esc(st.v)}"></span></label>
+    <label class="u-field"><span>Uzvārds *</span><span class="fi">${IC.user}<input class="u-input" id="wU" autocomplete="off" autocapitalize="words" value="${esc(st.u)}"></span></label>
+    <label class="u-field"><span>Tālrunis *</span><span class="fi">${IC.phone}<input class="u-input" id="wP" type="tel" inputmode="tel" autocomplete="off" value="${esc(st.ph)}"></span></label>
     <div id="wL" class="vcol">${L.map(pairH).join('')}</div>
-    <button type="button" class="lnk end" id="wAddO">+ ${L3('Vēl viens objekts', 'Ещё один объект', 'One more property')}</button>
-    ${n ? '' : `<label class="u-card u-switch"><span class="u-t"><b>${L3('Aktīvs', 'Активен', 'Active')}</b><small>${L3('Aizgājušam izslēdziet — nedzēš', 'Ушедшему выключите — не удаляет', 'Turn off for someone who left — not deleted')}</small></span><input type="checkbox" id="wAk" ${st.ak ? 'checked' : ''}></label>`}
-    <div class="u-foot"><button type="button" class="u-btn green" id="wOk">${IC.check}${L3('Saglabāt', 'Сохранить', 'Save')}</button>${n ? '' : `<button type="button" class="u-btn line" id="wSend">${IC.chat}${L3('Nosūtīt SMS ar instrukciju', 'Отправить SMS с инструкцией', 'Send SMS with instructions')}</button>`}</div>`;
+    <button type="button" class="lnk end" id="wAddO">+ Vēl viens objekts</button>
+    ${n ? '' : `<label class="u-card u-switch"><span class="u-t"><b>Aktīvs</b><small>Aizgājušam izslēdziet — nedzēš</small></span><input type="checkbox" id="wAk" ${st.ak ? 'checked' : ''}></label>`}
+    <div class="u-foot"><button type="button" class="u-btn green" id="wOk">${IC.check}Saglabāt</button>${n ? '' : `<button type="button" class="u-btn line" id="wSend">${IC.chat}Nosūtīt SMS ar instrukciju</button>`}</div>`;
   const keep = () => { st.v = $('wV').value; st.u = $('wU').value; st.ph = $('wP').value; if ($('wAk')) st.ak = $('wAk').checked; };
   const redraw = () => { $('wL').innerHTML = L.map(pairH).join(''); };
   ['wV', 'wU', 'wP'].forEach(id => $(id).oninput = keep); if ($('wAk')) $('wAk').onchange = keep;
   $('wL').onchange = (e) => { const s = e.target.closest('[data-ob]'); if (!s) return; const i = +s.dataset.ob;
-    if (s.value && L.some((x, j) => j !== i && x.anorm === s.value)) { toast(L3('Šis objekts jau ir pievienots', 'Этот объект уже добавлен', 'This property is already added'), 'err'); s.value = L[i].anorm; return; }
+    if (s.value && L.some((x, j) => j !== i && x.anorm === s.value)) { toast('Šis objekts jau ir pievienots', 'err'); s.value = L[i].anorm; return; }
     L[i].anorm = s.value; redraw(); };
   $('wL').onclick = (e) => { const un = e.target.closest('[data-un]'); if (un) { const k = un.dataset.un; U.has(k) ? U.delete(k) : U.add(k); return redraw(); }
     const rm = e.target.closest('[data-rm]'); if (rm) { L.splice(+rm.dataset.rm, 1); return redraw(); }
     const b = e.target.closest('[data-a]'), c = b && b.closest('[data-i]'); if (!c) return; L[+c.dataset.i].amats = b.dataset.a; redraw(); };
   $('wAddO').onclick = () => { L.push({ anorm: '', amats: '' }); redraw(); const ss = $('wL').querySelectorAll('select'); ss[ss.length - 1].focus(); };
   const ws = $('wSend'); if (ws) ws.onclick = () => smsScreen({ phone: w.phone, vards: w.vards });
-  const mb = v.querySelector('[data-more]'); if (mb) mb.onclick = () => { const s = sheet(`<div class="hd"><h3>${esc(w.vards || w.phone)}</h3>${XB()}</div><div class="u-card">${mRow('del', IC.x, L3('Izdzēst darbinieku', 'Удалить работника', 'Delete worker'), L3('Stundas un SMS vēsture paliek', 'Часы и история SMS останутся', 'Hours and SMS history stay'))}</div>`);
-    s.querySelector('[data-m]').onclick = async (e) => { const b = e.currentTarget; if (!confirm(L3('Izdzēst ', 'Удалить ', 'Delete ') + (w.vards || w.phone) + L3(' no Darba laika? Nostrādātās stundas un SMS vēsture paliek.', ' из «Рабочего времени»? Отработанные часы и история SMS останутся.', ' from Working time? Worked hours and SMS history stay.'))) return; busy(b, '…');
-      try { await api('delWorker', { phone: w.phone }); closeSheet(); toast(L3('Izdzēsts', 'Удалено', 'Deleted')); await reI(); S.needLoad = 1; back(); } catch (err) { toast(err.message, 'err'); unbusy(b); } }; };
+  const mb = v.querySelector('[data-more]'); if (mb) mb.onclick = () => { const s = sheet(`<div class="hd"><h3>${esc(w.vards || w.phone)}</h3>${XB()}</div><div class="u-card">${mRow('del', IC.x, 'Izdzēst darbinieku', 'Stundas un SMS vēsture paliek')}</div>`);
+    s.querySelector('[data-m]').onclick = async (e) => { const b = e.currentTarget; if (!confirm('Izdzēst ' + (w.vards || w.phone) + ' no Darba laika? Nostrādātās stundas un SMS vēsture paliek.')) return; busy(b, '…');
+      try { await api('delWorker', { phone: w.phone }); closeSheet(); toast('Izdzēsts'); await reI(); S.needLoad = 1; back(); } catch (err) { toast(err.message, 'err'); unbusy(b); } }; };
   $('wOk').onclick = async (e) => { keep(); const b = e.currentTarget, P = L.filter(x => x.anorm), vv = st.v.trim(), uu = st.u.trim(), raw = st.ph.trim(), dg = raw.replace(/\D/g, ''), ak = n ? true : st.ak;
     const phone = /^(\+|00)/.test(raw) ? '+' + dg.replace(/^00/, '') : dg.length === 8 ? '+371' + dg : '+' + dg;
-    if (!vv || !uu) return toast(L3('Ierakstiet vārdu un uzvārdu', 'Введите имя и фамилию', 'Enter first and last name'), 'err');
-    if (dg.length < 8 || (/^\+371/.test(phone) && phone.length !== 12)) return toast(L3('Ierakstiet tālruņa numuru', 'Введите номер телефона', 'Enter the phone number'), 'err');
-    if (ak && !P.length) return toast(L3('Izvēlieties objektu', 'Выберите объект', 'Choose a property'), 'err');
-    if (P.some(x => !x.amats)) return toast(L3('Katram objektam izvēlieties amatu', 'Выберите должность для каждого объекта', 'Choose a role for each property'), 'err');
+    if (!vv || !uu) return toast('Ierakstiet vārdu un uzvārdu', 'err');
+    if (dg.length < 8 || (/^\+371/.test(phone) && phone.length !== 12)) return toast('Ierakstiet tālruņa numuru', 'err');
+    if (ak && !P.length) return toast('Izvēlieties objektu', 'err');
+    if (P.some(x => !x.amats)) return toast('Katram objektam izvēlieties amatu', 'err');
     const noK = P.map(x => OB.find(z => z.anorm === x.anorm)).filter(o => o && !kd(o));
-    if (noK.length && !can(3) && !confirm(L3('Objektam nav SMS koda: ', 'У объекта нет SMS-кода: ', 'No SMS code for: ') + noK.map(o => o.adrese).join(', ') + '\n' + L3('Darbinieks nevarēs atzīmēties, kamēr administrators nepiešķirs kodu. Saglabāt?', 'Работник не сможет отмечаться, пока администратор не присвоит код. Сохранить?', 'The worker cannot check in until the administrator assigns a code. Save?'))) return;
+    if (noK.length && !can(3) && !confirm('Objektam nav SMS koda: ' + noK.map(o => o.adrese).join(', ') + '\n' + 'Darbinieks nevarēs atzīmēties, kamēr administrators nepiešķirs kodu. Saglabāt?')) return;
     busy(b, '…');
     try {
       if (can(3)) for (const o of noK) { const k = nextCode(); await api('saveObj', { anorm: o.anorm, kods: k, vajag_uzk: o.vajag_uzk, vajag_set: o.vajag_set, aktivs: true }); Object.assign(o, { kods: k, aktivs: true }); S.dirty = 1; }
@@ -1094,29 +1078,29 @@ async function drawWorkerForm(v, st) {
       let nUn = 0; for (const [ph, an] of [...U].map(k => k.split('|')).filter(([, an]) => P.some(x => x.anorm === an))) { try { await api('unassign', { phone: ph, anorm: an }); nUn++; } catch (err) { toast(err.message, 'err'); } }
       await reI(); S.needLoad = 1;
       if (n) { S.stack.pop(); smsScreen({ phone: r.phone || phone, vards: vv + ' ' + uu, saved: 1 }); }
-      else { toast(L3('Saglabāts', 'Сохранено', 'Saved') + (nUn ? L3(' · vecais darbinieks noņemts', ' · прежний работник снят', ' · previous worker removed') : '')); back(); }
+      else { toast('Saglabāts' + (nUn ? ' · vecais darbinieks noņemts' : '')); back(); }
     } catch (err) { toast(err.message, 'err'); unbusy(b); } };
 }
 
 /* ---------- 12.7b Nosūtīt SMS: priekšskats = tieši tas teksts, ko sūtīs Worker (action welcome, preview) ---------- */
 function smsScreen(o) { const st = Object.assign({ ru: null, P: null }, o); go(v => drawSmsScr(v, st), { form: 1 }); }
 async function drawSmsScr(v, st) {
-  const me = topScr(), cap = `<p class="u-cap0">${L3('Tā izskatīsies SMS', 'Так будет выглядеть SMS', 'This is how the SMS will look')}</p>`;
-  v.innerHTML = scrHead() + (st.saved ? `<div class="u-note ok">${IC.ok}<span>${esc(st.vards)} — ${L3('saglabāts', 'сохранён', 'saved')}</span></div>` : '') + `<div><h1 class="u-h1">${L3('Nosūtīt SMS?', 'Отправить SMS?', 'Send SMS?')}</h1><p class="u-sub">${L3('Uz', 'На', 'To')} ${esc(st.phone)} · ${esc(st.vards)}</p></div>
+  const me = topScr(), cap = `<p class="u-cap0">Tā izskatīsies SMS</p>`;
+  v.innerHTML = scrHead() + (st.saved ? `<div class="u-note ok">${IC.ok}<span>${esc(st.vards)} — saglabāts</span></div>` : '') + `<div><h1 class="u-h1">Nosūtīt SMS?</h1><p class="u-sub">Uz ${esc(st.phone)} · ${esc(st.vards)}</p></div>
     <div class="u-card pad vcol8" id="smsPv">${cap}${SKEL}</div>
-    <label class="u-card u-switch"><span class="u-t"><b>${L3('Sūtīt krieviski', 'Отправить по-русски', 'Send in Russian')}</b><small>${L3('Ja darbinieks runā krieviski', 'Если работник говорит по-русски', 'If the worker speaks Russian')}</small></span><input type="checkbox" id="smsRu" ${st.ru ? 'checked' : ''}></label>
-    <div class="u-foot"><button type="button" class="u-btn green" id="smsGo">${IC.send}${L3('Nosūtīt SMS', 'Отправить SMS', 'Send SMS')}</button><button type="button" class="u-btn line" id="smsLater">${L3('Vēlāk', 'Позже', 'Later')}</button></div>`;
+    <label class="u-card u-switch"><span class="u-t"><b>Sūtīt krieviski</b><small>Ja darbinieks runā krieviski</small></span><input type="checkbox" id="smsRu" ${st.ru ? 'checked' : ''}></label>
+    <div class="u-foot"><button type="button" class="u-btn green" id="smsGo">${IC.send}Nosūtīt SMS</button><button type="button" class="u-btn line" id="smsLater">Vēlāk</button></div>`;
   const pv = async () => { const box = $('smsPv'); if (!box) return; box.innerHTML = cap + SKEL;
     try { const r = await api('welcome', { phone: st.phone, preview: 1, lang: st.ru ? 'ru' : 'lv' }); if (topScr() !== me) return;
       if (st.ru == null) { st.ru = r.langNow === 'ru'; if (st.ru) { $('smsRu').checked = true; return pv(); } }
       st.P = r.parts || String(r.text || '').split('\n\n').filter(Boolean); }
     catch (err) { if (topScr() !== me) return; st.P = null; box.innerHTML = cap + `<p class="hint warn">${esc(err.message)}</p>`; return; }
     const nr = S.I && S.I.cfg && S.I.cfg.numurs;
-    box.innerHTML = cap + st.P.map(t => `<div class="bub">${esc(t)}</div>`).join('') + `<p class="hint">${L3('SMS nāk no biroja numura', 'SMS приходит с номера офиса', 'The SMS comes from the office number')}${nr ? ' ' + esc(nr) : ''}${st.P.length > 1 ? ' · ' + st.P.length + ' SMS' : ''}</p>`; };
+    box.innerHTML = cap + st.P.map(t => `<div class="bub">${esc(t)}</div>`).join('') + `<p class="hint">SMS nāk no biroja numura${nr ? ' ' + esc(nr) : ''}${st.P.length > 1 ? ' · ' + st.P.length + ' SMS' : ''}</p>`; };
   $('smsRu').onchange = () => { st.ru = $('smsRu').checked; pv(); };
   $('smsLater').onclick = () => back();
-  $('smsGo').onclick = async (e) => { const b = e.currentTarget; busy(b, L3('Sūta…', 'Отправка…', 'Sending…'));
-    try { const r = await api('welcome', { phone: st.phone, lang: st.ru ? 'ru' : 'lv' }); toast(r.sent ? L3('SMS nosūtīta', 'SMS отправлено', 'SMS sent') : L3('Nav nosūtīts: ', 'Не отправлено: ', 'Not sent: ') + (r.why || ''), r.sent ? '' : 'err'); back(); }
+  $('smsGo').onclick = async (e) => { const b = e.currentTarget; busy(b, 'Sūta…');
+    try { const r = await api('welcome', { phone: st.phone, lang: st.ru ? 'ru' : 'lv' }); toast(r.sent ? 'SMS nosūtīta' : 'Nav nosūtīts: ' + (r.why || ''), r.sent ? '' : 'err'); back(); }
     catch (err) { toast(err.message, 'err'); unbusy(b); } };
   pv();
 }
@@ -1125,7 +1109,7 @@ async function drawSmsScr(v, st) {
 function settingsScreen() {
   if (!S.set || S.set === 'wrk') S.set = 'obj';
   go(async v => { const me = topScr();
-    v.innerHTML = scrHead() + `<h1 class="u-h1">${L3('Iestatījumi', 'Настройки', 'Settings')}</h1><div class="u-seg" id="stS">${[['obj', L3('Objektu kodi', 'Коды объектов', 'Property codes')], ['cfg', L3('SMS un atgādinājumi', 'SMS и напоминания', 'SMS and reminders')], ['txt', L3('SMS teksti', 'Тексты SMS', 'SMS texts')]].map(([k, l]) => `<button type="button" data-s="${k}" aria-pressed="${S.set === k}">${l}</button>`).join('')}</div><div id="stB">${SKEL}</div>`;
+    v.innerHTML = scrHead() + `<h1 class="u-h1">Iestatījumi</h1><div class="u-seg" id="stS">${[['obj', 'Objektu kodi'], ['cfg', 'SMS un atgādinājumi'], ['txt', 'SMS teksti']].map(([k, l]) => `<button type="button" data-s="${k}" aria-pressed="${S.set === k}">${l}</button>`).join('')}</div><div id="stB">${SKEL}</div>`;
     $('stS').onclick = (e) => { const b = e.target.closest('[data-s]'); if (!b || b.dataset.s === S.set) return; S.set = b.dataset.s; render(); };
     if (!S.I) S.I = await api('iestatijumi'); if (topScr() !== me) return; setBody(); });
 }
@@ -1137,16 +1121,16 @@ function setBody() {
   if (S.set === 'obj') {
     const q = (S.sq || '').toLowerCase(), act = I.objekti.filter(o => o.aktivs).length;
     let L = I.objekti; if (q) L = L.filter(o => (o.adrese + ' ' + o.kods + ' ' + o.grupa).toLowerCase().includes(q)); if (S.sOnly) L = L.filter(o => o.aktivs);
-    B.innerHTML = `<div class="card mint" style="margin:0 0 12px;font-size:14px;font-weight:700">${L3('Darba laikā <b>' + act + '</b> objekti. Objektam ar SMS kodu darbinieki atzīmējas «START kods». Izdzēšot kodu, objekts pazūd no saraksta (vēsture paliek).', 'В «Рабочем времени» объектов: <b>' + act + '</b>. На объекте с SMS-кодом работники отмечаются «START код». Если удалить код, объект исчезнет из списка (история останется).', 'Properties in Working time: <b>' + act + '</b>. At a property with an SMS code workers check in with «START code». Deleting the code removes the property from the list (history stays).')}</div>
-      <div class="search"><input id="sq" placeholder="${L3('Meklēt adresi', 'Искать адрес', 'Search address')}" value="${esc(S.sq || '')}"><button class="pill ${S.sOnly ? 'dk' : ''}" id="sOnly">${L3('Tikai ar kodu', 'Только с кодом', 'Only with code')}</button><button class="pill" id="sPr">${L3('Drukāt uzlīmes', 'Печать наклеек', 'Print stickers')}</button></div>
-      <div class="list set">${L.slice(0, 200).map(o => `<div class="orow" data-a="${esc(o.anorm)}"><div class="tx"><b>${esc(o.adrese)}</b><span>${o.apv ? L3('kods no apvienotā · ', 'код объединённого · ', 'code of combined · ') + esc(o.apv.adrese) : esc(o.grupa || '') + (o.vaditajs ? ' · ' + esc(o.vaditajs) : '')}</span></div>
-        ${o.apv ? `<input class="kd" value="${esc(o.apv.kods)}" disabled aria-label="${L3('SMS kods (no apvienotā objekta)', 'SMS-код (объединённого объекта)', 'SMS code (of the combined property)')}" title="${L3('Kods no apvienotā objekta', 'Код объединённого объекта', 'Code of the combined property')} ${esc(o.apv.adrese)}"><span></span><span></span></div>` : `<input class="kd" inputmode="numeric" placeholder="${L3('kods', 'код', 'code')}" value="${esc(o.aktivs ? o.kods : '')}" aria-label="${L3('SMS kods', 'SMS-код', 'SMS code')}">
+    B.innerHTML = `<div class="card mint" style="margin:0 0 12px;font-size:14px;font-weight:700">${('Darba laikā <b>' + act + '</b> objekti. Objektam ar SMS kodu darbinieki atzīmējas «START kods». Izdzēšot kodu, objekts pazūd no saraksta (vēsture paliek).')}</div>
+      <div class="search"><input id="sq" placeholder="Meklēt adresi" value="${esc(S.sq || '')}"><button class="pill ${S.sOnly ? 'dk' : ''}" id="sOnly">Tikai ar kodu</button><button class="pill" id="sPr">Drukāt uzlīmes</button></div>
+      <div class="list set">${L.slice(0, 200).map(o => `<div class="orow" data-a="${esc(o.anorm)}"><div class="tx"><b>${esc(o.adrese)}</b><span>${o.apv ? 'kods no apvienotā · ' + esc(o.apv.adrese) : esc(o.grupa || '') + (o.vaditajs ? ' · ' + esc(o.vaditajs) : '')}</span></div>
+        ${o.apv ? `<input class="kd" value="${esc(o.apv.kods)}" disabled aria-label="SMS kods (no apvienotā objekta)" title="Kods no apvienotā objekta ${esc(o.apv.adrese)}"><span></span><span></span></div>` : `<input class="kd" inputmode="numeric" placeholder="kods" value="${esc(o.aktivs ? o.kods : '')}" aria-label="SMS kods">
         <button class="tg ${o.vajag_uzk ? 'on' : ''}" data-tg="vajag_uzk">${AM.uzk}</button><button class="tg ${o.vajag_set ? 'on' : ''}" data-tg="vajag_set">${AM.set}</button></div>`}`).join('')}</div>
-      ${L.length > 200 ? `<p class="copy">${L3('Rāda 200 no ', 'Показано 200 из ', 'Showing 200 of ')}${L.length}${L3(' — precizējiet meklēšanu', ' — уточните поиск', ' — refine the search')}</p>` : ''}`;
+      ${L.length > 200 ? `<p class="copy">Rāda 200 no ${L.length} — precizējiet meklēšanu</p>` : ''}`;
     const sq = $('sq'); sq.oninput = () => { S.sq = sq.value; const p = sq.selectionStart; setBody(); const n = $('sq'); n.focus(); n.setSelectionRange(p, p); };
     $('sOnly').onclick = () => { S.sOnly = !S.sOnly; setBody(); }; $('sPr').onclick = printStickers;
     const save = async (row, patch) => { const o = I.objekti.find(x => x.anorm === row.dataset.a); const kd = row.querySelector('.kd'); const n = Object.assign({ anorm: o.anorm, kods: kd.value.trim(), vajag_uzk: o.vajag_uzk, vajag_set: o.vajag_set, aktivs: true }, patch || {});
-      try { await api('saveObj', n); Object.assign(o, n, { kods: n.kods.toUpperCase(), aktivs: !!n.kods }); toast(n.kods ? L3('Saglabāts · kods ', 'Сохранено · код ', 'Saved · code ') + n.kods.toUpperCase() : L3('Noņemts no darba laika', 'Убрано из «Рабочего времени»', 'Removed from Working time')); S.dirty = 1; } catch (err) { toast(err.message, 'err'); kd.value = o.aktivs ? o.kods : ''; } };
+      try { await api('saveObj', n); Object.assign(o, n, { kods: n.kods.toUpperCase(), aktivs: !!n.kods }); toast(n.kods ? 'Saglabāts · kods ' + n.kods.toUpperCase() : 'Noņemts no darba laika'); S.dirty = 1; } catch (err) { toast(err.message, 'err'); kd.value = o.aktivs ? o.kods : ''; } };
     B.querySelectorAll('.kd:not([disabled])').forEach(i => { i.onfocus = () => { if (!i.value) { i.value = nextCode(); i.select(); i.dataset.auto = 1; } };
       i.onblur = () => { const o = I.objekti.find(x => x.anorm === i.closest('.orow').dataset.a); if (i.dataset.auto && i.value === nextCode() && !o.aktivs) { i.dataset.auto = ''; } };
       i.onchange = () => { i.dataset.auto = ''; save(i.closest('.orow')); };
@@ -1156,19 +1140,19 @@ function setBody() {
   }
   if (S.set === 'txt') return drawTxt(B);
   const C = I.cfg;
-  B.innerHTML = `<div class="card f"><span class="lb">${L3('SMS telefona numurs (uz uzlīmēm)', 'Номер SMS-телефона (на наклейках)', 'SMS phone number (on stickers)')}</span>${fld('cN', L3('Numurs', 'Номер', 'Number'), C.numurs, 'inputmode="tel" placeholder="+371 2…"')}</div>
-    <div class="card f"><span class="lb">${L3('Atgādinājumi darba dienās', 'Напоминания в рабочие дни', 'Reminders on working days')}</span><div class="row2">${fld('cR', L3('No rīta — kam nav atzīmes', 'Утром — у кого нет отметки', 'Morning — no check-in'), C.rits, 'type="time"')}${fld('cV', L3('Vakarā — kas nav sūtījis STOP', 'Вечером — кто не прислал STOP', 'Evening — no STOP sent'), C.vakars, 'type="time"')}</div>
-      <div class="checks"><label><input type="checkbox" id="cA" ${C.atgadinat ? 'checked' : ''}> ${L3('Sūtīt atgādinājumus automātiski', 'Отправлять напоминания автоматически', 'Send reminders automatically')}</label><label><input type="checkbox" id="cBr" ${C.brivdienas ? 'checked' : ''}> ${L3('Atgādinājumi arī brīvdienās', 'Напоминания и в выходные', 'Reminders on days off too')}</label></div></div>
-    <div class="card f"><span class="lb">${L3('Neieradās → aizvietošana', 'Не пришёл → замещение', 'No-show → substitution')}</span><div class="row2">${fld('cNs', L3('Līdz kuram laikam jābūt START', 'До какого времени должен быть START', 'START required by'), C.noshow || '08:00', 'type="time"')}</div>
-      <p style="margin:6px 0 0;font-size:13px;font-weight:700;color:var(--ink2)">${L3('Ja darbinieks ar piesaisti objektam līdz šim laikam nav START — vadītājs saņem push un aizvietošanas melnrakstu šodienai (publicē tikai vadītājs). Prombūtnē un brīvdienās neziņo. Ieslēdz administrators: portāls → Administrēšana → SMS → «Neieradās → aizvietošana».', 'Если назначенный на объект работник к этому времени не прислал START — руководитель получает push и черновик замещения на сегодня (публикует только руководитель). При отсутствии и в выходные не сообщает. Включает администратор: портал → Администрирование → SMS → «Neieradās → aizvietošana».', 'If a worker assigned to a property has not sent START by this time, the manager gets a push and a substitution draft for today (only the manager publishes it). No alerts during absence or on days off. The administrator turns it on: portal → Administration → SMS → «Neieradās → aizvietošana».')}</p>
-      <button type="button" class="pill" style="width:100%;margin-top:10px" id="cNsP">${L3('Kas šodien vēl nav atnācis?', 'Кто сегодня ещё не пришёл?', 'Who has not arrived yet today?')}</button><div id="cNsR" style="margin-top:8px;font-size:13px;font-weight:700;color:var(--ink2)"></div></div>
-    <button class="pill dk big" style="width:100%;margin:0 0 12px" id="cSave">${L3('Saglabāt', 'Сохранить', 'Save')}</button>
-    <div class="card"><b style="font-weight:800">${L3('SMS vārtejas pieslēgšana', 'Подключение SMS-шлюза', 'Connecting the SMS gateway')}</b>
-      <p style="margin:6px 0 10px;font-size:13.5px;font-weight:700;color:var(--ink2)">${L3('1) Telefonā «SMS Gateway for Android» → Cloud server → Start. 2) Administrators ieliek Worker noslēpumus SMS_USER, SMS_PASS un DL_HOOK_KEY. 3) Spiediet pogu — telefons sāks sūtīt ienākošās SMS uz sistēmu.', '1) На телефоне «SMS Gateway for Android» → Cloud server → Start. 2) Администратор задаёт секреты Worker SMS_USER, SMS_PASS и DL_HOOK_KEY. 3) Нажмите кнопку — телефон начнёт пересылать входящие SMS в систему.', '1) In the phone: «SMS Gateway for Android» → Cloud server → Start. 2) The administrator sets the Worker secrets SMS_USER, SMS_PASS and DL_HOOK_KEY. 3) Press the button — the phone starts forwarding incoming SMS to the system.')}</p>
-      <button class="pill" style="width:100%" id="cHook">${L3('Pieslēgt SMS telefonu (webhook)', 'Подключить SMS-телефон (webhook)', 'Connect SMS phone (webhook)')}</button><div id="cHr" style="margin-top:8px;font-size:13px;font-weight:700;color:var(--ink2)"></div></div>`;
-  $('cNsP').onclick = async (e) => { busy(e.target, '…'); try { const r = await api('noshowPreview'); $('cNsR').innerHTML = (r.on ? '' : L3('Funkcija izslēgta (SMS iestatījumos).', 'Функция выключена (в настройках SMS).', 'Feature is off (in SMS settings).') + '<br>') + (r.list.length ? r.list.map(w => esc(w.vards) + ' — ' + esc(w.objs.map(o => o.adrese).join(', ')) + (w.sak ? ' (START ' + esc(w.sak) + ')' : '')).join('<br>') : L3('Visi atnākuši līdz ', 'Все пришли до ', 'Everyone arrived by ') + esc(r.laiks) + ' ✓'); } catch (err) { toast(err.message, 'err'); } unbusy(e.target); };
-  $('cSave').onclick = async (e) => { busy(e.target, '…'); try { const r = await api('saveCfg', { numurs: $('cN').value, rits: $('cR').value, vakars: $('cV').value, noshow: $('cNs').value, atgadinat: $('cA').checked, brivdienas: $('cBr').checked }); I.cfg = r.cfg; toast(L3('Saglabāts', 'Сохранено', 'Saved')); setBody(); } catch (err) { toast(err.message, 'err'); unbusy(e.target); } };
-  $('cHook').onclick = async (e) => { busy(e.target, L3('Pieslēdz…', 'Подключаем…', 'Connecting…')); try { const r = await api('registerHook'); $('cHr').textContent = r.rezultats.join(' · '); toast(L3('Pieprasījums nosūtīts', 'Запрос отправлен', 'Request sent')); } catch (err) { $('cHr').textContent = err.message; } finally { unbusy(e.target); } };
+  B.innerHTML = `<div class="card f"><span class="lb">SMS telefona numurs (uz uzlīmēm)</span>${fld('cN', 'Numurs', C.numurs, 'inputmode="tel" placeholder="+371 2…"')}</div>
+    <div class="card f"><span class="lb">Atgādinājumi darba dienās</span><div class="row2">${fld('cR', 'No rīta — kam nav atzīmes', C.rits, 'type="time"')}${fld('cV', 'Vakarā — kas nav sūtījis STOP', C.vakars, 'type="time"')}</div>
+      <div class="checks"><label><input type="checkbox" id="cA" ${C.atgadinat ? 'checked' : ''}> Sūtīt atgādinājumus automātiski</label><label><input type="checkbox" id="cBr" ${C.brivdienas ? 'checked' : ''}> Atgādinājumi arī brīvdienās</label></div></div>
+    <div class="card f"><span class="lb">Neieradās → aizvietošana</span><div class="row2">${fld('cNs', 'Līdz kuram laikam jābūt START', C.noshow || '08:00', 'type="time"')}</div>
+      <p style="margin:6px 0 0;font-size:13px;font-weight:700;color:var(--ink2)">Ja darbinieks ar piesaisti objektam līdz šim laikam nav START — vadītājs saņem push un aizvietošanas melnrakstu šodienai (publicē tikai vadītājs). Prombūtnē un brīvdienās neziņo. Ieslēdz administrators: portāls → Administrēšana → SMS → «Neieradās → aizvietošana».</p>
+      <button type="button" class="pill" style="width:100%;margin-top:10px" id="cNsP">Kas šodien vēl nav atnācis?</button><div id="cNsR" style="margin-top:8px;font-size:13px;font-weight:700;color:var(--ink2)"></div></div>
+    <button class="pill dk big" style="width:100%;margin:0 0 12px" id="cSave">Saglabāt</button>
+    <div class="card"><b style="font-weight:800">SMS vārtejas pieslēgšana</b>
+      <p style="margin:6px 0 10px;font-size:13.5px;font-weight:700;color:var(--ink2)">1) Telefonā «SMS Gateway for Android» → Cloud server → Start. 2) Administrators ieliek Worker noslēpumus SMS_USER, SMS_PASS un DL_HOOK_KEY. 3) Spiediet pogu — telefons sāks sūtīt ienākošās SMS uz sistēmu.</p>
+      <button class="pill" style="width:100%" id="cHook">Pieslēgt SMS telefonu (webhook)</button><div id="cHr" style="margin-top:8px;font-size:13px;font-weight:700;color:var(--ink2)"></div></div>`;
+  $('cNsP').onclick = async (e) => { busy(e.target, '…'); try { const r = await api('noshowPreview'); $('cNsR').innerHTML = (r.on ? '' : 'Funkcija izslēgta (SMS iestatījumos).' + '<br>') + (r.list.length ? r.list.map(w => esc(w.vards) + ' — ' + esc(w.objs.map(o => o.adrese).join(', ')) + (w.sak ? ' (START ' + esc(w.sak) + ')' : '')).join('<br>') : 'Visi atnākuši līdz ' + esc(r.laiks) + ' ✓'); } catch (err) { toast(err.message, 'err'); } unbusy(e.target); };
+  $('cSave').onclick = async (e) => { busy(e.target, '…'); try { const r = await api('saveCfg', { numurs: $('cN').value, rits: $('cR').value, vakars: $('cV').value, noshow: $('cNs').value, atgadinat: $('cA').checked, brivdienas: $('cBr').checked }); I.cfg = r.cfg; toast('Saglabāts'); setBody(); } catch (err) { toast(err.message, 'err'); unbusy(e.target); } };
+  $('cHook').onclick = async (e) => { busy(e.target, 'Pieslēdz…'); try { const r = await api('registerHook'); $('cHr').textContent = r.rezultats.join(' · '); toast('Pieprasījums nosūtīts'); } catch (err) { $('cHr').textContent = err.message; } finally { unbusy(e.target); } };
 }
 /* ---------- SMS teksti (admin): atbilžu veidnes un papildu komandu vārdi — serveris darbalaiks.js TPL / CMDS ---------- */
 const TXS = { adrese: 'Prūšu 4b', amats: 'Uzkopējs', laiks: '08:00', slimiba_lidz: '', sak: '08:00', beidz: '12:30', kods: '104', tavi_kodi: '\nSTART 104 - Prūšu 4b', ilgums: '4 h 30 min', sis_h: '86,5', sis_d: '11', bez_stop: '', iepr_h: '162', iepr_d: '21', datums: '09.12.', vaditajs_tel: '+37120000000' };
@@ -1180,30 +1164,30 @@ function txLen(t) { const g = String(t).replace(/[āčēģīķļņšūžĀČĒĢ
 async function drawTxt(B) {
   if (!S.TX) { B.innerHTML = '<div class="skel"></div><div class="skel"></div>'; try { S.TX = await api('smsTxt'); } catch (err) { B.innerHTML = `<div class="card empty">${esc(err.message)}</div>`; return; } }
   const X = S.TX, L = S.txL || 'lv', cur = (t) => L === 'ru' ? (t.oru || t.ru) : (t.olv || t.lv), def = (t) => L === 'ru' ? t.ru : t.lv;
-  const meta = (t, v) => { const m = txLen(txRender(v, t.vars)); return `${m.n} ${L3('zīmes', 'симв.', 'chars')} · ${m.sms} SMS${m.sms > 1 ? L3(' (sūtīs vairākas daļas)', ' (уйдёт несколькими частями)', ' (sent in several parts)') : ''}`; };
-  B.innerHTML = `<div class="stx"><div class="card mint" style="font-size:13.5px;font-weight:700;line-height:1.45">${L3('Šeit var mainīt, ko sistēma atbild darbiniekiem uz SMS, un pievienot savus komandu vārdus. <b>{mainīgais}</b> aizstāj ar vērtību (spied uz tā, lai ieliktu). Rinda, kurā mainīgais ir tukšs, netiek sūtīta. Garumzīmes SMS noņem; viena SMS = 160 zīmes (krieviski 70).', 'Здесь можно изменить, что система отвечает работникам на SMS, и добавить свои слова-команды. <b>{переменная}</b> заменяется значением (нажмите, чтобы вставить). Строка с пустой переменной не отправляется. Латышские долготы в SMS убираются; одно SMS = 160 знаков (по-русски 70).', 'Here you can change what the system replies to workers by SMS and add your own command words. <b>{variable}</b> is replaced with a value (tap it to insert). A line whose variable is empty is not sent. Latvian accents are removed in SMS; one SMS = 160 characters (Russian 70).')}</div>
-    <h3>${L3('Komandu vārdi', 'Слова-команды', 'Command words')}</h3><div class="card f" id="txC">${X.cmds.map(c => `<div class="f" style="margin:0 0 14px"><label for="cm_${c.k}">${esc(c.label)}</label><p class="bi">${L3('Der jau', 'Уже работают', 'Already accepted')}: ${c.builtin.map(esc).join(', ')}</p><input id="cm_${c.k}" data-cm="${c.k}" placeholder="${L3('Papildu vārdi, atdalīti ar komatu', 'Доп. слова через запятую', 'Extra words, comma separated')}" value="${esc(c.extra.join(', '))}" autocapitalize="characters"></div>`).join('')}
-      <p class="bi" style="margin:0">${L3('Papildu vārds strādā tāpat kā iebūvētais, piem. «GATAVS» → STOP, «GATAVS 17:30» → STOP 17:30.', 'Доп. слово работает как встроенное, напр. «GATAVS» → STOP, «GATAVS 17:30» → STOP 17:30.', 'An extra word works like the built-in one, e.g. «GATAVS» → STOP, «GATAVS 17:30» → STOP 17:30.')}</p></div>
-    <h3>${L3('Atbildes', 'Ответы', 'Replies')}</h3><div class="seg" style="margin:0 0 10px" id="txL">${[['lv', L3('Latviski', 'По-латышски', 'Latvian')], ['ru', L3('Krieviski', 'По-русски', 'Russian')]].map(([k, l]) => `<button data-l="${k}" class="${L === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-    ${X.tpl.map(t => { const v = cur(t), ch = v !== def(t); return `<div class="card" data-t="${t.k}"><div class="hd"><b>${esc(t.label)}</b>${ch ? '<span class="mod">' + L3('mainīts', 'изменено', 'changed') + '</span>' : ''}</div>
+  const meta = (t, v) => { const m = txLen(txRender(v, t.vars)); return `${m.n} zīmes · ${m.sms} SMS${m.sms > 1 ? ' (sūtīs vairākas daļas)' : ''}`; };
+  B.innerHTML = `<div class="stx"><div class="card mint" style="font-size:13.5px;font-weight:700;line-height:1.45">Šeit var mainīt, ko sistēma atbild darbiniekiem uz SMS, un pievienot savus komandu vārdus. <b>{mainīgais}</b> aizstāj ar vērtību (spied uz tā, lai ieliktu). Rinda, kurā mainīgais ir tukšs, netiek sūtīta. Garumzīmes SMS noņem; viena SMS = 160 zīmes (krieviski 70).</div>
+    <h3>Komandu vārdi</h3><div class="card f" id="txC">${X.cmds.map(c => `<div class="f" style="margin:0 0 14px"><label for="cm_${c.k}">${esc(c.label)}</label><p class="bi">Der jau: ${c.builtin.map(esc).join(', ')}</p><input id="cm_${c.k}" data-cm="${c.k}" placeholder="Papildu vārdi, atdalīti ar komatu" value="${esc(c.extra.join(', '))}" autocapitalize="characters"></div>`).join('')}
+      <p class="bi" style="margin:0">Papildu vārds strādā tāpat kā iebūvētais, piem. «GATAVS» → STOP, «GATAVS 17:30» → STOP 17:30.</p></div>
+    <h3>Atbildes</h3><div class="seg" style="margin:0 0 10px" id="txL">${[['lv', 'Latviski'], ['ru', 'Krieviski']].map(([k, l]) => `<button data-l="${k}" class="${L === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    ${X.tpl.map(t => { const v = cur(t), ch = v !== def(t); return `<div class="card" data-t="${t.k}"><div class="hd"><b>${esc(t.label)}</b>${ch ? '<span class="mod">' + 'mainīts' + '</span>' : ''}</div>
       ${t.vars.length ? `<div class="vars">${t.vars.map(x => `<button type="button" data-v="${x}">{${x}}</button>`).join('')}</div>` : ''}
       <div class="f" style="margin:0"><textarea aria-label="${esc(t.label)}" maxlength="480">${esc(v)}</textarea></div>
-      <div class="meta"><span>${meta(t, v)}</span><button type="button" class="pill" data-rs ${ch ? '' : 'hidden'}>${L3('Atjaunot sākotnējo', 'Вернуть исходный', 'Restore default')}</button></div>
+      <div class="meta"><span>${meta(t, v)}</span><button type="button" class="pill" data-rs ${ch ? '' : 'hidden'}>Atjaunot sākotnējo</button></div>
       <div class="pv">${esc(txRender(v, t.vars))}</div></div>`; }).join('')}
-    <button class="pill dk big sv" id="txSave">${L3('Saglabāt SMS tekstus', 'Сохранить тексты SMS', 'Save SMS texts')}</button></div>`;
+    <button class="pill dk big sv" id="txSave">Saglabāt SMS tekstus</button></div>`;
   const keep = () => { X.tpl.forEach(t => { const ta = B.querySelector(`[data-t="${t.k}"] textarea`); if (!ta) return; const v = ta.value.replace(/\r/g, '').trim(); if (L === 'ru') t.oru = v && v !== t.ru ? v : ''; else t.olv = v && v !== t.lv ? v : ''; });
     X.cmds.forEach(c => { const i = $('cm_' + c.k); if (i) c.extra = i.value.split(/[,;\s]+/).map(w => w.trim().toUpperCase()).filter(Boolean); }); };
   $('txL').onclick = (e) => { const b = e.target.closest('[data-l]'); if (!b) return; keep(); S.txL = b.dataset.l; drawTxt(B); };
   B.querySelectorAll('[data-t]').forEach(card => { const t = X.tpl.find(x => x.k === card.dataset.t), ta = card.querySelector('textarea');
     const upd = () => { const v = ta.value, ch = v.trim() !== def(t); card.querySelector('.meta span').textContent = meta(t, v); card.querySelector('.pv').textContent = txRender(v, t.vars); card.querySelector('[data-rs]').hidden = !ch;
-      const hd = card.querySelector('.hd'), m = hd.querySelector('.mod'); if (ch && !m) hd.insertAdjacentHTML('beforeend', '<span class="mod">' + L3('mainīts', 'изменено', 'changed') + '</span>'); if (!ch && m) m.remove(); };
+      const hd = card.querySelector('.hd'), m = hd.querySelector('.mod'); if (ch && !m) hd.insertAdjacentHTML('beforeend', '<span class="mod">' + 'mainīts' + '</span>'); if (!ch && m) m.remove(); };
     const fit = () => { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 4) + 'px'; }; fit();
     ta.oninput = () => { upd(); fit(); };
     card.querySelectorAll('[data-v]').forEach(b => { b.onmousedown = (e) => e.preventDefault(); b.onclick = () => { const f = document.activeElement === ta, ins = '{' + b.dataset.v + '}', a = f ? ta.selectionStart : ta.value.length, z = f ? ta.selectionEnd : a; ta.value = ta.value.slice(0, a) + ins + ta.value.slice(z); ta.focus(); ta.setSelectionRange(a + ins.length, a + ins.length); upd(); fit(); }; });
     card.querySelector('[data-rs]').onclick = () => { ta.value = def(t); upd(); fit(); }; });
-  $('txSave').onclick = async (e) => { keep(); busy(e.target, L3('Saglabā…', 'Сохраняем…', 'Saving…'));
+  $('txSave').onclick = async (e) => { keep(); busy(e.target, 'Saglabā…');
     try { const tpl = {}, cmds = {}; X.tpl.forEach(t => { if (t.olv || t.oru) tpl[t.k] = { lv: t.olv, ru: t.oru }; }); X.cmds.forEach(c => cmds[c.k] = c.extra);
-      const r = await api('smsTxtSave', { tpl, cmds }); S.TX = { tpl: r.tpl, cmds: r.cmds }; toast(L3('SMS teksti saglabāti', 'Тексты SMS сохранены', 'SMS texts saved')); drawTxt(B); }
+      const r = await api('smsTxtSave', { tpl, cmds }); S.TX = { tpl: r.tpl, cmds: r.cmds }; toast('SMS teksti saglabāti'); drawTxt(B); }
     catch (err) { toast(err.message, 'err'); unbusy(e.target); } };
 }
 /* Valsts kodi tālrunim (populārākie augšā) */
@@ -1217,7 +1201,7 @@ const qrLib = () => QRL || (QRL = new Promise((ok) => { if (window.qrcode) retur
   sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; sc.onload = () => ok(true); sc.onerror = () => { QRL = null; ok(false); }; document.head.appendChild(sc); }));
 function qrSvg(text) { try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) { return ''; } }
 async function printStickers() {
-  const O = S.I.objekti.filter(o => o.aktivs); if (!O.length) return toast(L3('Nav objektu ar kodu', 'Нет объектов с кодом', 'No properties with a code'), 'err');
+  const O = S.I.objekti.filter(o => o.aktivs); if (!O.length) return toast('Nav objektu ar kodu', 'err');
   const full = S.I.cfg.numurs || '', nr = full ? full.replace(/^\+371/, '').replace(/(\d{2})(?=\d)/g, '$1 ').trim() : '[SMS NUMURS]';
   const hasQr = full && await qrLib();
   const cell = (o) => `<div class="sk">
@@ -1237,18 +1221,17 @@ async function printStickers() {
 /* Valoda: statiskie teksti + pārzīmē skatu, kad portāls maina valodu */
 function applyStatic() {
   const A = (id, t) => { const el = $(id); if (el) el.setAttribute('aria-label', t); };
-  A('btnMore', L3('Vairāk', 'Ещё', 'More')); A('tabs', L3('Sadaļas', 'Разделы', 'Sections'));
-  $('toApps').querySelector('span').textContent = L3('Lietotnes', 'Приложения', 'Apps');
+  A('btnMore', 'Vairāk'); A('tabs', 'Sadaļas');
+  $('toApps').querySelector('span').textContent = 'Lietotnes';
 }
-if (window.SHI) { SHI.add({ lv: { 'dl.gate': 'Ienāciet ar savu portāla PIN' }, ru: { 'dl.gate': 'Войдите со своим PIN портала' }, en: { 'dl.gate': 'Sign in with your portal PIN' } });
-  SHI.on(() => { applyStatic(); if (S.D) { closeSheet(); render(); } }); }
+if (window.SHI) SHI.add({ lv: { 'dl.gate': 'Ienāciet ar savu portāla PIN' } });
 applyStatic();
 (function () { applyTheme(ls.get('sh_theme'));
   let top = false; try { top = window.top === window; } catch (e) {} $('toApps').hidden = !top;   // portālā (iframe) atpakaļ joslu rāda portāls
   const h = location.hash.slice(1).split('/')[0]; if (['obj', 'tab', 'sms', 'wrk'].indexOf(h) !== -1) S.tab = h; if (h === 'set') S.goSet = 1;
   if (!S.pin && !ls.get('sh_guest')) return showGate('');   // sh_guest — skatīšanās bez ielogošanās (portāls)
-  load().catch(err => { if (err.code === 'auth') { ls.del(PINK); S.pin = ''; showGate(L3('PIN vairs nederīgs vai nav piekļuves', 'PIN недействителен или нет доступа', 'PIN no longer valid or no access')); }
-    else { $('vGate').hidden = true; $('vApp').hidden = false; $('hd').hidden = true; $('view').innerHTML = `<div class="u-card pad"><p class="emp">${esc(err.message)}</p><button type="button" class="u-btn" id="reTry">${L3('Mēģināt vēlreiz', 'Попробовать ещё раз', 'Try again')}</button></div>`; $('reTry').onclick = () => location.reload(); } });
+  load().catch(err => { if (err.code === 'auth') { ls.del(PINK); S.pin = ''; showGate('PIN vairs nederīgs vai nav piekļuves'); }
+    else { $('vGate').hidden = true; $('vApp').hidden = false; $('hd').hidden = true; $('view').innerHTML = `<div class="u-card pad"><p class="emp">${esc(err.message)}</p><button type="button" class="u-btn" id="reTry">Mēģināt vēlreiz</button></div>`; $('reTry').onclick = () => location.reload(); } });
   /* Atjaunojas pati ik minūti (tikai Objektu sarakstā, kad nav atvērts logs vai detaļas) */
   setInterval(() => { if (S.D && S.tab === 'obj' && !S.stack.length && !$('sheetBg') && !$('tourOv') && !document.hidden && S.day === S.D.today) load().catch(() => 0); }, 60000);
 })();
@@ -1265,26 +1248,26 @@ window.SHX = { app: 'dl', external: true, a2hs: true,
   closeMenu: function () { closeSheet(); },
   tours: {
     skatitajs: [
-      {"title": ["Sveiki!", "Здравствуйте!", "Hello!"], "text": ["Īsa pamācība. Darbinieki atzīmējas ar SMS — šeit redzat, kas ir darbā.", "Короткая инструкция. Работники отмечаются по SMS — здесь видно, кто на работе.", "A short guide. Workers check in by SMS — here you see who is at work."]},
-      {"sel": "#view .u-card", "tab": "obj", "title": ["Objekti", "Объекты", "Properties"], "text": ["Birka rāda: darbā, beidza vai nav. Uzspiediet objektu, lai redzētu laikus.", "Метка показывает: на работе, закончил или нет. Нажмите на объект, чтобы увидеть время.", "The tag shows: at work, finished or absent. Tap a property to see the times."]},
-      {"sel": "#tabs [data-t=\"tab\"]", "title": ["Tabele", "Табель", "Timesheet"], "text": ["Nostrādātās stundas par periodu un Excel fails.", "Отработанные часы за период и файл Excel.", "Hours worked for a period and an Excel file."]},
-      {"sel": "#btnMore", "title": ["Vairāk", "Ещё", "More"], "text": ["Cita diena, meklēšana, tumšais režīms, valoda un šī pamācība. Veiksmīgu darbu!", "Другой день, поиск, тёмная тема, язык и эта инструкция. Удачной работы!", "Another day, search, dark mode, language and this guide. Have a good day!"]}
+      {"title": "Sveiki!", "text": "Īsa pamācība. Darbinieki atzīmējas ar SMS — šeit redzat, kas ir darbā."},
+      {"sel": "#view .u-card", "tab": "obj", "title": "Objekti", "text": "Birka rāda: darbā, beidza vai nav. Uzspiediet objektu, lai redzētu laikus."},
+      {"sel": "#tabs [data-t=\"tab\"]", "title": "Tabele", "text": "Nostrādātās stundas par periodu un Excel fails."},
+      {"sel": "#btnMore", "title": "Vairāk", "text": "Cita diena, meklēšana, tumšais režīms, valoda un šī pamācība. Veiksmīgu darbu!"}
     ],
     vaditajs: [
-      {"title": ["Sveiki!", "Здравствуйте!", "Hello!"], "text": ["Īsa pamācība. Darbinieki atzīmējas ar SMS — šeit redzat, kas ir darbā.", "Короткая инструкция. Работники отмечаются по SMS — здесь видно, кто на работе.", "A short guide. Workers check in by SMS — here you see who is at work."]},
-      {"sel": "#view .u-card", "tab": "obj", "title": ["Objekti", "Объекты", "Properties"], "text": ["Uzspiediet objektu — redzēsiet, kurš nav atnācis, un varēsiet ātri atzīmēt slimību vai atvaļinājumu.", "Нажмите на объект — увидите, кто не пришёл, и сможете быстро отметить болезнь или отпуск.", "Tap a property — see who has not arrived and quickly mark sickness or leave."]},
-      {"sel": "#view .u-foot", "tab": "obj", "title": ["Kas nav atnācis", "Кто не пришёл", "Who has not arrived"], "text": ["Atrodiet, kas vēl nav atnācis, un nosūtiet SMS atgādinājumu.", "Найдите, кто ещё не пришёл, и отправьте SMS-напоминание.", "Find who has not arrived yet and send an SMS reminder."]},
-      {"sel": "#tabs [data-t=\"tab\"]", "title": ["Tabele", "Табель", "Timesheet"], "text": ["Nostrādātās stundas par periodu un Excel fails.", "Отработанные часы за период и файл Excel.", "Hours worked for a period and an Excel file."]},
-      {"sel": "#tabs [data-t=\"wrk\"]", "title": ["Darbinieki", "Работники", "Workers"], "text": ["Jauns darbinieks — vārds, tālrunis, objekts un amats; SMS ar kodu nosūtāt uzreiz.", "Новый работник — имя, телефон, объект и должность; SMS с кодом отправляете сразу.", "New worker — name, phone, property and role; send the SMS with the code right away."]},
-      {"sel": "#tabs [data-t=\"sms\"]", "title": ["SMS", "SMS", "SMS"], "text": ["Šodienas SMS un ziņa visiem, sētniekiem, uzkopējiem vai vienam objektam.", "SMS за сегодня и сообщение всем, дворникам, уборщикам или одному объекту.", "Today's SMS and a message to everyone, yard keepers, cleaners or one property."]},
-      {"sel": "#btnMore", "title": ["Vairāk", "Ещё", "More"], "text": ["Cita diena, meklēšana, prombūtnes, tumšais režīms, valoda un šī pamācība. Veiksmīgu darbu!", "Другой день, поиск, отсутствия, тёмная тема, язык и эта инструкция. Удачной работы!", "Another day, search, absences, dark mode, language and this guide. Have a good day!"]}
+      {"title": "Sveiki!", "text": "Īsa pamācība. Darbinieki atzīmējas ar SMS — šeit redzat, kas ir darbā."},
+      {"sel": "#view .u-card", "tab": "obj", "title": "Objekti", "text": "Uzspiediet objektu — redzēsiet, kurš nav atnācis, un varēsiet ātri atzīmēt slimību vai atvaļinājumu."},
+      {"sel": "#view .u-foot", "tab": "obj", "title": "Kas nav atnācis", "text": "Atrodiet, kas vēl nav atnācis, un nosūtiet SMS atgādinājumu."},
+      {"sel": "#tabs [data-t=\"tab\"]", "title": "Tabele", "text": "Nostrādātās stundas par periodu un Excel fails."},
+      {"sel": "#tabs [data-t=\"wrk\"]", "title": "Darbinieki", "text": "Jauns darbinieks — vārds, tālrunis, objekts un amats; SMS ar kodu nosūtāt uzreiz."},
+      {"sel": "#tabs [data-t=\"sms\"]", "title": "SMS", "text": "Šodienas SMS un ziņa visiem, sētniekiem, uzkopējiem vai vienam objektam."},
+      {"sel": "#btnMore", "title": "Vairāk", "text": "Cita diena, meklēšana, prombūtnes, tumšais režīms, valoda un šī pamācība. Veiksmīgu darbu!"}
     ],
     admin: [
-      {"title": ["Sveiki!", "Здравствуйте!", "Hello!"], "text": ["Īsa pamācība administratoram. Aizņems pusminūti.", "Короткая инструкция для администратора. Займёт полминуты.", "A short guide for the administrator. Takes half a minute."]},
-      {"sel": "#view .u-card", "tab": "obj", "title": ["Objekti", "Объекты", "Properties"], "text": ["Uzspiediet objektu — darbinieki, ātrā atzīmēšana, atzīmju labošana un SMS.", "Нажмите на объект — работники, быстрая отметка, исправление отметок и SMS.", "Tap a property — workers, quick marking, editing check-ins and SMS."]},
-      {"sel": "#tabs [data-t=\"tab\"]", "title": ["Tabele", "Табель", "Timesheet"], "text": ["Nostrādātās stundas par periodu, Excel un fails grāmatvedībai.", "Отработанные часы за период, Excel и файл для бухгалтерии.", "Hours worked for a period, Excel and a file for accounting."]},
-      {"sel": "#tabs [data-t=\"wrk\"]", "title": ["Darbinieki", "Работники", "Workers"], "text": ["Darbinieku saraksts; jaunam darbiniekam uzreiz nosūtāt SMS ar kodu.", "Список работников; новому работнику сразу отправляете SMS с кодом.", "List of workers; send a new worker the SMS with the code right away."]},
-      {"sel": "#btnMore", "title": ["Vairāk un iestatījumi", "Ещё и настройки", "More and settings"], "text": ["Iestatījumos — objektu SMS kodi, uzlīmes un SMS telefona pieslēgšana. Arī valoda un šī pamācība.", "В настройках — SMS-коды объектов, наклейки и подключение SMS-телефона. Также язык и эта инструкция.", "Settings — property SMS codes, stickers and connecting the SMS phone. Also language and this guide."]}
+      {"title": "Sveiki!", "text": "Īsa pamācība administratoram. Aizņems pusminūti."},
+      {"sel": "#view .u-card", "tab": "obj", "title": "Objekti", "text": "Uzspiediet objektu — darbinieki, ātrā atzīmēšana, atzīmju labošana un SMS."},
+      {"sel": "#tabs [data-t=\"tab\"]", "title": "Tabele", "text": "Nostrādātās stundas par periodu, Excel un fails grāmatvedībai."},
+      {"sel": "#tabs [data-t=\"wrk\"]", "title": "Darbinieki", "text": "Darbinieku saraksts; jaunam darbiniekam uzreiz nosūtāt SMS ar kodu."},
+      {"sel": "#btnMore", "title": "Vairāk un iestatījumi", "text": "Iestatījumos — objektu SMS kodi, uzlīmes un SMS telefona pieslēgšana. Arī valoda un šī pamācība."}
     ]
   }
 };
