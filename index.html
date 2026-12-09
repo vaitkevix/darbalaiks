@@ -775,7 +775,7 @@ async function addWorkerSheet(o, k) {
   const PS = S.I.piesaistes || [], cnt = (p) => PS.filter(x => x.phone === p).length;
   const box = s.querySelector('#awB'); if (!box) return;
   box.innerHTML = `${L.length ? `<div class="f"><label for="awQ">${L3('Esošs darbinieks', 'Существующий работник', 'Existing worker')}</label><input id="awQ" placeholder="${L3('Meklēt vārdu', 'Искать имя', 'Search name')}" autocomplete="off"></div>
-      <div id="awL" style="display:grid;gap:6px;max-height:44vh;overflow:auto;margin:0 0 12px"></div>` : ''}
+      <div id="awL" style="display:grid;gap:6px;max-height:calc(44 * var(--spa-vh,1vh));overflow:auto;margin:0 0 12px"></div>` : ''}
     <button class="pill dk big" style="width:100%" id="awNew">+ ${L3('Jauns darbinieks', 'Новый работник', 'New worker')}</button>`;
   const draw = () => { const q = ($('awQ') ? $('awQ').value : '').toLowerCase(), X = L.filter(w => (w.vards + ' ' + w.phone).toLowerCase().includes(q)).slice(0, 60);
     $('awL').innerHTML = X.map(w => `<button class="orow" type="button" data-p="${esc(w.phone)}"><div class="tx"><b>${esc(w.vards || w.phone)}</b><span>${esc(AM[w.amats] || '')} · ${PLN(cnt(w.phone) || (w.anorm ? 1 : 0), ['objekti', 'objekti'], ['объект', 'объекта', 'объектов'], ['property', 'properties'])}</span></div></button>`).join('') || `<div class="card empty">${L3('Nekas neatbilst', 'Ничего не найдено', 'Nothing matches')}</div>`; };
@@ -1289,7 +1289,7 @@ window.SHX = { app: 'dl', external: true, a2hs: true,
   }
 };
 </script>
-<script src="sh-addon.js?v=919a7bc3"></script>
+<script src="sh-addon.js?v=5344501d"></script>
 <script>
 if (S.D) { if (window.SHXR && !S.tq) { S.tq = 1; SHXR.maybeTour(); } }
 </script>
