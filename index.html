@@ -188,10 +188,30 @@ body.form .u-foot{background:linear-gradient(transparent,var(--u-surf) 30%)}
 #mOut,#mIn{margin-top:12px}
 #tBody{flex:1}#tBody>.u-foot{margin-top:auto}
 .secp{padding:6px 4px 0}
-.u-card.ob{display:block;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;padding:2px 16px 4px}
-.ob .oh{display:flex;align-items:center;gap:10px;padding:12px 0 10px}.ob .oh b{flex:1;min-width:0;font:800 17px/1.3 var(--u-font)}.ob .oh small{flex:none;font:700 13px/1.3 var(--u-font);color:var(--u-ink-3)}
-.sdot{width:10px;height:10px;border-radius:50%;flex:none;background:#c9d1cd}.sdot.warn{background:#d9622b}.sdot.ok{background:#1f9d74}.sdot.info{background:#3b82c4}
-.pr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--u-line)}.pr .u-t{flex:1;min-width:0}.pr b{display:block;font:700 15px/1.3 var(--u-font)}.pr small{display:block;font:500 13px/1.3 var(--u-font);color:var(--u-ink-3)}
+/* Objektu saraksts: rinda ar aplīšiem + panelis ar cilvēkiem */
+.olg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;font:600 12.5px/1.3 var(--u-font);color:var(--u-ink-2)}.olg span{display:inline-flex;align-items:center;gap:6px}
+.dt{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block;box-sizing:border-box;background:var(--u-ink-3);opacity:.5}
+.dt.g{background:#3B9A4A;opacity:1}.dt.gr{background:transparent;border:2.5px solid #3B9A4A;opacity:1}.dt.rd{background:#E24B4A;opacity:1}.dt.yl{background:#EFB92E;opacity:1}.dt.bl{background:#378ADD;opacity:1}
+.ofl{display:flex;flex-wrap:wrap;gap:8px}.ofl .u-chip{min-height:40px}
+.or{background:var(--u-surf);border:1px solid var(--u-line);border-radius:14px;overflow:hidden}
+.or+.or{margin-top:8px}
+.or-h{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:9px 14px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.or-h .a{flex:1;min-width:0}.or-h .a b{display:block;font:500 14px/1.3 var(--u-font);overflow-wrap:anywhere}.or-h .a small{display:block;font:500 12px/1.3 var(--u-font);color:var(--u-ink-3)}
+.or-r{flex:none;display:flex;flex-direction:column;gap:5px;align-items:flex-end;max-width:118px}
+.or-r .g1{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.or-r .ds{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;max-width:118px}.or-r .ds+small{font:500 11px/1.3 var(--u-font);color:var(--u-ink-3)}
+.or-r .none{font:500 11px/1.3 var(--u-font);color:var(--u-ink-3)}
+.or-p{background:var(--u-field);border-top:1px solid var(--u-line);padding:4px 14px 8px}
+.or-g{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 2px}.or-g b{font:700 12.5px/1.3 var(--u-font);color:var(--u-ink-3)}
+.or-g .tb{border:0;background:none;color:var(--u-brand);font:800 13.5px/1.2 var(--u-font);min-height:36px;padding:0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.or-w{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 0}
+.or-w .u-t{flex:1;min-width:0}.or-w .u-t b{display:block;font:500 14px/1.3 var(--u-font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.or-w .u-t small{display:block;font:500 12px/1.3 var(--u-font);color:var(--u-ink-3)}.or-w .u-t small.warn{color:var(--u-warn)}
+.or-sms{flex:none;width:36px;height:36px;border:0;border-radius:10px;background:#3B9A4A;color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.or-sms svg{width:20px;height:20px}.or-sms[disabled]{opacity:.4;cursor:default}
+.or-nb{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--u-line);border-radius:10px;background:var(--u-surf);color:var(--u-ink);font:700 13px/1 var(--u-font);cursor:pointer}
+.or-rs{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 8px 21px}
+.or-rs button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border:1px solid var(--u-line);border-radius:999px;background:var(--u-surf);color:var(--u-ink);font:700 13px/1 var(--u-font);cursor:pointer}
+.or-op{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:40px;margin-top:2px;border:0;border-top:1px solid var(--u-line);background:none;color:var(--u-brand);font:800 14px/1.2 var(--u-font);cursor:pointer}
 .vcol{display:flex;flex-direction:column;gap:14px}.vcol8{display:flex;flex-direction:column;gap:8px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .u-row small.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -483,7 +503,7 @@ function objBase() { const VAD = vadList(); if (S.vad == null) S.vad = ls.get('d
 const FL = () => ({ all: 'Visi', darba: 'Darbā', miss: 'Kas nav atnācis', ok: 'Kārtībā', bez: 'Bez darbinieka' });
 function filterLabel() { const P = []; if (S.f && S.f !== 'all') P.push(FL()[S.f]); if (S.vad) P.push(S.vad === '-' ? 'Bez vadītāja' : S.vad); if (S.q) P.push('«' + S.q + '»'); return P.join(' · '); }
 function objFilter(B0) { let L = B0.slice(); const q = (S.q || '').toLowerCase();
-  if (S.f === 'miss') L = L.filter(o => o.trukst); if (S.f === 'ok') L = L.filter(o => !o.trukst && !o.bez); if (S.f === 'bez') L = L.filter(o => o.bez && !o.trukst); if (S.f === 'darba') L = L.filter(inW);
+  if (S.f === 'miss') L = L.filter(o => hasNav(o, dow(S.day) <= 5)); if (S.f === 'ok') L = L.filter(o => !o.trukst && !o.bez); if (S.f === 'bez') L = L.filter(o => o.bez && !o.trukst); if (S.f === 'darba') L = L.filter(inW);
   if (q) L = L.filter(o => (o.adrese + ' ' + o.kods + ' ' + o.vaditajs).toLowerCase().includes(q));
   const wd = dow(S.day) <= 5, rk = (o) => ({ warn: 0, '': 2, ok: 1, info: 1 })[objBadge(o, wd)[0]];   // problēmas augšā
   return L.sort((a, b) => (isMine(b) - isMine(a)) || (rk(a) - rk(b)) || a.adrese.localeCompare(b.adrese, 'lv')); }
@@ -522,21 +542,48 @@ function pSt(p, wd, isT) {   // [birkas klase, statusa teksts] vienam cilvēkam
   return wd ? ['warn', isT ? 'Nav atzīmējies' : 'Nebija'] : ['', 'Brīvdiena'];
 }
 const pSort = (P) => P.slice().sort((a, b) => PRK[a.s] - PRK[b.s] || String(a.v || '').localeCompare(String(b.v || ''), 'lv'));
+const DOTC = { darba: 'g', beidza: 'gr', nav: 'rd', atv: 'yl', slims: 'bl', cits: '' };
+const dotOf = (p, wd) => p.s === 'nav' && !wd ? '' : DOTC[p.s] || '';
+const ppAm = (p) => p.amats === 'set' ? 'set' : p.amats === 'abi' ? 'abi' : 'uzk';
+const GRP = { uzk: ['Uzkopēji', 'Uzkopēji'], set: ['Sētnieki', 'Sētnieki'], abi: ['Abi amati', 'Abi'] };
+const hasNav = (o, wd) => wd && (o.ppl || []).some(p => p.s === 'nav');
+function pLine(p, wd, isT, sent) {   // [teksts, brīdinājums]
+  if (p.s === 'darba') return isT ? ['darbā no ' + p.sak, 0] : ['nav STOP · no ' + p.sak, 1];
+  if (p.s === 'beidza') { const m = p.min || (p.sak && p.beidz ? Math.max(0, tmin(p.beidz) - tmin(p.sak)) : 0); return [p.sak + '–' + p.beidz + (m ? ' · ' + H(m) : ''), 0]; }
+  if (p.s === 'atv') return ['Atvaļinājumā', 0];
+  if (p.s === 'slims') return ['Slimības lapa' + (p.sms ? ' (SMS, gaida)' : ''), 0];
+  if (p.s === 'cits') return ['Prombūtnē', 0];
+  return [!wd ? 'brīvdiena' : (isT ? 'nav atzīmējies' : 'nebija atzīmējies') + (sent ? ' · atgādinājums nosūtīts' : ''), wd && !sent];
+}
+const tmin = (t) => { const m = /^(\d+):(\d+)/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : 0; };
+S.sent = S.sent || {}; S.open = S.open || ''; S.nb = S.nb || '';
 function obCard(o, wd, isT) {
-  const P = pSort(o.ppl), dot = P.some(p => p.s === 'nav') && wd ? 'warn' : P.some(p => p.s === 'darba') ? 'ok' : P.length && P.every(p => p.s === 'beidza') ? 'info' : '';
-  const rows = P.map(p => { const [bc, bt] = pSt(p, wd, isT); return `<span class="pr"><span class="u-t"><b>${esc(p.v || AM[p.amats] || 'Darbinieks')}</b>${p.v ? `<small>${esc(AM[p.amats] || '')}</small>` : ''}</span><span class="u-badge ${bc}">${esc(bt)}</span></span>`; }).join('')
-    || `<span class="pr"><span class="u-t"><small>nav piesaistīts darbinieks</small></span><span class="u-badge">Nav darbinieka</span></span>`;
-  return `<button type="button" class="u-card ob" data-o="${esc(o.anorm)}"><span class="oh"><i class="sdot ${dot}" aria-hidden="true"></i><b>${esc(o.adrese)}</b><small>kods ${esc(o.kods)}</small></span>${rows}</button>`;
+  const P = o.ppl, grp = (k) => P.filter(p => ppAm(p) === k), on = S.open === o.anorm, canA = can(2) && isT;
+  const rowDots = ['uzk', 'set', 'abi'].map(k => { const G = pSort(grp(k)); return G.length ? `<span class="g1"><span class="ds">${G.map(p => `<i class="dt ${dotOf(p, wd)}"></i>`).join('')}</span><small>${esc(GRP[k][0])}</small></span>` : ''; }).join('') || `<span class="none">nav piesaistīts</span>`;
+  const panel = !on ? '' : `<div class="or-p">${['uzk', 'set', 'abi'].map(k => { const G = pSort(grp(k)); if (!G.length) return '';
+    const miss = G.filter(p => p.s === 'nav' && p.phone && !S.sent[o.anorm + '|' + p.phone]);
+    const rows = G.map(p => { const i = P.indexOf(p), key = o.anorm + '|' + (p.phone || p.v || i), sent = !!S.sent[o.anorm + '|' + p.phone], [tx, wn] = pLine(p, wd, isT, sent), open = S.nb === key;
+      const sms = canA && p.s === 'nav' && p.phone ? `<button type="button" class="or-sms" data-sms="${i}" aria-label="Nosūtīt atgādinājumu: ${esc(p.v || '')}" ${sent ? 'disabled' : ''}>${IC.user}</button>` : '';
+      const nb = canA && p.phone && (p.s === 'nav' || p.s === 'darba') ? `<button type="button" class="or-nb" data-nb="${esc(key)}" aria-expanded="${open}">Nav bijis</button>` : '';
+      return `<div class="or-w"><i class="dt ${dotOf(p, wd)}"></i><span class="u-t"><b>${esc(p.v || AM[p.amats] || 'Darbinieks')}</b><small class="${wn ? 'warn' : ''}">${esc(tx)}</small></span>${sms}${nb}</div>`
+        + (open ? `<div class="or-rs"><button type="button" data-rs="A:${i}"><i class="dt yl"></i>Atvaļinājumā</button><button type="button" data-rs="B:${i}"><i class="dt bl"></i>Slimības lapa</button><button type="button" data-rs="C:${i}"><i class="dt rd"></i>Apzināti</button></div>` : ''); }).join('');
+    return `<div class="or-g"><b>${esc(GRP[k][1])} · ${G.length}</b>${canA && miss.length >= 2 ? `<button type="button" class="tb" data-all="${k}">Atgādināt visiem (${miss.length})</button>` : ''}</div>${rows}`; }).join('')}
+    <button type="button" class="or-op" data-open="${esc(o.anorm)}">Atvērt objektu</button></div>`;
+  return `<div class="or"><button type="button" class="or-h" data-t="${esc(o.anorm)}" aria-expanded="${on}"><span class="a"><b>${esc(o.adrese)}</b><small>kods ${esc(o.kods)}</small></span><span class="or-r">${rowDots}</span></button>${panel}</div>`;
 }
 function drawObj(v) {
   const D = S.D, wd = dow(S.day) <= 5, isT = S.day === D.today, B0 = objBase(), L = objFilter(B0);
-  S.cnt = { all: B0.length, darba: B0.filter(inW).length, miss: B0.filter(o => o.trukst).length, ok: B0.filter(o => !o.trukst && !o.bez).length, bez: B0.filter(o => o.bez && !o.trukst).length };
+  S.cnt = { all: B0.length, darba: B0.filter(inW).length, miss: B0.filter(o => hasNav(o, wd)).length, ok: B0.filter(o => !o.trukst && !o.bez).length, bez: B0.filter(o => o.bez && !o.trukst).length };
   const nM = L.filter(isMine).length, secs = nM && nM < L.length, gw = D.varteja, gwOk = gw.iestatita && gw.ping, fl = filterLabel();
   const row = (o) => { const [bc, bt] = objBadge(o, wd); return `<button type="button" class="u-row" data-o="${esc(o.anorm)}"><span class="u-t"><b>${esc(o.adrese)}</b><small class="one">${esc(objLine(o, wd, isT))}</small></span><span class="u-badge ${bc}">${esc(bt)}</span></button>`; };
   /* Pa cilvēkam (boot o.ppl): viena kartīte objektam — adrese + kods, zem tās katrs darbinieks ar savu statusu un laiku */
   const card = (cap, A) => A.some(o => Array.isArray(o.ppl)) ? (cap ? `<p class="u-cap secp">${esc(cap)}</p>` : '') + A.map(o => Array.isArray(o.ppl) ? obCard(o, wd, isT) : `<div class="u-card">${row(o)}</div>`).join('')
     : `<div class="u-card">${cap ? `<p class="u-cap">${esc(cap)}</p>` : ''}${A.map(row).join('')}</div>`;
-  v.innerHTML = `${can(2) && !gwOk ? `<div class="u-note warn">${IC.alert}<span>${gw.iestatita ? 'SMS telefons vēl nav sūtījis ziņas — pārbaudiet SMS Gateway telefonā' : 'SMS vārteja vēl nav pieslēgta'}</span></div>` : ''}
+  const now = new Date(), hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  v.innerHTML = `<div><h1 class="u-h1">Objekti</h1><p class="u-sub">${esc(lvLong(S.day))}${isT ? ' · ' + hm : ''}</p></div>
+    <p class="olg" aria-label="Apzīmējumi"><span><i class="dt g"></i>darbā</span><span><i class="dt gr"></i>beidzis</span><span><i class="dt rd"></i>nav bijis</span><span><i class="dt yl"></i>atvaļinājumā</span><span><i class="dt bl"></i>slimības lapa</span></p>
+    <div class="ofl u-chips" id="oF"><button type="button" class="u-chip" data-fl="all" aria-pressed="${(S.f || 'all') === 'all'}">Visi ${S.cnt.all}</button><button type="button" class="u-chip" data-fl="miss" aria-pressed="${S.f === 'miss'}">Nav atzīmējušies ${S.cnt.miss}</button></div>
+    ${can(2) && !gwOk ? `<div class="u-note warn">${IC.alert}<span>${gw.iestatita ? 'SMS telefons vēl nav sūtījis ziņas — pārbaudiet SMS Gateway telefonā' : 'SMS vārteja vēl nav pieslēgta'}</span></div>` : ''}
     ${can(2) ? '<div id="gaidaBox" hidden></div>' : ''}
     ${!isT ? `<div class="u-note info">${IC.cal}<span>${esc(lvLong(S.day))}</span><button type="button" class="nb" id="toToday">Uz šodienu</button></div>` : ''}
     ${fl ? `<div class="u-note info">${IC.filter}<span>Rāda: ${esc(fl)} · ${L.length}</span><button type="button" class="nb" id="fClr">Rādīt visus</button></div>` : ''}
@@ -544,6 +591,22 @@ function drawObj(v) {
       : secs ? card('Mani objekti' + ' · ' + nM, L.slice(0, nM)) + card('Pārējie objekti' + ' · ' + (L.length - nM), L.slice(nM)) : card('', L)}
     ${can(2) ? `<div class="u-foot"><button type="button" class="u-btn line" id="oMiss">${S.f === 'miss' ? IC.people + 'Rādīt visus objektus' : IC.search + 'Kas vēl nav atnācis?'}</button>${isT ? `<button type="button" class="u-btn" id="oRem">${IC.chat}Sūtīt SMS atgādinājumu</button>` : ''}</div>` : ''}`;
   v.querySelectorAll('[data-o]').forEach(b => b.onclick = () => objScreen(b.dataset.o));
+  v.querySelectorAll('[data-fl]').forEach(b => b.onclick = () => { S.f = b.dataset.fl; drawObj(v); });
+  v.querySelectorAll('[data-t].or-h').forEach(b => b.onclick = () => { S.open = S.open === b.dataset.t ? '' : b.dataset.t; S.nb = ''; drawObj(v); });
+  v.querySelectorAll('[data-open]').forEach(b => b.onclick = () => objScreen(b.dataset.open));
+  const ofP = (b) => { const o = S.D.objekti.find(x => x.anorm === S.open); return o ? [o, o.ppl[+b.dataset.sms >= 0 ? +b.dataset.sms : 0]] : []; };
+  v.querySelectorAll('[data-sms]').forEach(b => b.onclick = async () => { const [o, p] = ofP(b); if (!p) return; busy(b, '…');
+    try { await api('atgadinat', { anorm: o.anorm, amats: ppAm(p) === 'set' ? 'set' : 'uzk', phone: p.phone }); S.sent[o.anorm + '|' + p.phone] = 1; toast('Atgādinājums nosūtīts'); drawObj(v); } catch (err) { toast(err.message, 'err'); unbusy(b); } });
+  v.querySelectorAll('[data-all]').forEach(b => b.onclick = async () => { const o = S.D.objekti.find(x => x.anorm === S.open); if (!o) return;
+    const T = o.ppl.filter(p => ppAm(p) === b.dataset.all && p.s === 'nav' && p.phone && !S.sent[o.anorm + '|' + p.phone]); if (!T.length) return;
+    if (!confirm('Sūtīt SMS atgādinājumu: ' + T.length + '?')) return; busy(b, 'Sūta…'); let n = 0, e = 0;
+    for (const p of T) { try { await api('atgadinat', { anorm: o.anorm, amats: ppAm(p) === 'set' ? 'set' : 'uzk', phone: p.phone }); S.sent[o.anorm + '|' + p.phone] = 1; n++; } catch (err) { e++; } }
+    toast('Nosūtīts: ' + n + (e ? ' · kļūdas: ' + e : ''), e && !n ? 'err' : ''); drawObj(v); });
+  v.querySelectorAll('[data-nb]').forEach(b => b.onclick = () => { S.nb = S.nb === b.dataset.nb ? '' : b.dataset.nb; drawObj(v); });
+  v.querySelectorAll('[data-rs]').forEach(b => b.onclick = async () => { const [t, i] = b.dataset.rs.split(':'), o = S.D.objekti.find(x => x.anorm === S.open), p = o && o.ppl[+i]; if (!p) return;
+    if (t === 'A') return prombScreen({ vards: p.v, phone: p.phone, tips: 'A' });
+    if (t === 'C') return prombScreen({ vards: p.v, phone: p.phone });
+    busy(b, '…'); try { await api('promb', { vards: p.v, phone: p.phone, tips: 'B', no: S.D.today, lidz: '' }); toast(p.v + ' — slimības lapa no šodienas'); S.nb = ''; await load(); } catch (err) { toast(err.message, 'err'); unbusy(b); } });
   const tt = $('toToday'); if (tt) tt.onclick = async () => { S.day = S.D.today; await load().catch(err => toast(err.message, 'err')); };
   const fc = $('fClr'); if (fc) fc.onclick = () => { S.f = 'all'; S.q = ''; S.vad = ''; ls.set('dl_vad', ''); drawObj(v); };
   const om = $('oMiss'); if (om) om.onclick = () => { S.f = S.f === 'miss' ? 'all' : 'miss'; drawObj(v); scrollTo(0, 0); };
