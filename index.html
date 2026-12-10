@@ -219,6 +219,10 @@ body.form .u-foot{background:linear-gradient(transparent,var(--u-surf) 30%)}
 .or-nb{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--u-line);border-radius:10px;background:var(--u-surf);color:var(--u-ink);font:700 13px/1 var(--u-font);cursor:pointer}
 .or-rs{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 8px 21px}
 .or-rs button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border:1px solid var(--u-line);border-radius:999px;background:var(--u-surf);color:var(--u-ink);font:700 13px/1 var(--u-font);cursor:pointer}
+.smc{padding:2px 16px}.smi{padding:12px 0;border-top:1px solid var(--u-line)}.smi:first-child{border-top:0}
+.smi code{display:inline-block;font:700 15px/1.3 ui-monospace,Menlo,monospace;color:var(--u-ink);overflow-wrap:anywhere}
+.smi p{margin:3px 0 8px;font:600 14px/1.35 var(--u-font);color:var(--u-ink-3)}
+.smb{background:var(--u-field);border-radius:12px;padding:10px 12px;font:500 14px/1.4 var(--u-font);color:var(--u-ink-2);white-space:pre-line;overflow-wrap:anywhere}
 .or-op{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:40px;margin-top:2px;border:0;border-top:1px solid var(--u-line);background:none;color:var(--u-brand);font:800 14px/1.2 var(--u-font);cursor:pointer}
 .vcol{display:flex;flex-direction:column;gap:14px}.vcol8{display:flex;flex-direction:column;gap:8px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -455,6 +459,7 @@ function moreMenu() {
     if (can(2)) { I.push(mRow('st', IC.people, 'Stundas pa vadītājiem')); I.push(mRow('csv', IC.grid, 'CSV fails')); } }
   if (t === 'sms' && can(2)) I.push(mRow('gw', IC.phone, !gw.iestatita ? 'SMS vārteja nav pieslēgta' : gw.ping ? 'SMS telefons pieslēgts' : 'SMS telefons vēl nav atsaucies',
     (gw.ping ? 'pēdējais signāls ' + lvS(gw.ping.slice(0, 10)) + ' ' + gw.ping.slice(11, 16) + ' · ' : '') + 'šodien ' + gw.ien + ' ien. · ' + gw.izej + ' izej.'));
+  if (can(2)) I.push(mRow('smsl', IC.chat, 'SMS saraksts', 'Ko darbinieks sūta un ko saņem'));
   I.push(mRow('ref', IC.refresh, 'Atjaunot'));
   if (can(3)) I.push(mRow('set', IC.gear, 'Iestatījumi', 'Objektu SMS kodi, uzlīmes, SMS teksti'));
   I.push(mRow('theme', IC.moon, dark ? 'Gaišais režīms' : 'Tumšais režīms'));
@@ -468,7 +473,7 @@ function moreMenu() {
   s.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const m = b.dataset.m; closeSheet();
     if (m === 'find') findSheet(); else if (m === 'day') daySheet(); else if (m === 'promb') prombList(); else if (m === 'per') perSheet(); else if (m === 'st') stScreen(); else if (m === 'csv') csvNow();
     else if (m === 'ref') load().then(() => toast('Atjaunots')).catch(err => toast(err.message, 'err'));
-    else if (m === 'set') settingsScreen(); else if (m === 'theme') toggleTheme(); });
+    else if (m === 'smsl') go(drawSmsList); else if (m === 'set') settingsScreen(); else if (m === 'theme') toggleTheme(); });
   const o = s.querySelector('#mOut'); if (o) o.onclick = logout; const i = s.querySelector('#mIn'); if (i) i.onclick = () => { closeSheet(); showGate(''); };
 }
 function daySheet() {
@@ -1217,6 +1222,32 @@ async function drawSmsScr(v, st) {
 }
 
 /* ---------- Iestatījumi (admin, no «⋯»): objektu kodi, SMS un atgādinājumi, SMS teksti ---------- */
+/* ---------- SMS saraksts: tikai skatīšanās (komandas un atbildes) ---------- */
+const SMS_A = [
+  ['START 104', 'Sāku darbu objektā ar kodu 104', '{adrese}\nDarbā no 07:42\nBeigās sūti STOP'],
+  ['STOP', 'Beidzu darbu', '{adrese}\nBeigts 15:30 (7 h 48 m)'],
+  ['STOP 17:30', 'Beidzu darbu citā laikā — laiks tiek labots', '{adrese}\nBeigts 17:30'],
+  ['?', 'Kur esmu atzīmēts', '{adrese}\nDarbā kopš 07:42\nBeigās sūti STOP'],
+  ['STUNDAS', 'Mani nostrādātie laiki', 'Stundas šomēnes un iepriekšējā mēnesī'],
+  ['VAKAR 8-17', 'Vakar aizmirsu atzīmēties — pieteikums vadītājam', 'Pieņemts, nodots vadītājam apstiprināšanai'],
+  ['SLIMS', 'Slimības lapa — vadītājs saņem paziņojumu', 'Pieņemts, vadītājs informēts'],
+  ['ATV 12.12-20.12', 'Atvaļinājuma pieteikums', 'Pieņemts, nodots apstiprināšanai'],
+  ['BOJ 104 nedeg lampa', 'Bojājums objektā — ziņa vadītājam', 'Bojājums nodots vadītājam'],
+  ['JA / NE', 'Atbilde uz aizvietošanas SMS', 'Paldies, atbilde saņemta']];
+const SMS_B = [
+  ['Darba dienās 07:30', 'Ja vēl neesi atzīmējies', '{adrese}\nNeesi atzīmējies.\nSūti: START 104'],
+  ['Pēc parastā beigu laika + 1 h', 'Ja darbs vēl nav beigts', 'Neaizmirsi STOP? Ja jau beidzi, sūti STOP vai STOP 15:30.'],
+  ['Darba dienās 20:00', 'Ja vēl esi atzīmēts darbā', '{adrese}\nVēl darbā? Ja beidzi, sūti STOP'],
+  ['Vadītāja poga', 'Vadītājs atgādina ar pogu (viens cilvēks vai visi)', '{adrese}\nNeesi atzīmējies.\nSūti: START 104'],
+  ['Jauns darbinieks', 'Vienreiz: sveiciens ar komandām un objektu kodiem', 'Sveiks! Sāc: START kods. Beidz: STOP. Objekti un kodi…'],
+  ['Objektu maiņa', 'Mainot darbinieka objektus', 'Īsa ziņa ar jaunajiem objektiem un kodiem'],
+  ['Aizvietošanas plāns', 'Brigādei: adreses un START kodi (ja ieslēgts)', 'Adreses, START kodi, atbildei JA / NE']];
+function drawSmsList(v) {
+  const it = (a) => a.map(x => `<div class="smi"><code>${esc(x[0])}</code><p>${esc(x[1])}</p><div class="smb">${esc(x[2])}</div></div>`).join('');
+  v.innerHTML = scrHead() + `<div><h1 class="u-h1">SMS saraksts</h1><p class="u-sub">Tikai skatīšanās</p></div>
+    <p class="u-cap0">Ko darbinieks sūta, un ko saņem atbildē</p><div class="u-card smc">${it(SMS_A)}</div>
+    <p class="u-cap0">Ko sistēma sūta pati</p><div class="u-card smc">${it(SMS_B)}</div>`;
+}
 function settingsScreen() {
   if (!S.set || S.set === 'wrk') S.set = 'obj';
   go(async v => { const me = topScr();
