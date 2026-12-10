@@ -573,7 +573,7 @@ function obCard(o, wd, isT) {
     const miss = G.filter(p => p.s === 'nav' && p.phone && !S.sent[o.anorm + '|' + p.phone]);
     const rows = G.map(p => { const i = P.indexOf(p), key = o.anorm + '|' + (p.phone || p.v || i), sent = !!S.sent[o.anorm + '|' + p.phone], [tx, wn] = pLine(p, wd, isT, sent), open = S.nb === key;
       const sms = canA && p.s === 'nav' && p.phone ? `<button type="button" class="or-sms" data-sms="${i}" aria-label="Nosūtīt atgādinājumu: ${esc(p.v || '')}" ${sent ? 'disabled' : ''}>${IC.user}</button>` : '';
-      const nb = canA && p.phone && (p.s === 'nav' || p.s === 'darba') ? `<button type="button" class="or-nb" data-nb="${esc(key)}" aria-expanded="${open}">Nav bijis</button>` : '';
+      const nb = canA && p.phone && p.s === 'nav' ? `<button type="button" class="or-nb" data-nb="${esc(key)}" aria-expanded="${open}">Nav bijis</button>` : '';
       return `<div class="or-w"><i class="dt ${dotOf(p, wd)}"></i><span class="u-t"><b>${esc(p.v || AM[p.amats] || 'Darbinieks')}</b><small class="${wn ? 'warn' : ''}">${esc(tx)}</small></span>${sms}${nb}</div>`
         + (open ? `<div class="or-rs"><button type="button" data-rs="A:${i}"><i class="dt yl"></i>Atvaļinājumā</button><button type="button" data-rs="B:${i}"><i class="dt bl"></i>Slimības lapa</button><button type="button" data-rs="C:${i}"><i class="dt rd"></i>Apzināti</button></div>` : ''); }).join('');
     return `<div class="or-g"><b>${esc(GRP[k][1])} · ${G.length}</b>${canA && miss.length >= 2 ? `<button type="button" class="tb" data-all="${k}">Atgādināt visiem (${miss.length})</button>` : ''}</div>${rows}`; }).join('')}
