@@ -222,6 +222,7 @@ body.form .u-foot{background:linear-gradient(transparent,var(--u-surf) 30%)}
 .smc{padding:2px 16px}.smi{padding:12px 0;border-top:1px solid var(--u-line)}.smi:first-child{border-top:0}
 .smi code{display:inline-block;font:700 15px/1.3 ui-monospace,Menlo,monospace;color:var(--u-ink);overflow-wrap:anywhere}
 .smi p{margin:3px 0 8px;font:600 14px/1.35 var(--u-font);color:var(--u-ink-3)}
+.sml{margin-top:8px;min-height:44px}.sml0{margin:8px 0 4px!important;font:700 12.5px/1.3 var(--u-font)!important}
 .smb{background:var(--u-field);border-radius:12px;padding:10px 12px;font:500 14px/1.4 var(--u-font);color:var(--u-ink-2);white-space:pre-line;overflow-wrap:anywhere}
 .or-op{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:40px;margin-top:2px;border:0;border-top:1px solid var(--u-line);background:none;color:var(--u-brand);font:800 14px/1.2 var(--u-font);cursor:pointer}
 .vcol{display:flex;flex-direction:column;gap:14px}.vcol8{display:flex;flex-direction:column;gap:8px}
@@ -1224,29 +1225,51 @@ async function drawSmsScr(v, st) {
 /* ---------- Iestatījumi (admin, no «⋯»): objektu kodi, SMS un atgādinājumi, SMS teksti ---------- */
 /* ---------- SMS saraksts: tikai skatīšanās (komandas un atbildes) ---------- */
 const SMS_A = [
-  ['START 104', 'Sāku darbu objektā ar kodu 104', '{adrese}\nDarbā no 07:42\nBeigās sūti STOP'],
-  ['STOP', 'Beidzu darbu', '{adrese}\nBeigts 15:30 (7 h 48 m)'],
-  ['STOP 17:30', 'Beidzu darbu citā laikā — laiks tiek labots', '{adrese}\nBeigts 17:30'],
-  ['?', 'Kur esmu atzīmēts', '{adrese}\nDarbā kopš 07:42\nBeigās sūti STOP'],
-  ['STUNDAS', 'Mani nostrādātie laiki', 'Stundas šomēnes un iepriekšējā mēnesī'],
-  ['VAKAR 8-17', 'Vakar aizmirsu atzīmēties — pieteikums vadītājam', 'Pieņemts, nodots vadītājam apstiprināšanai'],
-  ['SLIMS', 'Slimības lapa — vadītājs saņem paziņojumu', 'Pieņemts, vadītājs informēts'],
-  ['ATV 12.12-20.12', 'Atvaļinājuma pieteikums', 'Pieņemts, nodots apstiprināšanai'],
-  ['BOJ 104 nedeg lampa', 'Bojājums objektā — ziņa vadītājam', 'Bojājums nodots vadītājam'],
-  ['JA / NE', 'Atbilde uz aizvietošanas SMS', 'Paldies, atbilde saņemta']];
+  ['START 104', 'Sāku darbu objektā ar kodu 104', ['start_ok']],
+  ['STOP', 'Beidzu darbu', ['stop_ok']],
+  ['STOP 17:30', 'Beidzu darbu citā laikā — laiks tiek labots', null, '{adrese}\nBeigts 17:30'],
+  ['?', 'Kur esmu atzīmēts', ['stat_darba']],
+  ['STUNDAS', 'Mani nostrādātie laiki', ['stundas']],
+  ['VAKAR 8-17', 'Vakar aizmirsu atzīmēties — pieteikums vadītājam', ['labot_ok']],
+  ['SLIMS', 'Slimības lapa — vadītājs saņem paziņojumu', ['slims_ok']],
+  ['ATV 12.12-20.12', 'Atvaļinājuma pieteikums', ['atv_ok']],
+  ['BOJ 104 nedeg lampa', 'Bojājums objektā — ziņa vadītājam', ['boj_ok']],
+  ['JA / NE', 'Atbilde uz aizvietošanas SMS', ['ja_ok', 'ne_ok']]];
 const SMS_B = [
-  ['Darba dienās 07:30', 'Ja vēl neesi atzīmējies', '{adrese}\nNeesi atzīmējies.\nSūti: START 104'],
-  ['Pēc parastā beigu laika + 1 h', 'Ja darbs vēl nav beigts', 'Neaizmirsi STOP? Ja jau beidzi, sūti STOP vai STOP 15:30.'],
-  ['Darba dienās 20:00', 'Ja vēl esi atzīmēts darbā', '{adrese}\nVēl darbā? Ja beidzi, sūti STOP'],
-  ['Vadītāja poga', 'Vadītājs atgādina ar pogu (viens cilvēks vai visi)', '{adrese}\nNeesi atzīmējies.\nSūti: START 104'],
-  ['Jauns darbinieks', 'Vienreiz: sveiciens ar komandām un objektu kodiem', 'Sveiks! Sāc: START kods. Beidz: STOP. Objekti un kodi…'],
-  ['Objektu maiņa', 'Mainot darbinieka objektus', 'Īsa ziņa ar jaunajiem objektiem un kodiem'],
-  ['Aizvietošanas plāns', 'Brigādei: adreses un START kodi (ja ieslēgts)', 'Adreses, START kodi, atbildei JA / NE']];
-function drawSmsList(v) {
-  const it = (a) => a.map(x => `<div class="smi"><code>${esc(x[0])}</code><p>${esc(x[1])}</p><div class="smb">${esc(x[2])}</div></div>`).join('');
-  v.innerHTML = scrHead() + `<div><h1 class="u-h1">SMS saraksts</h1><p class="u-sub">Tikai skatīšanās</p></div>
+  ['Darba dienās 07:30', 'Ja vēl neesi atzīmējies', ['rem_start']],
+  ['Pēc parastā beigu laika + 1 h', 'Ja darbs vēl nav beigts', ['rem_stop']],
+  ['Darba dienās 20:00', 'Ja vēl esi atzīmēts darbā', ['rem_vakars']],
+  ['Vadītāja poga', 'Vadītājs atgādina ar pogu (viens cilvēks vai visi). Teksts tas pats, kas 07:30', ['rem_start']],
+  ['Jauns darbinieks', 'Vienreiz: sveiciens ar komandām un objektu kodiem', null, 'Sveiks! Sāc: START kods. Beidz: STOP. Objekti un kodi…'],
+  ['Objektu maiņa', 'Mainot darbinieka objektus', null, 'Īsa ziņa ar jaunajiem objektiem un kodiem'],
+  ['Aizvietošanas plāns', 'Brigādei: adreses un START kodi (ja ieslēgts)', null, 'Adreses, START kodi, atbildei JA / NE']];
+const SMS_SAMPLE = { adrese: 'Brīvības 110', kods: '104', amats: 'apkopējs', laiks: '07:42', sak: '07:42', beidz: '15:30', ilgums: '7 h 48 m', datums: '12.12.', slimiba_lidz: '', tavi_kodi: '104, 105', sis_h: '120', sis_d: '15', iepr_h: '168', iepr_d: '21', bez_stop: '0', vaditajs_tel: '+37120000000' };
+function tplR(src, v) { const has = (k) => Object.prototype.hasOwnProperty.call(v, k);
+  return String(src || '').split('\n').filter(l => { const K = [...l.matchAll(/\{(\w+)\}/g)].map(m => m[1]).filter(has); return !K.length || K.some(k => String(v[k]) !== ''); })
+    .map(l => l.replace(/\{(\w+)\}/g, (m, k) => has(k) ? String(v[k]) : m)).join('\n').trim(); }
+const smsSeg = (n) => !n ? 0 : n <= 160 ? 1 : Math.ceil(n / 153);
+async function drawSmsList(v) {
+  const adm = can(3), me = topScr();
+  if (adm && !S.TX) { v.innerHTML = scrHead() + SKEL; try { S.TX = await api('smsTxt'); } catch (err) { S.TX = null; } if (topScr() !== me) return; }
+  const T = {}; if (adm && S.TX) S.TX.tpl.forEach(t => T[t.k] = t);
+  const body = (k) => { const t = T[k]; return `<div class="smb">${esc(t.olv || t.lv)}</div>${adm ? `<button type="button" class="u-btn line sml" data-ed="${k}">${t.olv ? 'Labot (mainīts)' : 'Labot'}</button>` : ''}`; };
+  const it = (a) => a.map(x => `<div class="smi"><code>${esc(x[0])}</code><p>${esc(x[1])}</p>${x[2] && x[2].every(k => T[k]) ? x[2].map(k => (x[2].length > 1 ? `<p class="sml0">${esc(T[k].label)}</p>` : '') + body(k)).join('') : `<div class="smb">${esc(x[3] || 'Atbilde ar to pašu tekstu')}</div>`}</div>`).join('');
+  v.innerHTML = scrHead() + `<div><h1 class="u-h1">SMS saraksts</h1><p class="u-sub">${adm ? 'Tekstus var labot' : 'Tikai skatīšanās'}</p></div>
     <p class="u-cap0">Ko darbinieks sūta, un ko saņem atbildē</p><div class="u-card smc">${it(SMS_A)}</div>
     <p class="u-cap0">Ko sistēma sūta pati</p><div class="u-card smc">${it(SMS_B)}</div>`;
+  v.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => smsEdit(T[b.dataset.ed], v));
+}
+function smsEdit(t, v) {
+  const cur = t.olv || t.lv, s = sheet(`<div class="hd"><h3>${esc(t.label)}</h3>${XB()}</div><div class="vcol">
+    <label class="u-field"><span>Teksts</span><textarea class="u-input" id="seT" rows="5" maxlength="320" style="min-height:120px;height:auto;padding:12px 14px">${esc(cur)}</textarea></label>
+    ${t.vars.length ? `<div class="u-field"><span>Mainīgie (pieskaries, lai ievietotu)</span><div class="u-chips" id="seV">${t.vars.map(x => `<button type="button" class="u-chip" data-v="${esc(x)}">{${esc(x)}}</button>`).join('')}</div></div>` : ''}
+    <div class="u-field"><span>Paraugs (Brīvības 110, kods 104)</span><div class="smb" id="sePv"></div><p class="hint" id="seC"></p></div>
+    <button type="button" class="u-btn" id="seSave">Saglabāt</button><button type="button" class="u-btn line" id="seRst">Atjaunot noklusēto</button></div>`);
+  const ta = $('seT'), upd = () => { const p = tplR(ta.value, SMS_SAMPLE), g = gsmT(p); $('sePv').textContent = p || '—'; $('seC').textContent = g.length + ' zīmes · ' + smsSeg(g.length) + ' SMS (latviešu burti sūtot kļūst par parastajiem)'; }; upd(); ta.oninput = upd;
+  s.querySelectorAll('[data-v]').forEach(b => { b.onmousedown = (e) => e.preventDefault(); b.onclick = () => { const ins = '{' + b.dataset.v + '}', a = ta.selectionStart == null ? ta.value.length : ta.selectionStart, z = ta.selectionEnd == null ? a : ta.selectionEnd; ta.value = ta.value.slice(0, a) + ins + ta.value.slice(z); ta.focus(); ta.setSelectionRange(a + ins.length, a + ins.length); upd(); }; });
+  const save = async (btn, lv) => { busy(btn, 'Saglabā…'); try { const tpl = {}, cmds = {}; S.TX.tpl.forEach(x => { const l = x.k === t.k ? lv : x.olv; if (l || x.oru) tpl[x.k] = { lv: l, ru: x.oru }; }); S.TX.cmds.forEach(c => cmds[c.k] = c.extra);
+    const r = await api('smsTxtSave', { tpl, cmds }); S.TX = { tpl: r.tpl, cmds: r.cmds }; closeSheet(); toast('Saglabāts'); drawSmsList(v); } catch (err) { toast(err.message, 'err'); unbusy(btn); } };
+  $('seSave').onclick = (e) => save(e.target, ta.value.trim()); $('seRst').onclick = (e) => { if (confirm('Atjaunot noklusēto tekstu?')) save(e.target, ''); };
 }
 function settingsScreen() {
   if (!S.set || S.set === 'wrk') S.set = 'obj';
