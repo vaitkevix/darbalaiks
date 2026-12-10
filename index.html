@@ -192,7 +192,11 @@ body.form .u-foot{background:linear-gradient(transparent,var(--u-surf) 30%)}
 .olg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;font:600 12.5px/1.3 var(--u-font);color:var(--u-ink-2)}.olg span{display:inline-flex;align-items:center;gap:6px}
 .dt{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block;box-sizing:border-box;background:var(--u-ink-3);opacity:.5}
 .dt.g{background:#3B9A4A;opacity:1}.dt.gr{background:transparent;border:2.5px solid #3B9A4A;opacity:1}.dt.rd{background:#E24B4A;opacity:1}.dt.yl{background:#EFB92E;opacity:1}.dt.bl{background:#378ADD;opacity:1}
-.ofl{display:flex;flex-wrap:wrap;gap:8px}.ofl .u-chip{min-height:40px}
+.ofl{display:flex;flex-wrap:wrap;gap:8px}.ofl .u-chip{min-height:44px}
+.dnav{display:flex;align-items:center;gap:8px}.dn{flex:none;width:48px;height:48px;border:1px solid var(--u-line);border-radius:12px;background:var(--u-surf);color:var(--u-ink);display:grid;place-items:center;cursor:pointer;padding:0}.dn.nx svg{transform:rotate(180deg)}.dn[disabled]{opacity:.35;cursor:default}
+.dl{flex:1;min-width:0;height:48px;border:1px solid var(--u-line);border-radius:12px;background:var(--u-surf);color:var(--u-ink);display:flex;align-items:center;justify-content:center;gap:8px;font:800 16px/1 var(--u-font);cursor:pointer;padding:0 8px}.dl svg{width:20px;height:20px;flex:none;color:var(--u-ink-3)}
+.dt0{flex:none;height:48px;padding:0 16px;border:0;border-radius:12px;background:var(--u-dark);color:var(--u-on-dark);font:800 15px/1 var(--u-font);cursor:pointer}
+#oL{display:flex;flex-direction:column;gap:14px}
 .or{background:var(--u-surf);border:1px solid var(--u-line);border-radius:14px;overflow:hidden}
 .or+.or{margin-top:8px}
 .or-h{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:88px;padding:12px 16px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -514,10 +518,12 @@ function vadList() { return [...new Set(S.D.objekti.map(o => o.vaditajs || ''))]
 const inW = (o) => o.uzk.statuss === 'darba' || o.set.statuss === 'darba';
 function objBase() { const VAD = vadList(); if (S.vad == null) S.vad = ls.get('dl_vad') || ''; if (S.vad && !VAD.includes(S.vad === '-' ? '' : S.vad)) S.vad = '';
   return S.vad ? S.D.objekti.filter(o => (o.vaditajs || '') === (S.vad === '-' ? '' : S.vad)) : S.D.objekti.slice(); }
-const FL = () => ({ all: 'Visi', darba: 'Darbā', miss: 'Kas nav atnācis', ok: 'Kārtībā', bez: 'Bez darbinieka' });
-function filterLabel() { const P = []; if (S.f && S.f !== 'all') P.push(FL()[S.f]); if (S.vad) P.push(S.vad === '-' ? 'Bez vadītāja' : S.vad); if (S.q) P.push('«' + S.q + '»'); return P.join(' · '); }
+const FL = () => ({ all: 'Visi', darba: 'Darbā', miss: 'Nav atzīmējušies', bijis: 'Bijis darbā', ok: 'Kārtībā', bez: 'Bez darbinieka' });
+function filterLabel() { const P = []; if (S.f === 'bez') P.push(FL().bez); if (S.vad) P.push(S.vad === '-' ? 'Bez vadītāja' : S.vad); return P.join(' · '); }
 function objFilter(B0) { let L = B0.slice(); const q = (S.q || '').toLowerCase();
-  if (S.f === 'miss') L = L.filter(o => hasNav(o, dow(S.day) <= 5)); if (S.f === 'ok') L = L.filter(o => !o.trukst && !o.bez); if (S.f === 'bez') L = L.filter(o => o.bez && !o.trukst); if (S.f === 'darba') L = L.filter(inW);
+  const wdF = dow(S.day) <= 5, PP = (o) => o.ppl || [], dar = (o) => PP(o).some(p => p.s === 'darba');
+  if (S.f === 'miss') L = L.filter(o => hasNav(o, wdF)); if (S.f === 'ok') L = L.filter(o => PP(o).length && !hasNav(o, wdF)); if (S.f === 'bez') L = L.filter(o => o.bez && !o.trukst); if (S.f === 'darba') L = L.filter(dar);
+  if (S.f === 'bijis') L = L.filter(o => PP(o).some(p => p.s === 'beidza') && !hasNav(o, wdF) && !dar(o));
   if (q) L = L.filter(o => (o.adrese + ' ' + o.kods + ' ' + o.vaditajs).toLowerCase().includes(q));
   const wd = dow(S.day) <= 5, rk = (o) => ({ warn: 0, '': 2, ok: 1, info: 1 })[objBadge(o, wd)[0]];   // problēmas augšā
   return L.sort((a, b) => (isMine(b) - isMine(a)) || (rk(a) - rk(b)) || a.adrese.localeCompare(b.adrese, 'lv')); }
@@ -594,53 +600,68 @@ function obCard(o, wd, isT) {
     <button type="button" class="or-op" data-open="${esc(o.anorm)}">Atvērt objektu</button></div>`;
   return `<div class="or"><button type="button" class="or-h" data-t="${esc(o.anorm)}" aria-expanded="${on}"><span class="a"><b>${esc(o.adrese)}</b><small>kods ${esc(o.kods)}</small></span><span class="or-r">${rowDots}</span></button>${panel}</div>`;
 }
-function drawObj(v) {
+const FLT = [['all', 'Visi'], ['miss', 'Nav atzīmējušies'], ['darba', 'Darbā'], ['bijis', 'Bijis darbā'], ['ok', 'Kārtībā']];
+function objCnt(B0, wd) { const P = (o) => o.ppl || [], nav = (o) => hasNav(o, wd), dar = (o) => P(o).some(p => p.s === 'darba'), bij = (o) => P(o).some(p => p.s === 'beidza') && !nav(o) && !dar(o), ok = (o) => P(o).length && !nav(o);
+  return { all: B0.length, miss: B0.filter(nav).length, darba: B0.filter(dar).length, bijis: B0.filter(bij).length, ok: B0.filter(ok).length, bez: B0.filter(o => o.bez && !o.trukst).length }; }
+const dayLbl = (d) => d === S.D.today ? 'Šodien' : d === addDays(S.D.today, -1) ? 'Vakar' : dayD(d).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+function objListHtml() {
   const D = S.D, wd = dow(S.day) <= 5, isT = S.day === D.today, B0 = objBase(), L = objFilter(B0);
-  S.cnt = { all: B0.length, darba: B0.filter(inW).length, miss: B0.filter(o => hasNav(o, wd)).length, ok: B0.filter(o => !o.trukst && !o.bez).length, bez: B0.filter(o => o.bez && !o.trukst).length };
   const nM = L.filter(isMine).length, secs = nM && nM < L.length, gw = D.varteja, gwOk = gw.iestatita && gw.ping, fl = filterLabel();
   const row = (o) => { const [bc, bt] = objBadge(o, wd); return `<button type="button" class="u-row" data-o="${esc(o.anorm)}"><span class="u-t"><b>${esc(o.adrese)}</b><small class="one">${esc(objLine(o, wd, isT))}</small></span><span class="u-badge ${bc}">${esc(bt)}</span></button>`; };
   /* Pa cilvēkam (boot o.ppl): viena kartīte objektam — adrese + kods, zem tās katrs darbinieks ar savu statusu un laiku */
   const card = (cap, A) => A.some(o => Array.isArray(o.ppl)) ? (cap ? `<p class="u-cap secp">${esc(cap)}</p>` : '') + A.map(o => Array.isArray(o.ppl) ? obCard(o, wd, isT) : `<div class="u-card">${row(o)}</div>`).join('')
     : `<div class="u-card">${cap ? `<p class="u-cap">${esc(cap)}</p>` : ''}${A.map(row).join('')}</div>`;
-  const now = new Date(), hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-  v.innerHTML = `<div><h1 class="u-h1">Objekti</h1><p class="u-sub">${esc(lvLong(S.day))}${isT ? ' · ' + hm : ''}</p></div>
-    <p class="olg" aria-label="Apzīmējumi"><span><i class="dt g"></i>darbā</span><span><i class="dt gr"></i>beidzis</span><span><i class="dt rd"></i>nav bijis</span><span><i class="dt yl"></i>atvaļinājumā</span><span><i class="dt bl"></i>slimības lapa</span></p>
-    <div class="ofl u-chips" id="oF"><button type="button" class="u-chip" data-fl="all" aria-pressed="${(S.f || 'all') === 'all'}">Visi ${S.cnt.all}</button><button type="button" class="u-chip" data-fl="miss" aria-pressed="${S.f === 'miss'}">Nav atzīmējušies ${S.cnt.miss}</button></div>
-    ${can(2) && !gwOk ? `<div class="u-note warn">${IC.alert}<span>${gw.iestatita ? 'SMS telefons vēl nav sūtījis ziņas — pārbaudiet SMS Gateway telefonā' : 'SMS vārteja vēl nav pieslēgta'}</span></div>` : ''}
+  return `${can(2) && !gwOk ? `<div class="u-note warn">${IC.alert}<span>${gw.iestatita ? 'SMS telefons vēl nav sūtījis ziņas — pārbaudiet SMS Gateway telefonā' : 'SMS vārteja vēl nav pieslēgta'}</span></div>` : ''}
     ${can(2) ? '<div id="gaidaBox" hidden></div>' : ''}
-    ${!isT ? `<div class="u-note info">${IC.cal}<span>${esc(lvLong(S.day))}</span><button type="button" class="nb" id="toToday">Uz šodienu</button></div>` : ''}
     ${fl ? `<div class="u-note info">${IC.filter}<span>Rāda: ${esc(fl)} · ${L.length}</span><button type="button" class="nb" id="fClr">Rādīt visus</button></div>` : ''}
-    ${!L.length ? `<div class="u-card pad"><p class="emp">${D.objekti.length ? 'Nekas neatbilst' : 'Darba laikam vēl nav objektu.' + (can(3) ? ' Iestatījumos piešķiriet objektiem SMS kodus.' : '')}</p></div>`
+    ${!L.length ? `<div class="u-card pad"><p class="emp">${!D.objekti.length ? 'Darba laikam vēl nav objektu.' + (can(3) ? ' Iestatījumos piešķiriet objektiem SMS kodus.' : '') : S.q ? 'Neviena adrese neatbilst «' + esc(S.q) + '»' : S.f === 'miss' ? 'Visi ir atzīmējušies' : S.f === 'darba' ? 'Šobrīd neviens nav darbā' : S.f === 'bijis' ? 'Nav objektu, kur darbs jau beigts' : S.f === 'ok' ? 'Nav objektu bez problēmām' : 'Nekas neatbilst'}</p></div>`
       : secs ? card('Mani objekti' + ' · ' + nM, L.slice(0, nM)) + card('Pārējie objekti' + ' · ' + (L.length - nM), L.slice(nM)) : card('', L)}
-    ${can(2) ? `<div class="u-foot"><button type="button" class="u-btn line" id="oMiss">${S.f === 'miss' ? IC.people + 'Rādīt visus objektus' : IC.search + 'Kas vēl nav atnācis?'}</button>${isT ? `<button type="button" class="u-btn" id="oRem">${IC.chat}Sūtīt SMS atgādinājumu</button>` : ''}</div>` : ''}`;
-  v.querySelectorAll('[data-o]').forEach(b => b.onclick = () => objScreen(b.dataset.o));
-  v.querySelectorAll('[data-fl]').forEach(b => b.onclick = () => { S.f = b.dataset.fl; drawObj(v); });
-  v.querySelectorAll('[data-t].or-h').forEach(b => b.onclick = () => { S.open = S.open === b.dataset.t ? '' : b.dataset.t; S.nb = ''; drawObj(v); });
-  v.querySelectorAll('[data-open]').forEach(b => b.onclick = () => objScreen(b.dataset.open));
+    ${can(2) && isT ? `<div class="u-foot"><button type="button" class="u-btn" id="oRem">${IC.chat}Sūtīt SMS atgādinājumu</button></div>` : ''}`;
+}
+function bindObj(root, v) {
+  root.querySelectorAll('[data-o]').forEach(b => b.onclick = () => objScreen(b.dataset.o));
+  root.querySelectorAll('[data-t].or-h').forEach(b => b.onclick = () => { S.open = S.open === b.dataset.t ? '' : b.dataset.t; S.nb = ''; drawObj(v); });
+  root.querySelectorAll('[data-open]').forEach(b => b.onclick = () => objScreen(b.dataset.open));
   const ofP = (b) => { const o = S.D.objekti.find(x => x.anorm === S.open); return o ? [o, o.ppl[+b.dataset.sms >= 0 ? +b.dataset.sms : 0]] : []; };
-  v.querySelectorAll('[data-sms]').forEach(b => b.onclick = async () => { const [o, p] = ofP(b); if (!p) return; busy(b, '…');
+  root.querySelectorAll('[data-sms]').forEach(b => b.onclick = async () => { const [o, p] = ofP(b); if (!p) return; busy(b, '…');
     try { await api('atgadinat', { anorm: o.anorm, amats: ppAm(p) === 'set' ? 'set' : 'uzk', phone: p.phone }); S.sent[o.anorm + '|' + p.phone] = 1; toast('Atgādinājums nosūtīts'); drawObj(v); } catch (err) { toast(err.message, 'err'); unbusy(b); } });
-  v.querySelectorAll('[data-all]').forEach(b => b.onclick = async () => { const o = S.D.objekti.find(x => x.anorm === S.open); if (!o) return;
+  root.querySelectorAll('[data-all]').forEach(b => b.onclick = async () => { const o = S.D.objekti.find(x => x.anorm === S.open); if (!o) return;
     const T = o.ppl.filter(p => ppAm(p) === b.dataset.all && p.s === 'nav' && p.phone && !S.sent[o.anorm + '|' + p.phone]); if (!T.length) return;
     if (!confirm('Sūtīt SMS atgādinājumu: ' + T.length + '?')) return; busy(b, 'Sūta…'); let n = 0, e = 0;
     for (const p of T) { try { await api('atgadinat', { anorm: o.anorm, amats: ppAm(p) === 'set' ? 'set' : 'uzk', phone: p.phone }); S.sent[o.anorm + '|' + p.phone] = 1; n++; } catch (err) { e++; } }
     toast('Nosūtīts: ' + n + (e ? ' · kļūdas: ' + e : ''), e && !n ? 'err' : ''); drawObj(v); });
-  v.querySelectorAll('[data-nb]').forEach(b => b.onclick = () => { S.nb = S.nb === b.dataset.nb ? '' : b.dataset.nb; drawObj(v); });
-  v.querySelectorAll('[data-rs]').forEach(b => b.onclick = async () => { const [t, i] = b.dataset.rs.split(':'), o = S.D.objekti.find(x => x.anorm === S.open), p = o && o.ppl[+i]; if (!p) return;
+  root.querySelectorAll('[data-nb]').forEach(b => b.onclick = () => { S.nb = S.nb === b.dataset.nb ? '' : b.dataset.nb; drawObj(v); });
+  root.querySelectorAll('[data-rs]').forEach(b => b.onclick = async () => { const [t, i] = b.dataset.rs.split(':'), o = S.D.objekti.find(x => x.anorm === S.open), p = o && o.ppl[+i]; if (!p) return;
     if (t === 'A') return prombScreen({ vards: p.v, phone: p.phone, tips: 'A' });
     if (t === 'C') return prombScreen({ vards: p.v, phone: p.phone });
     busy(b, '…'); try { await api('promb', { vards: p.v, phone: p.phone, tips: 'B', no: S.D.today, lidz: '' }); toast(p.v + ' — slimības lapa no šodienas'); S.nb = ''; await load(); } catch (err) { toast(err.message, 'err'); unbusy(b); } });
-  const tt = $('toToday'); if (tt) tt.onclick = async () => { S.day = S.D.today; await load().catch(err => toast(err.message, 'err')); };
-  const fc = $('fClr'); if (fc) fc.onclick = () => { S.f = 'all'; S.q = ''; S.vad = ''; ls.set('dl_vad', ''); drawObj(v); };
-  const om = $('oMiss'); if (om) om.onclick = () => { S.f = S.f === 'miss' ? 'all' : 'miss'; drawObj(v); scrollTo(0, 0); };
+  const fc = $('fClr'); if (fc) fc.onclick = () => { S.f = 'all'; ls.set('dl_f', 'all'); S.q = ''; S.vad = ''; ls.set('dl_vad', ''); drawObj(v); };
   const orm = $('oRem'); if (orm) orm.onclick = () => remindAll(orm);
   if (can(2)) gaidaCard();
+}
+function drawObj(v) {
+  const D = S.D, wd = dow(S.day) <= 5, isT = S.day === D.today;
+  if (!S.fInit) { S.fInit = 1; S.f = FLT.some(x => x[0] === ls.get('dl_f')) ? ls.get('dl_f') : 'all'; }
+  S.cnt = objCnt(objBase(), wd);
+  const now = new Date(), hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  v.innerHTML = `<div><h1 class="u-h1">Objekti</h1><p class="u-sub">${isT ? 'Šodien, ' + esc(lvLong(S.day)) + ' · ' + hm : esc(lvLong(S.day))}</p></div>
+    <div class="dnav"><button type="button" class="dn" id="dPrev" aria-label="Iepriekšējā diena">${IC.back}</button><button type="button" class="dl" id="dPick" aria-label="Izvēlēties dienu">${IC.cal}<span>${esc(dayLbl(S.day))}</span></button><button type="button" class="dn nx" id="dNext" aria-label="Nākamā diena" ${S.day >= D.today ? 'disabled' : ''}>${IC.back}</button>${!isT ? `<button type="button" class="dt0" id="toToday">Šodien</button>` : ''}</div>
+    <label class="fi srch">${IC.search}<input class="u-input" id="oQ" type="search" placeholder="Meklēt adresi" value="${esc(S.q || '')}" aria-label="Meklēt adresi" autocomplete="off"></label>
+    <div class="ofl u-chips" id="oF">${FLT.map(([k, t]) => `<button type="button" class="u-chip" data-fl="${k}" aria-pressed="${S.f === k}">${t} ${S.cnt[k]}</button>`).join('')}</div>
+    <p class="olg" aria-label="Apzīmējumi"><span><i class="dt g"></i>darbā</span><span><i class="dt gr"></i>beidzis</span><span><i class="dt rd"></i>nav bijis</span><span><i class="dt yl"></i>atvaļinājumā</span><span><i class="dt bl"></i>slimības lapa</span></p>
+    <div id="oL">${objListHtml()}</div>`;
+  const setD = async (d) => { S.day = d > D.today ? D.today : d; await load().catch(err => toast(err.message, 'err')); };
+  $('dPrev').onclick = () => setD(addDays(S.day, -1)); $('dNext').onclick = () => { if (S.day < D.today) setD(addDays(S.day, 1)); };
+  $('dPick').onclick = daySheet; const tt = $('toToday'); if (tt) tt.onclick = () => setD(D.today);
+  v.querySelectorAll('[data-fl]').forEach(b => b.onclick = () => { S.f = b.dataset.fl; ls.set('dl_f', S.f); drawObj(v); });
+  $('oQ').oninput = () => { S.q = $('oQ').value; $('oL').innerHTML = objListHtml(); bindObj($('oL'), v); };
+  bindObj(v, v);
 }
 function findSheet() {
   const VAD = vadList(), c = S.cnt || {};
   sheet(`<div class="hd"><h3>Meklēt un filtrēt</h3>${XB()}</div><div class="vcol">
     <label class="fi srch">${IC.search}<input class="u-input" id="fq" type="search" placeholder="Adrese, kods vai vadītājs" value="${esc(S.q)}" aria-label="Meklēt"></label>
-    <div class="u-field"><span>Statuss</span><div class="u-chips" id="fF">${['all', 'darba', 'miss', 'ok', 'bez'].map(k => `<button type="button" class="u-chip" data-f="${k}" aria-pressed="${(S.f || 'all') === k}">${esc(FL()[k])} · ${c[k] || 0}</button>`).join('')}</div></div>
+    <div class="u-field"><span>Statuss</span><div class="u-chips" id="fF">${['all', 'miss', 'darba', 'bijis', 'ok', 'bez'].map(k => `<button type="button" class="u-chip" data-f="${k}" aria-pressed="${(S.f || 'all') === k}">${esc(FL()[k])} · ${c[k] || 0}</button>`).join('')}</div></div>
     ${VAD.length > 1 ? `<label class="u-field"><span>Objektu vadītājs</span><select class="u-input" id="fV"><option value="">Visi vadītāji</option>${VAD.map(x => `<option value="${esc(x || '-')}" ${S.vad === (x || '-') ? 'selected' : ''}>${esc(x ? (isMine({ vaditajs: x }) ? 'Mani · ' + x : x) : 'Bez vadītāja')}</option>`).join('')}</select></label>` : ''}
     <button type="button" class="u-btn" data-x>Rādīt</button></div>`);
   const re = () => { if (!topScr() && S.tab === 'obj') drawObj($('view')); };
