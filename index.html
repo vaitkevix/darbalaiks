@@ -1208,7 +1208,7 @@ function wkBody() {
   if (W && S.wSel) wkCardHtml($('wSide'), S.wSel, true);
 }
 async function wkAfter(msg) { toast(msg); S.needLoad = 1; S.I = null; await wkLoad().catch(() => 0); if (S.D) S.D.wkGaida = S.WK.cnt.gaidaDarb || 0; if (topScr()) render(); else if (S.tab === 'wrk') drawWrk($('view')); }
-async function wkApprove(r, b) { if (b) busy(b, '…'); try { await api('wkApprove', { phone: r.phone, anorm: r.anorm }); await wkAfter((r.vards || r.phone) + ' — apstiprināts'); } catch (err) { toast(err.message, 'err'); if (b) unbusy(b); } }
+async function wkApprove(r, b) { if (b) busy(b, '…'); try { const x = await api('wkApprove', { phone: r.phone, anorm: r.anorm }); await wkAfter((r.vards || r.phone) + ' — apstiprināts' + (x && x.sms ? ', SMS ar instrukciju nosūtīts' : '')); } catch (err) { toast(err.message, 'err'); if (b) unbusy(b); } }
 /* «Nestrādā šeit» → Mainīt objektu / Mainīt amatu / Noņemt no šī objekta / Atcelt. keep = labošana kartītē (amata maiņa statusu nemaina) */
 function wkNoSheet(r, mode, keep) {
   const head = `<div class="hd"><h3>${mode === 'obj' ? 'Mainīt objektu' : mode === 'role' ? 'Mainīt amatu' : mode === 'rm' ? 'Noņemt no objekta' : 'Nestrādā šeit'}</h3>${XB()}</div><p class="shsub">${esc(r.vards || r.phone)} · ${esc(r.adrese)}</p>`;
