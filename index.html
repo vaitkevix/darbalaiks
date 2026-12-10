@@ -309,6 +309,8 @@ input[type=checkbox],input[type=radio],.checks input{accent-color:var(--u-brand)
 .wk-nm{border:0;background:none;padding:0;color:var(--u-ink);font:800 15px/1.3 var(--u-font);cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--u-line);text-underline-offset:3px}
 .wk-ta{white-space:nowrap;text-align:right}.wk-ta .or-nb{min-height:44px;margin-left:6px}.or-nb.ok{background:var(--u-brand);border-color:var(--u-brand);color:#fff}
 .wk-sn{display:none!important}.split .wk-hn{display:none}.split .wk-sn{display:block!important}.split .wk-ta{white-space:normal;width:150px}.split .wk-ta .or-nb{display:flex;width:100%;justify-content:center;align-items:center;margin:0 0 6px}.split .wk-ta .or-nb:last-child{margin-bottom:0}.split .wk-t td{padding:10px 8px}
+.wk-gl{gap:12px}.wk-g{padding:0;overflow:hidden}.wk-gh{border-bottom:1px solid var(--u-line)}.wk-gh .chev{display:inline-flex;transform:rotate(180deg);color:var(--u-ink-3)}.wk-o{padding:12px 16px}.wk-o+.wk-o{border-top:1px solid var(--u-line)}.wk-oh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.wk-oh .u-t{min-width:0;display:flex;flex-direction:column;gap:2px}.wk-g .wk-gh{padding:14px 16px;width:100%}.wk-o .wk-a{margin-top:10px}
+.wk-a3{grid-template-columns:1fr 1fr}.wk-a3 .wk-rm{grid-column:1/-1;color:var(--u-red,#b42318)}.wk-t tr.wk-g1 td{border-top:2px solid var(--u-line)}.wk-gw{vertical-align:top!important}.imp-f{position:relative;cursor:pointer}.imp-w+.imp-w{border-top:1px solid var(--u-line);padding-top:10px}
 .wk-side{position:sticky;top:16px;display:flex;flex-direction:column;gap:14px}
 .wk-sh{display:flex;align-items:center;justify-content:space-between}.wk-h2{margin:0;font:800 22px/1.2 var(--u-font);overflow-wrap:anywhere}
 .op-l{max-height:min(46vh,420px);overflow:auto}
@@ -480,7 +482,7 @@ function moreMenu() {
     if (can(2)) { I.push(mRow('st', IC.people, 'Stundas pa vadītājiem')); I.push(mRow('csv', IC.grid, 'CSV fails')); } }
   if (t === 'sms' && can(2)) I.push(mRow('gw', IC.phone, !gw.iestatita ? 'SMS vārteja nav pieslēgta' : gw.ping ? 'SMS telefons pieslēgts' : 'SMS telefons vēl nav atsaucies',
     (gw.ping ? 'pēdējais signāls ' + lvS(gw.ping.slice(0, 10)) + ' ' + gw.ping.slice(11, 16) + ' · ' : '') + 'šodien ' + gw.ien + ' ien. · ' + gw.izej + ' izej.'));
-  if (t === 'wrk' && can(2)) { I.push(mRow('wnew', IC.plus, 'Jauns darbinieks')); if (can(3)) I.push(mRow('wimp', IC.file, 'Imports no Excel', 'Darbinieki un objektu piesaistes')); }
+  if (t === 'wrk' && can(2)) { I.push(mRow('wnew', IC.plus, 'Jauns darbinieks')); if (can(3)) I.push(mRow('wimp', IC.file, 'Imports no veidlapas', 'Darbinieki un viņu objekti')); }
   if (can(2)) I.push(mRow('smsl', IC.chat, 'SMS saraksts', 'Ko darbinieks sūta un ko saņem'));
   I.push(mRow('ref', IC.refresh, 'Atjaunot'));
   if (can(3)) I.push(mRow('set', IC.gear, 'Iestatījumi', 'Objektu SMS kodi, uzlīmes, SMS teksti'));
@@ -1144,91 +1146,79 @@ function composeScreen(kam0) {
   }, { form: 1 });
 }
 
-/* ---------- 12.6 Darbinieki: meklēšana + saraksts + «Jauns darbinieks» ---------- */
-/* ---------- Darbinieki: piesaistu apstiprināšana (gaida / apstiprināts / nestrādā), darbinieka kartīte, Excel imports ----------
-   Tikai apstiprināta piesaiste dod START, atgādinājumus un tabeli. Vadītājs lemj savos objektos, admins — visos. Apstiprinot SMS netiek sūtīta. */
+/* ---------- 12.6 Darbinieki: viena kartīte = viens darbinieks, iekšā viņa objekti (katram savs statuss un pogas) ----------
+   Tikai apstiprināta piesaiste dod START, atgādinājumus un tabeli. Vadītājs lemj savos objektos, admins — visos.
+   Katru piesaisti apstiprina atsevišķi (masveida apstiprināšanas nav). Apstiprinot SMS netiek sūtīta. */
 const WST = { gaida: ['warn', 'Gaida'], apstiprinats: ['ok', 'Apstiprināts'], nestrada: ['', 'Nestrādā'] };
 const WFL = [['gaida', 'Gaida'], ['apstiprinats', 'Apstiprināti'], ['nestrada', 'Nestrādā'], ['visi', 'Visi']];
 const wide = () => matchMedia('(min-width:1000px)').matches;
-const wkKey = (r) => r.phone + '|' + r.anorm;
 async function wkLoad() { S.WK = await api('wkList'); if (S.D) S.D.wkGaida = S.WK.cnt.gaidaDarb || 0; return S.WK; }
+/* filtrs darbojas pa piesaistēm; meklēšana pēc vārda/tālruņa atstāj visu darbinieku */
 function wkRowsF() {
   const R = (S.WK && S.WK.rows) || [], q = nrm(S.wq || ''), f = S.wf || 'visi';
-  return R.filter(r => (f === 'visi' || r.statuss === f) && (!q || nrm(r.vards + ' ' + r.phone + ' ' + r.adrese).includes(q)));
+  const hitW = new Set(q ? R.filter(r => nrm(r.vards + ' ' + r.phone).includes(q)).map(r => r.phone) : []);
+  return R.filter(r => (f === 'visi' || r.statuss === f) && (!q || hitW.has(r.phone) || nrm(r.adrese).includes(q)));
 }
+function wkGroups(L) { const G = [], m = {}; L.forEach(r => { let g = m[r.phone]; if (!g) { g = m[r.phone] = { phone: r.phone, vards: r.vards, aktivs: r.aktivs, R: [] }; G.push(g); } g.R.push(r); }); return G; }
 async function drawWrk(v) {
   if (!S.WK) { v.innerHTML = SKEL; await wkLoad(); if (S.tab !== 'wrk' || topScr()) return; }
-  if (!S.wf) S.wf = S.WK.cnt.gaida ? 'gaida' : 'visi'; if (!S.wSelK) S.wSelK = new Set();
+  if (!S.wf) S.wf = S.WK.cnt.gaida ? 'gaida' : 'visi';
   const c = S.WK.cnt, nG = c.gaida || 0;
   v.innerHTML = `<div><h1 class="u-h1">Darbinieki</h1><p class="u-sub">${nG ? esc(PLN(nG, ['piesaiste gaida', 'piesaistes gaida'])) + ' apstiprinājumu' : 'Visas piesaistes apstiprinātas'}</p></div>
     <label class="fi srch">${IC.search}<input class="u-input" id="wq" type="search" placeholder="Meklēt vārdu, tālruni vai adresi" value="${esc(S.wq || '')}" aria-label="Meklēt" autocomplete="off"></label>
     <div class="ofl u-chips" id="wF">${WFL.map(([k, t]) => `<button type="button" class="u-chip" data-wf="${k}" aria-pressed="${S.wf === k}">${t} ${c[k] || 0}</button>`).join('')}</div>
-    <div class="wk-lks"><button type="button" class="lnk" id="wAdd">${IC.plus}Jauns darbinieks</button>${can(3) ? `<button type="button" class="lnk" id="wImp">${IC.file}Imports no Excel</button>` : ''}</div>
+    <div class="wk-lks"><button type="button" class="lnk" id="wAdd">${IC.plus}Jauns darbinieks</button>${can(3) ? `<button type="button" class="lnk" id="wImp">${IC.file}Imports no veidlapas</button>` : ''}</div>
     <div id="wBody"></div>`;
   $('wq').oninput = () => { S.wq = $('wq').value; wkBody(); };
-  $('wF').onclick = (e) => { const b = e.target.closest('[data-wf]'); if (!b) return; S.wf = b.dataset.wf; S.wSelK.clear(); $('wF').querySelectorAll('[data-wf]').forEach(x => x.setAttribute('aria-pressed', x === b)); wkBody(); };
+  $('wF').onclick = (e) => { const b = e.target.closest('[data-wf]'); if (!b) return; S.wf = b.dataset.wf; $('wF').querySelectorAll('[data-wf]').forEach(x => x.setAttribute('aria-pressed', x === b)); wkBody(); };
   $('wAdd').onclick = () => workerScreen(null); const im = $('wImp'); if (im) im.onclick = () => impScreen();
   wkBody();
 }
 function wkBadge(r) { const [bc, bt] = WST[r.statuss] || ['', 'Nav objekta']; return `<span class="u-badge ${bc}">${esc(bt)}</span>`; }
-const wkSub = (r) => r.anorm ? [r.adrese, AM[r.amats] || '', r.kods ? 'kods ' + r.kods : ''].filter(Boolean).join(' · ') : 'nav objekta';
-function wkActs(r, i) {
-  if (!r.ed || !r.anorm) return '';
-  if (r.statuss === 'gaida') return `<div class="wk-a"><button type="button" class="u-btn green" data-ok="${i}">${IC.check}Apstiprināt</button><button type="button" class="u-btn line" data-no="${i}">Nestrādā šeit</button></div>`;
-  if (r.statuss === 'nestrada') return `<div class="wk-a one"><button type="button" class="u-btn line" data-ok="${i}">Atjaunot un apstiprināt</button></div>`;
+const wkSub = (r) => r.anorm ? [AM[r.amats] || '', r.kods ? 'kods ' + r.kods : ''].filter(Boolean).join(' · ') : 'nav objekta';
+function wkActs(r, i, pre) {
+  pre = pre || ''; if (!r.ed || !r.anorm) return '';
+  if (r.statuss === 'gaida') return `<div class="wk-a"><button type="button" class="u-btn green" data-${pre}ok="${i}">${IC.check}Apstiprināt</button><button type="button" class="u-btn line" data-${pre}no="${i}">Nestrādā šeit</button></div>`;
+  if (r.statuss === 'nestrada') return `<div class="wk-a one"><button type="button" class="u-btn line" data-${pre}ok="${i}">Atjaunot un apstiprināt</button></div>`;
   return '';
 }
 function wkBody() {
-  const box = $('wBody'); if (!box) return; const L = wkRowsF(), W = wide(), f = S.wf, nG = L.filter(r => r.statuss === 'gaida' && r.ed).length;
+  const box = $('wBody'); if (!box) return; const L = wkRowsF(), G = wkGroups(L), W = wide(), f = S.wf;
   const empty = `<div class="u-card pad"><p class="emp">${S.wq ? 'Nekas neatbilst «' + esc(S.wq) + '»' : f === 'gaida' ? 'Neviena piesaiste negaida apstiprinājumu' : f === 'nestrada' ? 'Nav atzīmētu «Nestrādā šeit»' : 'Nav darbinieku'}</p></div>`;
   let list;
-  if (!L.length) list = empty;
-  else if (W) {
-    const sel = S.wSelK, canSel = L.some(r => r.statuss === 'gaida' && r.ed);
-    list = `<div class="u-card wk-tc"><table class="tbl wk-t"><thead><tr>${canSel ? `<th class="ck"><input type="checkbox" id="wAllCk" aria-label="Atzīmēt visus gaidošos"></th>` : ''}<th>Darbinieks</th><th>Objekts</th><th class="wk-hn">Amats</th><th>Statuss</th><th></th></tr></thead><tbody>
-      ${L.map((r, i) => `<tr class="${S.wSel === r.phone ? 'on' : ''}">${canSel ? `<td class="ck">${r.statuss === 'gaida' && r.ed ? `<input type="checkbox" data-ck="${i}" ${sel.has(wkKey(r)) ? 'checked' : ''} aria-label="Atzīmēt ${esc(r.vards || r.phone)}">` : ''}</td>` : ''}
-        <td><button type="button" class="wk-nm" data-card="${esc(r.phone)}">${esc(r.vards || r.phone)}</button><small>${esc(r.phone)}</small></td>
+  if (!G.length) list = empty;
+  else if (W) list = `<div class="u-card wk-tc"><table class="tbl wk-t"><thead><tr><th>Darbinieks</th><th>Objekts</th><th class="wk-hn">Amats</th><th>Statuss</th><th></th></tr></thead><tbody>
+      ${G.map(g => g.R.map((r, j) => { const i = L.indexOf(r);
+        return `<tr class="${S.wSel === g.phone ? 'on' : ''}${j === 0 ? ' wk-g1' : ''}">${j === 0 ? `<td rowspan="${g.R.length}" class="wk-gw"><button type="button" class="wk-nm" data-card="${esc(g.phone)}">${esc(g.vards || g.phone)}</button><small>${esc(g.phone)}</small></td>` : ''}
         <td>${r.anorm ? esc(r.adrese) + (r.kods ? `<small>kods ${esc(r.kods)}</small>` : '') : '<small>nav objekta</small>'}<small class="wk-sn">${esc(AM[r.amats] || '')}</small></td><td class="wk-hn">${esc(AM[r.amats] || '')}</td><td>${wkBadge(r)}</td>
-        <td class="wk-ta">${r.ed && r.anorm ? (r.statuss === 'gaida' ? `<button type="button" class="or-nb ok" data-ok="${i}">Apstiprināt</button><button type="button" class="or-nb" data-no="${i}">Nestrādā šeit</button>` : r.statuss === 'nestrada' ? `<button type="button" class="or-nb" data-ok="${i}">Atjaunot</button>` : `<button type="button" class="or-nb" data-no="${i}">Nestrādā šeit</button>`) : ''}</td></tr>`).join('')}
+        <td class="wk-ta">${r.ed && r.anorm ? (r.statuss === 'gaida' ? `<button type="button" class="or-nb ok" data-ok="${i}">Apstiprināt</button><button type="button" class="or-nb" data-no="${i}">Nestrādā šeit</button>` : r.statuss === 'nestrada' ? `<button type="button" class="or-nb" data-ok="${i}">Atjaunot</button>` : `<button type="button" class="or-nb" data-no="${i}">Nestrādā šeit</button>`) : ''}</td></tr>`; }).join('')).join('')}
       </tbody></table></div>`;
-  } else list = `<div class="u-card">${L.map((r, i) => `<div class="wk-r"><button type="button" class="u-row" data-card="${esc(r.phone)}"><span class="u-t"><b>${esc(r.vards || r.phone)}</b><small>${esc(wkSub(r))}</small></span>${wkBadge(r)}</button>${wkActs(r, i)}</div>`).join('')}</div>`;
-  const nS = S.wSelK.size, foot = W && nS ? `<div class="u-foot"><button type="button" class="u-btn green" id="wSelOk">${IC.check}Apstiprināt atzīmētos (${nS})</button></div>`
-    : nG && f !== 'nestrada' ? `<div class="u-foot"><button type="button" class="u-btn green" id="wAllOk">${IC.check}Apstiprināt visus (${nG})</button></div>` : '';
+  else list = `<div class="vcol wk-gl">${G.map(g => `<div class="u-card wk-g"><button type="button" class="u-row wk-gh" data-card="${esc(g.phone)}"><span class="u-t"><b>${esc(g.vards || g.phone)}</b><small>${esc(g.phone)} · ${esc(PLN(S.WK.rows.filter(r => r.phone === g.phone && r.anorm && r.statuss !== 'nestrada').length, ['objekts', 'objekti']))}</small></span><span class="chev" aria-hidden="true">${IC.back}</span></button>
+      ${g.R.map(r => { const i = L.indexOf(r); return `<div class="wk-r wk-o"><div class="wk-oh"><span class="u-t"><b>${r.anorm ? esc(r.adrese) : 'Nav objekta'}</b><small>${esc(wkSub(r))}</small></span>${r.anorm ? wkBadge(r) : ''}</div>${wkActs(r, i)}</div>`; }).join('')}</div>`).join('')}</div>`;
   const panel = W && S.wSel ? `<aside class="wk-side" id="wSide"></aside>` : '';
-  box.innerHTML = W && S.wSel ? `<div class="split"><div class="vcol">${list}${foot}</div>${panel}</div>` : list + foot;
-  box.querySelectorAll('[data-card]').forEach(b => b.onclick = () => { if (wide()) { S.wSel = S.wSel === b.dataset.card ? '' : b.dataset.card; wkBody(); } else wkCardScreen(b.dataset.card); });
+  box.innerHTML = W && S.wSel ? `<div class="split"><div class="vcol">${list}</div>${panel}</div>` : list;
+  box.querySelectorAll('[data-card]').forEach(b => b.onclick = () => { S.wEd = ''; if (wide()) { S.wSel = S.wSel === b.dataset.card ? '' : b.dataset.card; wkBody(); } else wkCardScreen(b.dataset.card); });
   box.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => wkApprove(L[+b.dataset.ok], b));
   box.querySelectorAll('[data-no]').forEach(b => b.onclick = () => wkNoSheet(L[+b.dataset.no]));
-  box.querySelectorAll('[data-ck]').forEach(b => b.onchange = () => { const k = wkKey(L[+b.dataset.ck]); b.checked ? S.wSelK.add(k) : S.wSelK.delete(k); wkBody(); });
-  const ac = $('wAllCk'); if (ac) { const G = L.filter(r => r.statuss === 'gaida' && r.ed); ac.checked = G.length && G.every(r => S.wSelK.has(wkKey(r))); ac.onchange = () => { G.forEach(r => ac.checked ? S.wSelK.add(wkKey(r)) : S.wSelK.delete(wkKey(r))); wkBody(); }; }
-  const so = $('wSelOk'); if (so) so.onclick = () => wkManySheet([...S.wSelK].map(k => { const [phone, anorm] = k.split('|'); return { phone, anorm }; }));
-  const ao = $('wAllOk'); if (ao) ao.onclick = () => wkManySheet(null, nG);
   if (W && S.wSel) wkCardHtml($('wSide'), S.wSel, true);
 }
 async function wkAfter(msg) { toast(msg); S.needLoad = 1; S.I = null; await wkLoad().catch(() => 0); if (S.D) S.D.wkGaida = S.WK.cnt.gaidaDarb || 0; if (topScr()) render(); else if (S.tab === 'wrk') drawWrk($('view')); }
 async function wkApprove(r, b) { if (b) busy(b, '…'); try { await api('wkApprove', { phone: r.phone, anorm: r.anorm }); await wkAfter((r.vards || r.phone) + ' — apstiprināts'); } catch (err) { toast(err.message, 'err'); if (b) unbusy(b); } }
-function wkManySheet(items, n) {
-  const N = items ? items.length : n;
-  const s = sheet(`<div class="hd"><h3>Apstiprināt ${items ? 'atzīmētos' : 'visus'} (${N})?</h3>${XB()}</div>
-    <div class="vcol"><p class="hint">${esc(PLN(N, ['piesaiste', 'piesaistes']))} kļūs apstiprinātas. Darbinieki varēs atzīmēties ar START, saņems atgādinājumus un būs tabelē. SMS netiek sūtīta.</p>
-    <div class="u-btns"><button type="button" class="u-btn line" data-x>Atcelt</button><button type="button" class="u-btn green" id="wmOk">${IC.check}Apstiprināt</button></div></div>`);
-  s.querySelector('#wmOk').onclick = async (e) => { const b = e.currentTarget; busy(b, '…');
-    try { const r = await api('wkApproveMany', items ? { items } : { all: true }); closeSheet(); S.wSelK.clear(); await wkAfter('Apstiprināts: ' + r.apstiprinati); } catch (err) { toast(err.message, 'err'); unbusy(b); } };
-}
-/* «Nestrādā šeit» → Mainīt objektu / Mainīt amatu / Noņemt no šī objekta / Atcelt */
-function wkNoSheet(r, mode) {
+/* «Nestrādā šeit» → Mainīt objektu / Mainīt amatu / Noņemt no šī objekta / Atcelt. keep = labošana kartītē (amata maiņa statusu nemaina) */
+function wkNoSheet(r, mode, keep) {
   const head = `<div class="hd"><h3>${mode === 'obj' ? 'Mainīt objektu' : mode === 'role' ? 'Mainīt amatu' : mode === 'rm' ? 'Noņemt no objekta' : 'Nestrādā šeit'}</h3>${XB()}</div><p class="shsub">${esc(r.vards || r.phone)} · ${esc(r.adrese)}</p>`;
   if (!mode) { const s = sheet(head + `<div class="u-card">${mRow('obj', IC.building, 'Mainīt objektu', 'Strādā citā objektā ar to pašu amatu')}${mRow('role', IC.user, 'Mainīt amatu', 'Strādā šeit, bet cits amats')}${mRow('rm', IC.x, 'Noņemt no šī objekta', 'Šeit nestrādā — var atjaunot vēlāk')}${mRow('x', IC.back, 'Atcelt')}</div>`);
     s.querySelectorAll('[data-m]').forEach(b => b.onclick = () => b.dataset.m === 'x' ? closeSheet() : wkNoSheet(r, b.dataset.m)); return; }
+  const okT = keep ? 'Saglabāt' : 'Saglabāt un apstiprināt';
   if (mode === 'role') { let am = r.amats;
     const s = sheet(head + `<div class="vcol"><div class="u-field"><span>Amats šajā objektā</span><div class="u-chips" id="wrA">${['set', 'uzk', 'abi'].map(k => `<button type="button" class="u-chip" data-a="${k}" aria-pressed="${am === k}">${AM[k]}</button>`).join('')}</div></div>
-      <button type="button" class="u-btn green" id="wrOk">${IC.check}Saglabāt un apstiprināt</button><button type="button" class="u-btn line" data-x>Atcelt</button></div>`);
+      <button type="button" class="u-btn green" id="wrOk">${IC.check}${okT}</button><button type="button" class="u-btn line" data-x>Atcelt</button></div>`);
     s.querySelector('#wrA').onclick = (e) => { const b = e.target.closest('[data-a]'); if (!b) return; am = b.dataset.a; s.querySelectorAll('#wrA [data-a]').forEach(x => x.setAttribute('aria-pressed', x === b)); };
-    s.querySelector('#wrOk').onclick = async (e) => { const b = e.currentTarget; busy(b, '…'); try { await api('wkRole', { phone: r.phone, anorm: r.anorm, amats: am }); closeSheet(); await wkAfter('Amats mainīts un apstiprināts'); } catch (err) { toast(err.message, 'err'); unbusy(b); } }; return; }
+    s.querySelector('#wrOk').onclick = async (e) => { const b = e.currentTarget; busy(b, '…'); try { await api('wkRole', { phone: r.phone, anorm: r.anorm, amats: am, approve: keep ? false : true }); closeSheet(); await wkAfter(keep ? 'Amats mainīts' : 'Amats mainīts un apstiprināts'); } catch (err) { toast(err.message, 'err'); unbusy(b); } }; return; }
   if (mode === 'rm') { const s = sheet(head + `<div class="vcol"><p class="hint">Darbinieks vairs nevarēs atzīmēties šajā objektā un nesaņems atgādinājumus. Ierakstu nedzēš — var atjaunot filtrā «Nestrādā».</p>
-      <div class="u-btns"><button type="button" class="u-btn line" data-x>Atcelt</button><button type="button" class="u-btn red" id="wrmOk">${IC.x}Saglabāt</button></div></div>`);
-    s.querySelector('#wrmOk').onclick = async (e) => { const b = e.currentTarget; busy(b, '…'); try { await api('wkReject', { phone: r.phone, anorm: r.anorm }); closeSheet(); await wkAfter('Atzīmēts: nestrādā šeit'); } catch (err) { toast(err.message, 'err'); unbusy(b); } }; return; }
-  objPick(head, r.anorm, 'Saglabāt un apstiprināt', async (to, b) => { const x = await api('wkMove', { phone: r.phone, anorm: r.anorm, to }); closeSheet(); await wkAfter(x.statuss === 'gaida' ? 'Objekts mainīts — gaida objekta vadītāja apstiprinājumu' : 'Objekts mainīts un apstiprināts'); });
+      <div class="u-btns"><button type="button" class="u-btn line" data-x>Atcelt</button><button type="button" class="u-btn red" id="wrmOk">${IC.x}${keep ? 'Noņemt' : 'Saglabāt'}</button></div></div>`);
+    s.querySelector('#wrmOk').onclick = async (e) => { const b = e.currentTarget; busy(b, '…'); try { await api('wkReject', { phone: r.phone, anorm: r.anorm }); closeSheet(); await wkAfter(keep ? 'Noņemts no objekta' : 'Atzīmēts: nestrādā šeit'); } catch (err) { toast(err.message, 'err'); unbusy(b); } }; return; }
+  objPick(head, r.anorm, okT, async (to) => { const x = await api('wkMove', { phone: r.phone, anorm: r.anorm, to }); closeSheet(); await wkAfter(x.statuss === 'gaida' ? 'Objekts mainīts — gaida objekta vadītāja apstiprinājumu' : 'Objekts mainīts un apstiprināts'); });
 }
 /* Objekta izvēle no Mājas lietas objektiem (meklēšana) */
 function objPick(head, skip, okT, onOk, extra) {
@@ -1242,113 +1232,150 @@ function objPick(head, skip, okT, onOk, extra) {
   $('opOk').onclick = async (e) => { const b = e.currentTarget; if (!sel) return; busy(b, '…'); try { await onOk(sel, b, s); } catch (err) { toast(err.message, 'err'); unbusy(b); } };
   return s;
 }
-/* Darbinieka kartīte: datorā sānu panelis, telefonā lapa */
+/* Darbinieka kartīte: datorā sānu panelis, telefonā lapa. «Labot objektus» (S.wEd) — katram objektam Mainīt amatu / Mainīt objektu / Noņemt + Pievienot objektu */
 function wkCardScreen(phone) { go(v => { v.innerHTML = scrHead() + '<div id="wCard" class="vcol"></div>'; wkCardHtml($('wCard'), phone, false); }, { lbl: TABN().wrk }); }
 function wkCardHtml(el, phone, side) {
   if (!el) return; const R = ((S.WK && S.WK.rows) || []).filter(r => r.phone === phone); if (!R.length) { el.innerHTML = `<div class="u-card pad"><p class="emp">Darbinieks nav atrasts</p></div>`; return; }
-  const w = R[0], A = R.filter(r => r.anorm), ed = A.some(r => r.ed) || can(3) || !A.length;
-  el.innerHTML = `<div class="u-card pad vcol8">${side ? `<div class="wk-sh"><b class="u-cap0">Darbinieks</b><button type="button" class="ib" id="wcX" aria-label="Aizvērt">${IC.x}</button></div>` : ''}
+  const w = R[0], A = R.filter(r => r.anorm), ed = A.some(r => r.ed) || can(3) || !A.length, E = S.wEd === phone && ed;
+  const meta = (r) => esc([AM[r.amats], r.kods ? 'kods ' + r.kods : '', r.apst_kas && r.statuss !== 'gaida' ? r.apst_kas + (r.apst_laiks ? ' ' + dmy(r.apst_laiks.slice(0, 10)) : '') : r.avots === 'imports' || r.avots === 'veidlapa' ? 'no importa' : ''].filter(Boolean).join(' · '));
+  const rowN = (r) => { const i = R.indexOf(r);
+    return `<div class="wk-r"><div class="u-row"><span class="u-t"><b>${esc(r.adrese)}</b><small>${meta(r)}</small></span>${wkBadge(r)}</div>
+      ${r.ed ? (r.statuss === 'apstiprinats' ? `<div class="wk-a one"><button type="button" class="u-btn line" data-cno="${i}">Nestrādā šeit</button></div>` : wkActs(r, i, 'c')) : ''}</div>`; };
+  const rowE = (r) => { const i = R.indexOf(r);
+    return `<div class="wk-r"><div class="u-row"><span class="u-t"><b>${esc(r.adrese)}</b><small>${meta(r)}</small></span>${wkBadge(r)}</div>
+      ${!r.ed ? `<p class="hint">Cita vadītāja objekts — labo objekta vadītājs</p>` : r.statuss === 'nestrada' ? `<div class="wk-a one"><button type="button" class="u-btn line" data-cok="${i}">Atjaunot un apstiprināt</button></div>`
+        : `<div class="wk-a wk-a3"><button type="button" class="u-btn line" data-ce="role:${i}">Mainīt amatu</button><button type="button" class="u-btn line" data-ce="obj:${i}">Mainīt objektu</button><button type="button" class="u-btn line wk-rm" data-ce="rm:${i}">${IC.x}Noņemt</button></div>`}</div>`; };
+  el.innerHTML = `<div class="u-card pad vcol8">${side ? `<div class="wk-sh"><b class="u-cap0">${E ? 'Labot objektus' : 'Darbinieks'}</b><button type="button" class="ib" id="wcX" aria-label="Aizvērt">${IC.x}</button></div>` : E ? `<b class="u-cap0">Labot objektus</b>` : ''}
       <h2 class="wk-h2">${esc(w.vards || w.phone)}</h2><p class="hint">${esc(w.phone)}${w.aktivs ? '' : ' · neaktīvs'}</p></div>
-    <div class="u-card"><p class="u-cap">Objekti · ${A.length}</p>${A.map(r => { const i = R.indexOf(r);
-      return `<div class="wk-r"><div class="u-row"><span class="u-t"><b>${esc(r.adrese)}</b><small>${esc([AM[r.amats], r.kods ? 'kods ' + r.kods : '', r.apst_kas && r.statuss !== 'gaida' ? r.apst_kas + (r.apst_laiks ? ' ' + dmy(r.apst_laiks.slice(0, 10)) : '') : r.avots === 'imports' ? 'no importa' : ''].filter(Boolean).join(' · '))}</small></span>${wkBadge(r)}</div>
-        ${r.ed ? (r.statuss === 'apstiprinats' ? `<div class="wk-a one"><button type="button" class="u-btn line" data-cno="${i}">Nestrādā šeit</button></div>` : wkActs(r, i).replace(/data-ok=/g, 'data-cok=').replace(/data-no=/g, 'data-cno=')) : ''}</div>`; }).join('') || `<p class="emp">Nav piesaistīts nevienam objektam</p>`}</div>
-    <div class="vcol8">${ed ? `<button type="button" class="u-btn green" id="wcAdd">${IC.plus}Pievienot objektam</button>` : ''}
-      <div class="u-btns"><a class="u-btn line" href="tel:${esc(w.phone)}">${IC.phone}Zvanīt</a>${ed ? `<button type="button" class="u-btn line" id="wcEd">Labot</button>` : ''}</div></div>`;
+    <div class="u-card"><p class="u-cap">Objekti · ${A.length}</p>${A.map(E ? rowE : rowN).join('') || `<p class="emp">Nav piesaistīts nevienam objektam</p>`}</div>
+    <div class="vcol8">${E ? `<button type="button" class="u-btn green" id="wcAdd">${IC.plus}Pievienot objektu</button><button type="button" class="u-btn line" id="wcDone">Gatavs</button>`
+      : `${ed ? `<button type="button" class="u-btn green" id="wcEdO">${IC.building}Labot objektus</button>` : ''}
+      <div class="u-btns"><a class="u-btn line" href="tel:${esc(w.phone)}">${IC.phone}Zvanīt</a>${ed ? `<button type="button" class="u-btn line" id="wcEd">Labot datus</button>` : ''}</div>`}</div>`;
+  const redraw = () => side ? wkBody() : wkCardHtml(el, phone, side);
   el.querySelectorAll('[data-cok]').forEach(b => b.onclick = () => wkApprove(R[+b.dataset.cok], b));
   el.querySelectorAll('[data-cno]').forEach(b => b.onclick = () => wkNoSheet(R[+b.dataset.cno]));
-  const x = el.querySelector('#wcX'); if (x) x.onclick = () => { S.wSel = ''; wkBody(); };
+  el.querySelectorAll('[data-ce]').forEach(b => b.onclick = () => { const [m, i] = b.dataset.ce.split(':'); wkNoSheet(R[+i], m, true); });
+  const x = el.querySelector('#wcX'); if (x) x.onclick = () => { S.wSel = ''; S.wEd = ''; wkBody(); };
+  const eo = el.querySelector('#wcEdO'); if (eo) eo.onclick = () => { S.wEd = phone; redraw(); };
+  const dn = el.querySelector('#wcDone'); if (dn) dn.onclick = () => { S.wEd = ''; redraw(); };
   const ad = el.querySelector('#wcAdd'); if (ad) ad.onclick = () => { let am = 'set';
-    const s = objPick(`<div class="hd"><h3>Pievienot objektam</h3>${XB()}</div><p class="shsub">${esc(w.vards || w.phone)}</p>`, '', 'Pievienot', async (to) => { const r = await api('wkAdd', { phone: w.phone, anorm: to, amats: am }); closeSheet(); await wkAfter(r.statuss === 'gaida' ? 'Pievienots — gaida objekta vadītāja apstiprinājumu' : 'Pievienots un apstiprināts'); },
+    const s = objPick(`<div class="hd"><h3>Pievienot objektu</h3>${XB()}</div><p class="shsub">${esc(w.vards || w.phone)}</p>`, '', 'Pievienot', async (to) => { const r = await api('wkAdd', { phone: w.phone, anorm: to, amats: am }); closeSheet(); await wkAfter(r.statuss === 'gaida' ? 'Pievienots — gaida objekta vadītāja apstiprinājumu' : 'Pievienots un apstiprināts'); },
       `<div class="u-field"><span>Amats</span><div class="u-chips" id="paA">${['set', 'uzk', 'abi'].map(k => `<button type="button" class="u-chip" data-a="${k}" aria-pressed="${am === k}">${AM[k]}</button>`).join('')}</div></div>`);
     s.querySelector('#paA').onclick = (e) => { const b = e.target.closest('[data-a]'); if (!b) return; am = b.dataset.a; s.querySelectorAll('#paA [data-a]').forEach(y => y.setAttribute('aria-pressed', y === b)); }; };
   const we = el.querySelector('#wcEd'); if (we) we.onclick = async () => { try { if (!S.I) S.I = await api('iestatijumi'); } catch (err) { return toast(err.message, 'err'); }
     workerScreen((S.I.darbinieki || []).find(d => d.phone === w.phone) || { phone: w.phone, vards: w.vards, amats: w.amats, anorm: '', aktivs: w.aktivs }); };
 }
 
-/* ---------- Excel / CSV imports (admins): 1 = darbinieki, 2 = objekts–darbinieks–amats. Personas kodu, e-pastu, algas NElasa. ---------- */
-const IMP_COLS = [['skip', /personas\s*kod|pers\.?\s*kods|^p\.?\s*k\.?$|neto|bruto|alga|e-?pasts|e-?mail/i], ['adrese', /^(obejkts|objekts|objekta adrese|adrese|address|адрес|объект)\b/i],
-  ['pilns', /v[āa]rds,?\s*(un\s*)?uzv|darbinieks|full\s*name|фио/i], ['uzvards', /uzv[āa]rds|surname|фамилия/i], ['vards', /^(v[āa]rds|name|имя)$/i],
-  ['phone', /t[āa]lr|telef|^tel\b|phone|mob|номер/i], ['amats', /^amats|pama\.nosauk|^loma|должност|position/i], ['uznemums', /taies\.nosauk|uz[ņn][ēe]mums|^sia$|company/i], ['tab_nr', /tabeles\s*nr|tab\.?\s*nr/i]];
-const impCol = (h) => { const t = String(h || '').trim(); if (!t) return ''; const m = IMP_COLS.find(([, re]) => re.test(t)); return m ? m[0] : ''; };
-function impCell(v) { if (v == null) return ''; if (v instanceof Date) return v.toISOString().slice(0, 10); if (typeof v === 'object') { if (v.richText) return v.richText.map(x => x.text).join(''); if (v.text != null) return String(v.text); if (v.result != null) return String(v.result); return ''; } return String(v); }
-/** Tabula (masīvs rindām) → { cols, rows:[{vards, phone, adrese, amats, uznemums, tab_nr}] }. Virsrakstu rinda — starp pirmajām 10 ar visvairāk atpazītām kolonnām. */
-function impTable(T) {
-  let best = -1, bi = -1; T.slice(0, 10).forEach((r, i) => { const n = r.map(impCol).filter(k => k && k !== 'skip').length; if (n > best) { best = n; bi = i; } });
-  if (best < 2) return { cols: [], rows: [] };
-  const H = T[bi].map(impCol), idx = {}; H.forEach((k, i) => { if (k && k !== 'skip' && idx[k] == null) idx[k] = i; });
-  const g = (r, k) => idx[k] == null ? '' : String(r[idx[k]] == null ? '' : r[idx[k]]).trim().replace(/\s+/g, ' ');
-  const rows = T.slice(bi + 1).map(r => { const vards = g(r, 'pilns') || [g(r, 'vards'), g(r, 'uzvards')].filter(Boolean).join(' ');
-    return { vards, phone: g(r, 'phone'), adrese: g(r, 'adrese'), amats: g(r, 'amats'), uznemums: g(r, 'uznemums'), tab_nr: g(r, 'tab_nr') }; }).filter(x => x.vards || x.adrese || x.phone);
-  return { cols: Object.keys(idx), rows };
+/* ---------- Imports no veidlapas (tikai admins). Veidlapa: Vārds, Uzvārds, Tālrunis, Objekts 1, Amats 1, … Objekts N, Amats N.
+   Lejupielādējamā .xlsx: objektu nolaižamais saraksts no Mājas lietas (slēptā lapa «Saraksti»), amats — Sētnieks/Apkopējs/Abi.
+   Visas jaunās piesaistes «Gaida», SMS nesūta. Esošās piesaistes nemaina. ---------- */
+const XAM = ['Sētnieks', 'Apkopējs', 'Abi'];
+function colL(n) { let s = ''; for (n++; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; }
+async function impTpl(b) {
+  busy(b, 'Gatavo…');
+  try { await loadX(); if (!S.WK) await wkLoad();
+    const O = [...new Set(S.WK.objekti.map(o => o.adrese))].sort((a, c) => a.localeCompare(c, 'lv')), wb = new ExcelJS.Workbook(); wb.creator = 'SH Darba laiks';
+    const ws = wb.addWorksheet('Darbinieki', { views: [{ state: 'frozen', ySplit: 1 }] }), H = ['Vārds', 'Uzvārds', 'Tālrunis'];
+    for (let i = 1; i <= 10; i++) H.push('Objekts ' + i, 'Amats ' + i);
+    ws.addRow(H); ws.getRow(1).font = { bold: true }; ws.getRow(1).height = 22;
+    ws.columns.forEach((c, i) => { c.width = i === 0 ? 16 : i === 1 ? 20 : i === 2 ? 16 : (i % 2 ? 42 : 14); });
+    ws.getColumn(3).numFmt = '@';
+    const pm = wb.addWorksheet('Pamācība');
+    ['1. Katram darbiniekam viena rinda: vārds, uzvārds, tālrunis (piem. 20000000).', '2. «Objekts N» izvēlieties no saraksta, «Amats N» — Sētnieks, Apkopējs vai Abi. Vajag vairāk objektu — pievienojiet kolonnas «Objekts 11», «Amats 11» u.t.t.',
+     '3. Saglabājiet un ielādējiet Darba laikā: Darbinieki → «Imports no veidlapas». Piesaistes gaidīs objekta vadītāja apstiprinājumu, SMS netiek sūtīta.'].forEach(t => pm.addRow([t]));
+    pm.getColumn(1).width = 120;
+    const sl = wb.addWorksheet('Saraksti', { state: 'hidden' }); sl.getCell('A1').value = 'Objekti'; O.forEach((a, i) => { sl.getCell('A' + (i + 2)).value = a; });
+    sl.getCell('B1').value = 'Amati'; XAM.forEach((a, i) => { sl.getCell('B' + (i + 2)).value = a; });
+    const last = O.length + 1 + 300;   // rezerve jauniem objektiem (veidlapu ģenerē katru reizi no jauna)
+    for (let i = 1; i <= 10; i++) { const co = colL(1 + 2 * i), ca = colL(2 + 2 * i);
+      ws.dataValidations.add(co + '2:' + co + '1000', { type: 'list', allowBlank: true, formulae: ['Saraksti!$A$2:$A$' + last], showErrorMessage: true, errorStyle: 'warning', errorTitle: 'Objekts', error: 'Izvēlieties objektu no saraksta' });
+      ws.dataValidations.add(ca + '2:' + ca + '1000', { type: 'list', allowBlank: true, formulae: ['Saraksti!$B$2:$B$4'], showErrorMessage: true, errorTitle: 'Amats', error: 'Izvēlieties: Sētnieks, Apkopējs vai Abi' }); }
+    const buf = await wb.xlsx.writeBuffer(), a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = 'SH darbinieku veidlapa.xlsx';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('Veidlapa lejupielādēta');
+  } catch (err) { toast('Neizdevās izveidot veidlapu: ' + err.message, 'err'); } finally { unbusy(b); }
+}
+function impCell(v) { if (v == null) return ''; if (v instanceof Date) return v.toISOString().slice(0, 10); if (typeof v === 'object') { if (v.richText) return v.richText.map(x => x.text).join(''); if (v.text != null) return String(v.text); if (v.result != null) return String(v.result); return ''; } return String(v).trim(); }
+const impH = (h) => { const t = nrm(h).normalize('NFD').replace(/[̀-ͯ]/g, ''); let m;
+  if (/^vards$/.test(t)) return ['v']; if (/^uzvards$/.test(t)) return ['u']; if (/^(talrunis|telefons|tel\.?|talr\.?)$/.test(t)) return ['p'];
+  if ((m = /^(objekts|adrese)\s*(\d*)$/.exec(t))) return ['o', +(m[2] || 1)]; if ((m = /^amats\s*(\d*)$/.exec(t))) return ['a', +(m[1] || 1)]; return null; };
+/* tabula (masīvs rindu masīvu) → rindas importam; virsraksta rinda = pirmā, kurā ir «Vārds» */
+function impRows(T) {
+  const hi = T.findIndex(r => r.some(c => (impH(c) || [])[0] === 'v')); if (hi < 0) throw new Error('Nav atrasta virsraksta rinda ar «Vārds»');
+  const H = T[hi].map(impH), N = [...new Set(H.filter(h => h && (h[0] === 'o' || h[0] === 'a')).map(h => h[1]))].sort((a, b) => a - b);
+  if (!N.length) throw new Error('Nav kolonnu «Objekts 1», «Amats 1»');
+  return T.slice(hi + 1).map((r, j) => { const g = (k, n) => { const i = H.findIndex(h => h && h[0] === k && (n == null || h[1] === n)); return i < 0 ? '' : String(r[i] == null ? '' : r[i]).trim(); };
+    return { line: hi + j + 2, vards: (g('v') + ' ' + g('u')).trim(), phone: g('p'), pairs: N.map(n => ({ adrese: g('o', n), amats: g('a', n) })).filter(p => p.adrese || p.amats) }; })
+    .filter(r => r.vards || r.phone || r.pairs.length);
 }
 function impCsv(txt) {
   txt = String(txt || '').replace(/^﻿/, ''); const l0 = txt.split(/\r?\n/)[0] || '', d = [';', '\t', ','].sort((a, b) => l0.split(b).length - l0.split(a).length)[0];
   const out = []; let row = [], cur = '', q = false;
-  for (let i = 0; i < txt.length; i++) { const c = txt[i];
-    if (q) { if (c === '"') { if (txt[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
-    else if (c === '"') q = true; else if (c === d) { row.push(cur); cur = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && txt[i + 1] === '\n') i++; row.push(cur); out.push(row); row = []; cur = ''; } else cur += c; }
-  if (cur || row.length) { row.push(cur); out.push(row); }
-  return out;
+  for (let i = 0; i < txt.length; i++) { const ch = txt[i];
+    if (q) { if (ch === '"') { if (txt[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true; else if (ch === d) { row.push(cur); cur = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && txt[i + 1] === '\n') i++; row.push(cur); out.push(row); row = []; cur = ''; } else cur += ch; }
+  if (cur || row.length) { row.push(cur); out.push(row); } return out;
 }
-/** Fails → { sheets:[nosaukumi], pick(nosaukums) → impTable } */
 async function impRead(file) {
-  if (/\.csv$/i.test(file.name) || /text\/csv/.test(file.type)) { const T = impCsv(await file.text()); return { sheets: ['CSV'], def: 'CSV', pick: () => impTable(T) }; }
+  if (/\.csv$|\.txt$/i.test(file.name) || /csv|text/.test(file.type)) return impRows(impCsv(await file.text()));
   await loadX(); const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
-  const sh = wb.worksheets.map(w => w.name), tbl = (name) => { const ws = wb.getWorksheet(name), T = []; ws.eachRow({ includeEmpty: true }, (r, n) => { T[n - 1] = (r.values || []).slice(1).map(impCell); }); for (let i = 0; i < T.length; i++) if (!T[i]) T[i] = []; return impTable(T); };
-  const cnt = {}; sh.forEach(n => { try { cnt[n] = tbl(n).rows.length; } catch (e) { cnt[n] = 0; } });
-  const def = sh.find(n => /^personals$/i.test(n.trim())) || sh.slice().sort((a, b) => cnt[b] - cnt[a])[0];
-  return { sheets: sh, def, pick: tbl };
+  let last; for (const ws of wb.worksheets) { if (ws.state && ws.state !== 'visible') continue; const T = []; ws.eachRow({ includeEmpty: true }, (r, n) => { T[n - 1] = (r.values || []).slice(1).map(impCell); });
+    for (let i = 0; i < T.length; i++) if (!T[i]) T[i] = [];
+    try { return impRows(T); } catch (e) { last = e; } }
+  throw last || new Error('Failā nav lapas ar veidlapas virsrakstiem');
 }
-function impScreen() { const st = { F: [null, null], sh: ['', ''], P: null, fix: {}, ph: {} }; go(v => drawImp(v, st), { form: 1, lbl: TABN().wrk }); }
-const IMPC = { vards: 'vārds', uzvards: 'uzvārds', pilns: 'vārds uzvārds', phone: 'tālrunis', adrese: 'adrese', amats: 'amats', uznemums: 'uzņēmums', tab_nr: 'tabeles nr.' };
+function impScreen() { const st = { rows: null, P: null, fA: {}, fM: {}, name: '' }; go(v => drawImp(v, st), { form: 1, lbl: TABN().wrk }); }
 function drawImp(v, st) {
-  const fb = (i, t, h) => { const F = st.F[i], T = F && F.pick(st.sh[i]);
-    return `<div class="u-card pad vcol8"><b class="qh">${t}</b><p class="hint">${h}</p><input type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" data-f="${i}" aria-label="${esc(t)}">
-      ${F && F.sheets.length > 1 ? `<label class="u-field"><span>Lapa</span><select class="u-input" data-sh="${i}">${F.sheets.map(n => `<option ${n === st.sh[i] ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : ''}
-      ${T ? `<p class="hint ${T.rows.length ? '' : 'warn'}">${T.rows.length ? esc(PLN(T.rows.length, ['rinda', 'rindas'])) + ' · kolonnas: ' + esc(T.cols.map(k => IMPC[k]).join(', ')) : 'Neatradu kolonnu virsrakstus (vārds, uzvārds, tālrunis, adrese, amats)'}</p>` : ''}</div>`; };
-  v.innerHTML = scrHead() + `<div><h1 class="u-h1">Imports no Excel</h1><p class="u-sub">.xlsx vai .csv · kolonnas atpazīst pēc virsrakstiem</p></div>
-    ${fb(0, '1. Darbinieki', 'Vārds, uzvārds, tālrunis; arī amats, uzņēmums, tabeles nr. Personas kodu un e-pastu nelasa.')}
-    ${fb(1, '2. Objekti un amati', 'Objekts (adrese), vārds, uzvārds, amats. Tālruni ņem no 1. faila pēc vārda. Algas nelasa.')}
-    <div class="u-note info">${IC.info}<span>Visas piesaistes sāksies kā «Gaida» — tās apstiprina objekta vadītājs. Imports SMS nesūta.</span></div>
-    <div id="impP" class="vcol"></div>
-    <div class="u-foot"><button type="button" class="u-btn" id="impChk" ${st.F[0] || st.F[1] ? '' : 'disabled'}>Pārbaudīt</button></div>`;
-  v.querySelectorAll('[data-f]').forEach(inp => inp.onchange = async () => { const i = +inp.dataset.f, f = inp.files[0]; if (!f) return;
-    try { st.F[i] = await impRead(f); st.sh[i] = st.F[i].def; st.P = null; st.B = st.N = null; st.Bdone = 0; st.fix = {}; st.ph = {}; drawImp(v, st); } catch (err) { toast('Neizdevās nolasīt failu: ' + err.message, 'err'); } });
-  v.querySelectorAll('[data-sh]').forEach(s => s.onchange = () => { st.sh[+s.dataset.sh] = s.value; st.P = null; st.B = st.N = null; st.Bdone = 0; st.fix = {}; st.ph = {}; drawImp(v, st); });
-  $('impChk').onclick = (e) => impCheck(v, st, e.currentTarget);
+  v.innerHTML = scrHead() + `<div><h1 class="u-h1">Imports no veidlapas</h1><p class="u-sub">Darbinieki un viņu objekti vienā tabulā</p></div>
+    <div class="u-card pad vcol8"><b>1. Lejupielādējiet veidlapu</b><p class="hint">Excel fails ar objektu sarakstu no Mājas lietas un amatiem. Katram darbiniekam viena rinda, līdz 10 objektiem (var pievienot vēl).</p>
+      <button type="button" class="u-btn line" id="impT">${IC.dl}Lejupielādēt veidlapu</button></div>
+    <div class="u-card pad vcol8"><b>2. Ielādējiet aizpildītu veidlapu</b><p class="hint">.xlsx vai .csv ar virsrakstiem Vārds, Uzvārds, Tālrunis, Objekts 1, Amats 1, …</p>
+      <label class="u-btn green imp-f">${IC.file}Importēt no veidlapas<input type="file" id="impF" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></label>
+      ${st.name ? `<p class="hint">${esc(st.name)} · ${esc(PLN(st.rows ? st.rows.length : 0, ['rinda', 'rindas']))}</p>` : ''}</div>
+    <p class="u-note info">${IC.info}<span>Visas jaunās piesaistes sāksies kā «Gaida» — tās apstiprina objekta vadītājs. Imports SMS nesūta. Esošās piesaistes nemaina.</span></p>
+    <div id="impP" class="vcol"></div>`;
+  $('impT').onclick = (e) => impTpl(e.currentTarget);
+  $('impF').onchange = async (e) => { const f = e.target.files[0]; if (!f) return;
+    try { st.rows = await impRead(f); st.name = f.name; st.P = null; st.fA = {}; st.fM = {}; drawImp(v, st); await impCheck(v, st); } catch (err) { toast('Neizdevās nolasīt failu: ' + err.message, 'err'); } };
   if (st.P) impPrev(v, st);
 }
-function impData(st) {
-  const T1 = st.F[0] ? st.F[0].pick(st.sh[0]).rows : [], T2 = st.F[1] ? st.F[1].pick(st.sh[1]).rows : [];
-  const workers = T1.filter(r => r.vards || r.phone).map(r => ({ vards: r.vards, phone: r.phone, amats: r.amats, uznemums: r.uznemums, tab_nr: r.tab_nr }));
-  const links = T2.filter(r => r.adrese && r.vards).map(r => { const k = nrm(r.vards); return { vards: r.vards, phone: st.ph[k] || r.phone || '', adrese: r.adrese, amats: r.amats, anorm: st.fix[nrm(r.adrese)] || '' }; });
-  Object.keys(st.ph).forEach(k => { const L = links.find(l => nrm(l.vards) === k); if (L && st.ph[k] && !workers.some(w => nrm(w.vards) === k)) workers.push({ vards: L.vards, phone: st.ph[k], amats: L.amats }); });
-  return { workers, links: links.filter(l => st.fix[nrm(l.adrese)] !== '-' && st.ph[nrm(l.vards)] !== '-') };
-}
-async function impCheck(v, st, b) { if (b) busy(b, 'Pārbauda…'); try { st.P = await api('wkImportPrev', impData(st)); impPrev(v, st); } catch (err) { toast(err.message, 'err'); } finally { if (b) unbusy(b); } }
+const impData = (st) => ({ rows: st.rows.map(r => ({ vards: r.vards, phone: r.ph != null ? r.ph : r.phone, dupOk: !!r.dupOk,
+  pairs: r.pairs.map(p => ({ adrese: p.adrese, amats: p.amats, anorm: st.fA[nrm(p.adrese)] || '', am: st.fM[nrm(p.amats)] || '' })) })) });
+async function impCheck(v, st) { const box = $('impP'); if (box) box.innerHTML = SKEL; try { st.P = await api('wkImportPrev', impData(st));
+  /* ieteikumi (drukas kļūdas adresē) — iepriekš izvēlēti, lietotājs pārbauda */
+  let more = 0; st.P.rows.forEach(r => r.pairs.forEach(p => { const k = nrm(p.adrese); if (p.sug && st.fA[k] == null) { st.fA[k] = p.sug; more = 1; } }));
+  if (more) st.P = await api('wkImportPrev', impData(st)); impPrev(v, st); } catch (err) { toast(err.message, 'err'); if (box) box.innerHTML = ''; } }
 function impPrev(v, st) {
   const P = st.P, c = P.cnt, box = $('impP'); if (!box) return;
-  /* nesakritīgās adreses un vārdi paliek redzami arī pēc izvēles (st.B / st.N), lai var pārdomāt */
-  const bad = st.B || (st.B = {}), ppl = st.N || (st.N = {});
-  if (!st.Bdone) { P.links.filter(l => l.err === 'adrese nesakrīt').forEach(l => { const k = nrm(l.adrese); (bad[k] = bad[k] || { a: l.adrese, n: 0, sug: l.sug, sugA: l.sugA }).n++; if (l.sug && st.fix[k] == null) st.fix[k] = l.sug; });
-    P.links.filter(l => /tālruņa|vairāki|atšķiras|failā/.test(l.err || '')).forEach(l => { const k = nrm(l.vards); (ppl[k] = ppl[k] || { v: l.vards, e: l.err, n: 0, sugV: l.sugV, sugP: l.sugP }).n++; });
-    st.Bdone = 1; if (Object.values(bad).some(x => x.sug)) return impCheck(v, st); }
-  const oth = P.workers.filter(w => w.err), am = P.links.filter(l => l.err === 'nezināms amats');
-  const opts = (sel) => `<option value="">— izvēlieties objektu —</option><option value="-" ${sel === '-' ? 'selected' : ''}>Izlaist</option>` + P.objekti.map(o => `<option value="${esc(o.anorm)}" ${o.anorm === sel ? 'selected' : ''}>${esc(o.adrese)}</option>`).join('');
-  box.innerHTML = `<div class="u-kpis"><div class="u-kpi"><small>Darbinieki</small><b>${c.darbinieki}</b></div><div class="u-kpi"><small>Piesaistes</small><b class="ok">${c.piesaistes}</b></div><div class="u-kpi"><small>Nesakrīt</small><b class="${c.nesakrit ? 'warn' : ''}">${c.nesakrit}</b></div></div>
-    <p class="hint">${esc(c.darbinieki + ' darbinieki (' + c.jauni + ' jauni, ' + c.jauIr + ' jau ir), ' + c.piesaistes + ' jaunas piesaistes' + (c.jauPiesaistes ? ', ' + c.jauPiesaistes + ' jau ir' : '') + (c.izlaisti ? ', ' + c.izlaisti + ' rindas izlaistas' : ''))}</p>
-    ${Object.keys(bad).length ? `<div class="u-card pad vcol8"><b class="qh">Adreses nesakrīt · ${Object.keys(bad).length}</b><p class="hint">Izvēlieties objektu no Mājas lietas vai «Izlaist».</p>
-      ${Object.entries(bad).map(([k, x]) => `<label class="u-field"><span>${esc(x.a)} · ${x.n}${x.sug && st.fix[k] === x.sug ? ' · ieteikums, pārbaudiet' : ''}</span><select class="u-input" data-fix="${esc(k)}">${opts(st.fix[k] || '')}</select></label>`).join('')}</div>` : ''}
-    ${Object.keys(ppl).length ? `<div class="u-card pad vcol8"><b class="qh">Nav tālruņa / nesakrīt · ${Object.keys(ppl).length}</b><p class="hint">Ierakstiet tālruni vai atstājiet tukšu — šīs rindas izlaidīs.</p>
-      ${Object.entries(ppl).map(([k, x]) => `<div class="vcol8"><label class="u-field"><span>${esc(x.v)} · ${esc(x.e)} · ${x.n}</span><input class="u-input" type="tel" inputmode="tel" data-ph="${esc(k)}" value="${esc(st.ph[k] && st.ph[k] !== '-' ? st.ph[k] : '')}" placeholder="+371 …" autocomplete="off"></label>${x.sugP && st.ph[k] !== x.sugP ? `<button type="button" class="lnk" data-sug="${esc(k)}">${IC.check}1. failā: ${esc(x.sugV)} — lietot šo tālruni</button>` : ''}</div>`).join('')}</div>` : ''}
-    ${oth.length ? `<div class="u-card"><p class="u-cap">Netiks importēti · ${oth.length}</p>${oth.slice(0, 40).map(w => `<div class="u-row"><span class="u-t"><b>${esc(w.vards || '—')}</b><small>${esc(w.err === 'cits amats' ? 'cits amats: ' + w.amatsTxt : w.err)}</small></span></div>`).join('')}${oth.length > 40 ? `<p class="emp">… vēl ${oth.length - 40}</p>` : ''}</div>` : ''}
-    ${am.length ? `<p class="hint warn">${am.length} rindām nav saprotams amats (Sētnieks / Apkopējs / Abi) — tās izlaidīs.</p>` : ''}
-    <button type="button" class="u-btn green" id="impGo" ${c.darbinieki + c.piesaistes ? '' : 'disabled'}>${IC.check}Importēt · ${c.jauni} darbinieki, ${c.piesaistes} piesaistes</button>`;
-  box.querySelectorAll('[data-fix]').forEach(s => s.onchange = () => { st.fix[s.dataset.fix] = s.value; impCheck(v, st); });
-  box.querySelectorAll('[data-ph]').forEach(s => s.onchange = () => { st.ph[s.dataset.ph] = s.value.trim(); impCheck(v, st); });
-  box.querySelectorAll('[data-sug]').forEach(b => b.onclick = () => { const x = st.N[b.dataset.sug]; st.ph[b.dataset.sug] = x.sugP; impCheck(v, st); });
-  $('impGo').onclick = async (e) => { if (!confirm('Importēt ' + c.jauni + ' jaunus darbiniekus un ' + c.piesaistes + ' piesaistes (gaida apstiprinājumu)? SMS netiks sūtīta.')) return; const b = e.currentTarget; busy(b, 'Importē…');
-    try { const r = await api('wkImport', impData(st)); toast('Importēts: ' + r.jauni + ' darbinieki, ' + r.piesaistes + ' piesaistes'); S.WK = null; S.wf = 'gaida'; S.I = null; S.needLoad = 1; back(); } catch (err) { toast(err.message, 'err'); unbusy(b); } };
+  const O = (S.WK && S.WK.objekti) || [], opts = (cur) => `<option value="">— izvēlieties objektu —</option><option value="-"${cur === '-' ? ' selected' : ''}>Izlaist</option>` + O.map(o => `<option value="${esc(o.anorm)}"${cur === o.anorm ? ' selected' : ''}>${esc(o.adrese)}</option>`).join('');
+  const badA = {}, badM = {}, sugK = st.sugK || (st.sugK = new Set());
+  P.rows.forEach(r => r.pairs.forEach(p => { if (p.sug) sugK.add(nrm(p.adrese)); }));
+  P.rows.forEach(r => { if (r.err) return; r.pairs.forEach(p => { const k = nrm(p.adrese), km = nrm(p.amatsTxt);
+    if (/adrese/.test(p.err || '') || st.fA[k]) badA[k] = p.adrese;
+    if (/amats/.test(p.err || '') || st.fM[km]) badM[km] = p.amatsTxt || '(tukšs)'; }); });
+  const ppl = P.rows.filter(r => r.err && r.err !== 'nav vārda un uzvārda'), src = st.rows;
+  const skipped = []; P.rows.forEach(r => { if (r.err) skipped.push([r.vards || 'rinda ' + (src[r.i] || {}).line, r.err]); else r.pairs.filter(p => p.err || p.skip).forEach(p => skipped.push([r.vards + ' · ' + (p.adrese || '—'), p.skip ? 'izlaists' : p.err])); });
+  const ok = c.piesaistes > 0 || c.jauni > 0;
+  box.innerHTML = `<div class="u-kpis"><div class="u-kpi"><small>Darbinieki</small><b>${c.darbinieki}</b></div><div class="u-kpi"><small>Piesaistes</small><b>${c.piesaistes}</b></div><div class="u-kpi"><small>Problēmas</small><b class="${c.problemas ? 'warn' : ''}">${c.problemas}</b></div></div>
+    <p class="hint">${esc(PLN(c.darbinieki, ['darbinieks', 'darbinieki']))} (${c.jauni} jauni), ${esc(PLN(c.piesaistes, ['jauna piesaiste', 'jaunas piesaistes']))}, ${esc(PLN(c.problemas, ['problēma', 'problēmas']))}${c.jau ? ' · ' + c.jau + ' jau ir piesaistīti (nemainīs)' : ''}</p>
+    ${Object.keys(badA).length ? `<div class="u-card pad vcol8"><b>Adreses nesakrīt · ${Object.keys(badA).length}</b><p class="hint">Izvēlieties objektu no Mājas lietas vai «Izlaist».</p>
+      ${Object.entries(badA).map(([k, a]) => `<label class="u-field"><span>${esc(a)}${sugK.has(k) && st.fA[k] && st.fA[k] !== '-' ? ' · ieteikums, pārbaudiet' : ''}</span><select class="u-input" data-fa="${esc(k)}">${opts(st.fA[k] || '')}</select></label>`).join('')}</div>` : ''}
+    ${Object.keys(badM).length ? `<div class="u-card pad vcol8"><b>Nezināms amats · ${Object.keys(badM).length}</b>
+      ${Object.entries(badM).map(([k, a]) => `<label class="u-field"><span>${esc(a)}</span><select class="u-input" data-fm="${esc(k)}"><option value="">— izvēlieties amatu —</option>${[['set', 'Sētnieks'], ['uzk', 'Apkopējs'], ['abi', 'Abi']].map(([x, t]) => `<option value="${x}"${st.fM[k] === x ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`).join('')}</div>` : ''}
+    ${ppl.length ? `<div class="u-card pad vcol8"><b>Darbinieki ar problēmām · ${ppl.length}</b>
+      ${ppl.map(r => { const s0 = src[r.i]; return `<div class="vcol8 imp-w"><span class="hint"><b>${esc(r.vards)}</b> · ${esc(r.err)}</span>
+        ${r.err === 'iespējams dublikāts' ? `<p class="hint">Sarakstā jau ir ${esc(r.dupV)} (${esc(r.dupP)}).</p><div class="u-btns"><button type="button" class="u-btn line" data-dup="${r.i}">Pievienot esošajam</button><button type="button" class="u-btn line" data-new="${r.i}">Cits cilvēks</button></div>`
+          : `<input class="u-input" type="tel" inputmode="tel" data-ph="${r.i}" value="${esc(s0.ph != null ? s0.ph : s0.phone)}" placeholder="Tālrunis, piem. 20000000" autocomplete="off" aria-label="Tālrunis — ${esc(r.vards)}">`}</div>`; }).join('')}</div>` : ''}
+    ${skipped.length ? `<div class="u-card"><p class="u-cap">Netiks importēti · ${skipped.length}</p>${skipped.slice(0, 200).map(([n, e]) => `<div class="u-row"><span class="u-t"><b>${esc(n)}</b><small>${esc(e)}</small></span></div>`).join('')}</div>` : ''}
+    <button type="button" class="u-btn green" id="impGo"${ok ? '' : ' disabled'}>${IC.check}Importēt · ${esc(PLN(c.jauni, ['jauns darbinieks', 'jauni darbinieki']))}, ${esc(PLN(c.piesaistes, ['piesaiste', 'piesaistes']))}</button>`;
+  box.querySelectorAll('[data-fa]').forEach(s => s.onchange = () => { st.fA[s.dataset.fa] = s.value; impCheck(v, st); });
+  box.querySelectorAll('[data-fm]').forEach(s => s.onchange = () => { st.fM[s.dataset.fm] = s.value; impCheck(v, st); });
+  box.querySelectorAll('[data-ph]').forEach(s => s.onchange = () => { st.rows[+s.dataset.ph].ph = s.value.trim(); impCheck(v, st); });
+  box.querySelectorAll('[data-dup]').forEach(b => b.onclick = () => { const r = P.rows.find(x => x.i === +b.dataset.dup); st.rows[r.i].ph = r.dupP; impCheck(v, st); });
+  box.querySelectorAll('[data-new]').forEach(b => b.onclick = () => { st.rows[+b.dataset.new].dupOk = true; impCheck(v, st); });
+  $('impGo').onclick = async (e) => { const b = e.currentTarget;
+    if (!confirm('Importēt ' + PLN(c.jauni, ['jaunu darbinieku', 'jaunus darbiniekus']) + ' un ' + PLN(c.piesaistes, ['piesaisti', 'piesaistes']) + '? Visas piesaistes gaidīs apstiprinājumu, SMS netiek sūtīta.')) return;
+    busy(b, 'Importē…'); try { const r = await api('wkImport', impData(st)); S.wf = 'gaida'; back(); await wkAfter('Importēts: ' + r.jauni + ' jauni darbinieki, ' + r.piesaistes + ' piesaistes gaida apstiprinājumu'); } catch (err) { toast(err.message, 'err'); unbusy(b); } };
 }
 
 /* ---------- 12.7 Jauns darbinieks / labot: Vārds*, Uzvārds*, Tālrunis*, Objekts* (Mājas lietas objekti) + Amats* ---------- */
@@ -1412,7 +1439,8 @@ async function drawWorkerForm(v, st) {
     try {
       if (can(3)) for (const o of noK) { const k = nextCode(); await api('saveObj', { anorm: o.anorm, kods: k, vajag_uzk: o.vajag_uzk, vajag_set: o.vajag_set, aktivs: true }); Object.assign(o, { kods: k, aktivs: true }); S.dirty = 1; }
       const am = [...new Set(P.map(x => x.amats))], main = am.length === 1 ? am[0] : P.length ? 'abi' : (w.amats || 'uzk');
-      const r = await api('saveWorker', { phone, oldPhone: n ? '' : w.phone, vards: vv + ' ' + uu, amats: main, anorm: P.length ? P[0].anorm : '', objekti: P, aktivs: ak, noSms: true });
+      const sw = (dupOk) => api('saveWorker', { phone, oldPhone: n ? '' : w.phone, vards: vv + ' ' + uu, amats: main, anorm: P.length ? P[0].anorm : '', objekti: P, aktivs: ak, noSms: true, dupOk });
+      let r; try { r = await sw(false); } catch (err) { if (err.code !== 'dup' || !confirm(err.message + '\n\nVai tas tiešām ir cits cilvēks ar tādu pašu vārdu? «Labi» — izveidot jaunu darbinieku.')) throw err; r = await sw(true); }
       let nUn = 0; for (const [ph, an] of [...U].map(k => k.split('|')).filter(([, an]) => P.some(x => x.anorm === an))) { try { await api('unassign', { phone: ph, anorm: an }); nUn++; } catch (err) { toast(err.message, 'err'); } }
       await reI(); S.needLoad = 1;
       if (n) { S.stack.pop(); smsScreen({ phone: r.phone || phone, vards: vv + ' ' + uu, saved: 1 }); }
