@@ -309,7 +309,7 @@ input[type=checkbox],input[type=radio],.checks input{accent-color:var(--u-brand)
 .wk-nm{border:0;background:none;padding:0;color:var(--u-ink);font:800 15px/1.3 var(--u-font);cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--u-line);text-underline-offset:3px}
 .wk-ta{white-space:nowrap;text-align:right}.wk-ta .or-nb{min-height:44px;margin-left:6px}.or-nb.ok{background:var(--u-brand);border-color:var(--u-brand);color:#fff}
 .wk-sn{display:none!important}.split .wk-hn{display:none}.split .wk-sn{display:block!important}.split .wk-ta{white-space:normal;width:150px}.split .wk-ta .or-nb{display:flex;width:100%;justify-content:center;align-items:center;margin:0 0 6px}.split .wk-ta .or-nb:last-child{margin-bottom:0}.split .wk-t td{padding:10px 8px}
-.wk-gl{gap:12px}.wk-g{padding:0;overflow:hidden}.wk-gh{border-bottom:1px solid var(--u-line)}.wk-gh .chev{display:inline-flex;transform:rotate(180deg);color:var(--u-ink-3)}.wk-o{padding:12px 16px}.wk-o+.wk-o{border-top:1px solid var(--u-line)}.wk-oh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.wk-oh .u-t{min-width:0;display:flex;flex-direction:column;gap:2px}.wk-g .wk-gh{padding:14px 16px;width:100%}.wk-o .wk-a{margin-top:10px}
+.wk-gl{gap:12px}.wk-ph{padding:0 16px}.wk-g{padding:0;overflow:hidden}.wk-gh{border-bottom:1px solid var(--u-line)}.wk-gh .chev{display:inline-flex;transform:rotate(180deg);color:var(--u-ink-3)}.wk-o{padding:12px 16px}.wk-o+.wk-o{border-top:1px solid var(--u-line)}.wk-oh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.wk-oh .u-t{min-width:0;display:flex;flex-direction:column;gap:2px}.wk-g .wk-gh{padding:14px 16px;width:100%}.wk-o .wk-a{margin-top:10px}
 .wk-a3{grid-template-columns:1fr 1fr}.wk-a3 .wk-rm{grid-column:1/-1;color:var(--u-red,#b42318)}.wk-t tr.wk-g1 td{border-top:2px solid var(--u-line)}.wk-gw{vertical-align:top!important}.imp-f{position:relative;cursor:pointer}.imp-w+.imp-w{border-top:1px solid var(--u-line);padding-top:10px}
 .wk-side{position:sticky;top:16px;display:flex;flex-direction:column;gap:14px}
 .wk-sh{display:flex;align-items:center;justify-content:space-between}.wk-h2{margin:0;font:800 22px/1.2 var(--u-font);overflow-wrap:anywhere}
@@ -1354,8 +1354,8 @@ function impPrev(v, st) {
     if (/adrese/.test(p.err || '') || st.fA[k]) badA[k] = p.adrese;
     if (/amats/.test(p.err || '') || st.fM[km]) badM[km] = p.amatsTxt || '(tukšs)'; }); });
   const ppl = P.rows.filter(r => r.err && r.err !== 'nav vārda un uzvārda'), src = st.rows;
-  const skipped = []; P.rows.forEach(r => { if (r.err) skipped.push([r.vards || 'rinda ' + (src[r.i] || {}).line, r.err]); else r.pairs.filter(p => p.err || p.skip).forEach(p => skipped.push([r.vards + ' · ' + (p.adrese || '—'), p.skip ? 'izlaists' : p.err])); });
-  const ok = c.piesaistes > 0 || c.jauni > 0;
+  const skipped = []; P.rows.forEach(r => { if (r.err) skipped.push([r.vards || 'rinda ' + (src[r.i] || {}).line, r.err]); else r.pairs.filter(p => p.err || (p.skip && !p.dup)).forEach(p => skipped.push([r.vards + ' · ' + (p.adrese || '—'), p.skip ? 'izlaists' : p.err])); });
+  const ok = c.piesaistes > 0 || c.jauni > 0, apv = {}; P.rows.forEach(r => { if (!r.err) r.pairs.forEach(p => { if (p.apv && !p.err) apv[nrm(p.adrese)] = [p.adrese, p.apv]; }); });
   box.innerHTML = `<div class="u-kpis"><div class="u-kpi"><small>Darbinieki</small><b>${c.darbinieki}</b></div><div class="u-kpi"><small>Piesaistes</small><b>${c.piesaistes}</b></div><div class="u-kpi"><small>Problēmas</small><b class="${c.problemas ? 'warn' : ''}">${c.problemas}</b></div></div>
     <p class="hint">${esc(PLN(c.darbinieki, ['darbinieks', 'darbinieki']))} (${c.jauni} jauni), ${esc(PLN(c.piesaistes, ['jauna piesaiste', 'jaunas piesaistes']))}, ${esc(PLN(c.problemas, ['problēma', 'problēmas']))}${c.jau ? ' · ' + c.jau + ' jau ir piesaistīti (nemainīs)' : ''}</p>
     ${Object.keys(badA).length ? `<div class="u-card pad vcol8"><b>Adreses nesakrīt · ${Object.keys(badA).length}</b><p class="hint">Izvēlieties objektu no Mājas lietas vai «Izlaist».</p>
@@ -1366,6 +1366,7 @@ function impPrev(v, st) {
       ${ppl.map(r => { const s0 = src[r.i]; return `<div class="vcol8 imp-w"><span class="hint"><b>${esc(r.vards)}</b> · ${esc(r.err)}</span>
         ${r.err === 'iespējams dublikāts' ? `<p class="hint">Sarakstā jau ir ${esc(r.dupV)} (${esc(r.dupP)}).</p><div class="u-btns"><button type="button" class="u-btn line" data-dup="${r.i}">Pievienot esošajam</button><button type="button" class="u-btn line" data-new="${r.i}">Cits cilvēks</button></div>`
           : `<input class="u-input" type="tel" inputmode="tel" data-ph="${r.i}" value="${esc(s0.ph != null ? s0.ph : s0.phone)}" placeholder="Tālrunis, piem. 20000000" autocomplete="off" aria-label="Tālrunis — ${esc(r.vards)}">`}</div>`; }).join('')}</div>` : ''}
+    ${Object.keys(apv).length ? `<div class="u-card"><p class="u-cap">Apvienotie objekti · ${Object.keys(apv).length}</p><p class="hint wk-ph">Adrese ir daļa no apvienotā objekta — piesaiste būs pie visa objekta. Vairākas daļas vienam darbiniekam = viena piesaiste.</p>${Object.values(apv).map(([a, o]) => `<div class="u-row"><span class="u-t"><b>${esc(a)}</b><small>→ ${esc(o)}</small></span></div>`).join('')}</div>` : ''}
     ${skipped.length ? `<div class="u-card"><p class="u-cap">Netiks importēti · ${skipped.length}</p>${skipped.slice(0, 200).map(([n, e]) => `<div class="u-row"><span class="u-t"><b>${esc(n)}</b><small>${esc(e)}</small></span></div>`).join('')}</div>` : ''}
     <button type="button" class="u-btn green" id="impGo"${ok ? '' : ' disabled'}>${IC.check}Importēt · ${esc(PLN(c.jauni, ['jauns darbinieks', 'jauni darbinieki']))}, ${esc(PLN(c.piesaistes, ['piesaiste', 'piesaistes']))}</button>`;
   box.querySelectorAll('[data-fa]').forEach(s => s.onchange = () => { st.fA[s.dataset.fa] = s.value; impCheck(v, st); });
@@ -1389,7 +1390,7 @@ async function drawWorkerForm(v, st) {
     if (!L.length) L = [{ anorm: '', amats: '' }]; st.L = L;
     const nm0 = String(w.vards || '').trim(), sp = nm0.indexOf(' '); st.v = sp > 0 ? nm0.slice(0, sp) : nm0; st.u = sp > 0 ? nm0.slice(sp + 1) : '';
     if (w.phone) { const [c, nr] = splitPh(w.phone); st.ph = '+' + c + ' ' + nr; } else st.ph = '+371 '; st.ak = !!w.aktivs; }
-  const L = st.L, U = st.U, mineO = new Set(I.maniObj || []), OB = I.objekti, OBm = OB.filter(o => mineO.has(o.anorm)), OBc = OB.filter(o => !mineO.has(o.anorm));
+  const L = st.L, U = st.U, mineO = new Set(I.maniObj || []), OB = I.objekti.filter(o => !o.apv), OBm = OB.filter(o => mineO.has(o.anorm)), OBc = OB.filter(o => !mineO.has(o.anorm));
   const kd = (o) => o.aktivs && o.kods ? o.kods : o.apv && o.apv.kods ? o.apv.kods : '';
   const opt = (o, s) => `<option value="${esc(o.anorm)}"${o.anorm === s ? ' selected' : ''}>${esc(o.adrese)} · ${kd(o) ? esc(kd(o)) : 'bez koda'}</option>`;
   const opts = (s) => `<option value="">— izvēlieties objektu —</option>` + (OBm.length ? `<optgroup label="Mani objekti">${OBm.map(o => opt(o, s)).join('')}</optgroup><optgroup label="Citi objekti">${OBc.map(o => opt(o, s)).join('')}</optgroup>` : OB.map(o => opt(o, s)).join(''));
